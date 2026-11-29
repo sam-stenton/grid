@@ -121,6 +121,38 @@ main{overflow:auto;padding:clamp(16px,2.5vw,32px)}
 .howto b.n{font-family:var(--display);font-size:40px;line-height:.9;color:var(--accent)}
 .howto p{margin:0;color:var(--muted);font-size:16px}
 
+/* ---------- three doors, shelves and subjects (29 Nov 2026) ---------- */
+.doors-page{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:clamp(20px,4vh,44px);padding-top:clamp(4px,2vh,28px)}
+.doors-title{text-align:center;font-size:clamp(40px,5.5vw,72px);font-weight:200;margin:0}
+.doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:clamp(16px,2vw,26px)}
+.door,.subj{display:flex;flex-direction:column;gap:14px;padding:clamp(24px,3vw,40px);background:var(--surface);border:1px solid var(--line);border-radius:18px;text-decoration:none;color:var(--ink);transition:transform .15s ease,border-color .15s ease}
+.door{min-height:clamp(250px,44vh,460px)}
+.door:hover,a.subj:hover{transform:translateY(-3px);border-color:var(--accent)}
+.door svg{width:48px;height:48px;stroke:var(--accent)}
+.door h2,.subj h2{font-size:clamp(34px,3.4vw,48px);font-weight:300;margin:0}
+.door p,.subj p{margin:0;color:var(--muted);font-size:18px;line-height:1.5;flex:1}
+.door .go,.subj .go{font-family:var(--num,inherit);font-size:15px;font-weight:500;color:var(--accent)}
+.door.season{border-color:var(--hi)}
+.door.season svg{stroke:var(--hi)}
+.door.season .go{color:var(--hi)}
+.shelf{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+.shelf-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.shelf-head h1{font-size:clamp(40px,5vw,64px);font-weight:200;margin:0 0 8px}
+.shelf-sec{display:flex;flex-direction:column;gap:14px}
+.shelf-sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.shelf-sec h2{font-family:var(--body);font-size:20px;font-weight:600;margin:0}
+.shelf-sec .note{margin:0;color:var(--muted);font-size:16px}
+.card .also{font-size:14px;color:var(--accent)}
+.card.soon{opacity:.62;cursor:default}
+.card.soon:hover{transform:none;border-color:var(--line)}
+.chip.soon{color:var(--hi);background:color-mix(in srgb,var(--hi) 14%,transparent);border-color:transparent}
+.subjects{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
+.subj{min-height:clamp(220px,34vh,340px)}
+.subj.soon{opacity:.62}
+.skip{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:17px;min-height:44px;cursor:pointer}
+.skip input{width:20px;height:20px;accent-color:var(--accent)}
+.seg button:disabled{opacity:.45;cursor:default}
+
 /* ---------- dice ---------- */
 .dice{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
 .die{width:clamp(70px,8vw,104px);aspect-ratio:1;background:var(--surface);border:3px solid var(--ink);border-radius:18%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:clamp(9px,1.1vw,14px);gap:3px;box-shadow:4px 4px 0 var(--ink)}
@@ -633,12 +665,12 @@ svg.argand .preview{stroke-dasharray:8 6;fill-opacity:.45}
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="#" aria-label="The Grid: all games"><svg class="gmark" viewBox="0 0 120 120" aria-hidden="true"><rect class="gl" x="2" y="2" width="116" height="116" rx="20" fill="none" stroke-width="5"/><path class="gl" d="M40.3 2V118M79.7 2V118M2 40.3H118M2 79.7H118" stroke-width="5"/><rect class="lit" x="84" y="6" width="30" height="30" rx="6"/></svg><span class="the" aria-hidden="true">THE</span><span class="bar" aria-hidden="true"></span><span class="word" aria-hidden="true">GRID</span></a>
+  <a class="brand" href="#" aria-label="The Grid: home"><svg class="gmark" viewBox="0 0 120 120" aria-hidden="true"><rect class="gl" x="2" y="2" width="116" height="116" rx="20" fill="none" stroke-width="5"/><path class="gl" d="M40.3 2V118M79.7 2V118M2 40.3H118M2 79.7H118" stroke-width="5"/><rect class="lit" x="84" y="6" width="30" height="30" rx="6"/></svg><span class="the" aria-hidden="true">THE</span><span class="bar" aria-hidden="true"></span><span class="word" aria-hidden="true">GRID</span></a>
   <span class="crumb" id="crumb"></span>
   <span class="spacer"></span>
   <div class="mode" role="group" aria-label="Play mode"><button class="btn ghost" id="offBtn" type="button" aria-pressed="true">Offline</button><button class="btn ghost live-btn" id="liveBtn" type="button" aria-haspopup="dialog" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg> Online</button></div>
   
-  <a class="btn ghost" id="homeBtn" href="#">All games</a>
+  <a class="btn ghost" id="homeBtn" href="#">← Home</a>
   <button class="btn ghost iconbtn" id="fsBtn" type="button" aria-label="Full screen" title="Full screen"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   <button class="btn ghost iconbtn" id="setBtn" type="button" aria-label="Settings" title="Settings: appearance, music and sound" aria-haspopup="dialog"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
@@ -2732,47 +2764,173 @@ function renderArgand(root) {
   keyHandler = null;
 }
 
-/* ================= Home ================= */
+/* ================= Home: three doors =================
+   Home shows three doors: Party, Classroom and (Nov to early Jan) Christmas.
+   Every game is defined once in GAMES; `doors` says which doors it appears behind and `kind` whether it's
+   made for one subject ("maths") or a quiz show that will take any subject's questions ("show").
+   SOON lists games that are planned but not built yet: they show as "Coming soon" cards. */
 const GAMES = {
-  bingo:     {title: "Probability Bingo", render: renderBingo, glyph: "⚄", levels: ["g", "a", "f"], blurb: "Your bingo, run from the board. Five calling rules: sum, difference, product, higher of two dice, or sum of three. Show the theory afterwards to see who picked well.", time: "15 min"},
-  skunk:     {title: "Skunk", render: renderSkunk, glyph: "S", levels: ["g", "a"], blurb: "Push your luck over five rounds. Teams sit down to bank the pot before a 1 wipes it out. Turn on the maths to see when standing is worth the risk.", time: "15 min"},
-  rigged:    {title: "Is It Rigged?", render: renderRigged, glyph: "⚅", levels: ["g", "a"], blurb: "Is the die fair or loaded? Every roll costs points from the prize pot, so teams must decide how much evidence is enough. Includes a binomial test.", time: "5 min a die"},
-  auction:   {title: "Expected Value Auction", render: renderAuction, glyph: "£", levels: ["g", "a", "f"], blurb: "Teams bid coins on dice games, coin flips and random variables, then watch them play out. The fair price is revealed after every lot.", time: "20 min"},
-  wall:      {title: "Connect Wall", render: renderWall, glyph: "▦", levels: ["g", "a", "f"], blurb: "Sixteen tiles, four hidden groups, red herrings everywhere. Nine walls are ready to play, and you can type your own for any topic.", time: "3 min a team"},
-  rule:      {title: "Guess the Rule", render: renderRule, glyph: "?", levels: ["g", "a", "f"], blurb: "A hidden function or matrix. Teams call out inputs and watch the outputs and graph build up. Fewer probes before the right guess means more points.", time: "5 min a rule"},
-  hex:       {title: "Blockbusters", render: renderBlock, glyph: "⬡", levels: ["g", "a", "f"], blurb: "Two teams race across a hexagon board of key-word questions, one side to side, the other top to bottom. Write your own questions too.", time: "15 min"},
-  pointless: {title: "Pointless", render: renderPointless, glyph: "0", levels: ["g", "a", "f"], blurb: "Questions with lots of right answers. Teams score most for a correct answer nobody else thought of, then see every answer they missed.", time: "5 min a question"},
-  hilo:      {title: "Higher or Lower", render: renderHiLo, glyph: "↕", levels: ["g", "a", "f"], blurb: "Is the next card higher or lower? Estimate √200, e^π or sinh 3 against the clock, with no calculators. Keep the streak going.", time: "10 min"},
-  clues:     {title: "Clue Countdown", render: renderClues, glyph: "5", levels: ["g", "a", "f"], blurb: "A mystery number, shape or idea with five clues, from hardest to easiest. Buzz in early for five points, but a wrong guess puts you out.", time: "3 min a mystery"},
-  argand:    {title: "Argand Battleships", render: renderArgand, glyph: "i", levels: ["f"], blurb: "A hidden fleet on the Argand diagram. Scan with loci such as |z − 2i| ≤ 3 or arg(z) = π/4 to count ship points, then fire to sink them.", time: "20 min"},
+  bingo:     {title: "Probability Bingo", render: renderBingo, glyph: "⚄", levels: ["g", "a", "f"], doors: ["classroom"], kind: "maths", blurb: "Your bingo, run from the board. Five calling rules: sum, difference, product, higher of two dice, or sum of three. Show the theory afterwards to see who picked well.", time: "15 min"},
+  skunk:     {title: "Skunk", render: renderSkunk, glyph: "S", levels: ["g", "a"], doors: ["classroom", "party"], kind: "maths", blurb: "Push your luck over five rounds. Teams sit down to bank the pot before a 1 wipes it out. Turn on the maths to see when standing is worth the risk.", time: "15 min"},
+  rigged:    {title: "Is It Rigged?", render: renderRigged, glyph: "⚅", levels: ["g", "a"], doors: ["classroom"], kind: "maths", blurb: "Is the die fair or loaded? Every roll costs points from the prize pot, so teams must decide how much evidence is enough. Includes a binomial test.", time: "5 min a die"},
+  auction:   {title: "Expected Value Auction", render: renderAuction, glyph: "£", levels: ["g", "a", "f"], doors: ["classroom"], kind: "maths", blurb: "Teams bid coins on dice games, coin flips and random variables, then watch them play out. The fair price is revealed after every lot.", time: "20 min"},
+  rule:      {title: "Guess the Rule", render: renderRule, glyph: "?", levels: ["g", "a", "f"], doors: ["classroom"], kind: "maths", blurb: "A hidden function or matrix. Teams call out inputs and watch the outputs and graph build up. Fewer probes before the right guess means more points.", time: "5 min a rule"},
+  argand:    {title: "Argand Battleships", render: renderArgand, glyph: "i", levels: ["f"], doors: ["classroom"], kind: "maths", blurb: "A hidden fleet on the Argand diagram. Scan with loci such as |z − 2i| ≤ 3 or arg(z) = π/4 to count ship points, then fire to sink them.", time: "20 min"},
+  wall:      {title: "Connect Wall", render: renderWall, glyph: "▦", levels: ["g", "a", "f"], doors: ["classroom"], kind: "show", blurb: "Sixteen tiles, four hidden groups, red herrings everywhere. Nine walls are ready to play, and you can type your own for any topic.", time: "3 min a team"},
+  hex:       {title: "Blockbusters", render: renderBlock, glyph: "⬡", levels: ["g", "a", "f"], doors: ["classroom"], kind: "show", blurb: "Two teams race across a hexagon board of key-word questions, one side to side, the other top to bottom. Write your own questions too.", time: "15 min"},
+  pointless: {title: "Pointless", render: renderPointless, glyph: "0", levels: ["g", "a", "f"], doors: ["classroom"], kind: "show", blurb: "Questions with lots of right answers. Teams score most for a correct answer nobody else thought of, then see every answer they missed.", time: "5 min a question"},
+  hilo:      {title: "Higher or Lower", render: renderHiLo, glyph: "↕", levels: ["g", "a", "f"], doors: ["classroom"], kind: "show", blurb: "Is the next card higher or lower? Estimate √200, e^π or sinh 3 against the clock, with no calculators. Keep the streak going.", time: "10 min"},
+  clues:     {title: "Clue Countdown", render: renderClues, glyph: "5", levels: ["g", "a", "f"], doors: ["classroom"], kind: "show", blurb: "A mystery number, shape or idea with five clues, from hardest to easiest. Buzz in early for five points, but a wrong guess puts you out.", time: "3 min a mystery"},
+};
+const SOON = [
+  {title: "Quiz", glyph: "◆", doors: ["party", "classroom", "christmas"], kind: "show", blurb: "Multiple choice on phones. The question goes on the board, phones show four coloured shapes, and the fastest right answer scores most."},
+  {title: "Grid Blast", glyph: "✸", doors: ["party"], blurb: "A Bomberman-style arena on the board. Phones are the controllers: move, drop a bomb, last one standing wins."},
+  {title: "Sketch It", glyph: "✎", doors: ["party", "christmas"], blurb: "One player draws on their phone and the drawing appears on the board while everyone else guesses."},
+  {title: "Picture Phrase", glyph: "❝", doors: ["party", "christmas"], blurb: "Tiles peel away from a picture of a hidden saying. Guess it early for more points."},
+  {title: "Christmas quiz night", glyph: "★", doors: ["christmas"], blurb: "Line up rounds from any game and keep one scoreboard running all night, with a leaderboard at the interval."},
+  {title: "The Great Elf Game", glyph: "£", doors: ["christmas", "classroom"], kind: "maths", blurb: "Money, percentages and probability, with event cards like the Tax Man and the Strike."},
+];
+const DOOR_NAME = {party: "Party", classroom: "Classroom", christmas: "Christmas"};
+const SUBJECTS = {
+  maths: {title: "Maths", levels: ["GCSE", "AS", "A level", "Further"], blurb: "Bingo, Skunk, Argand Battleships and the other maths games, plus the quiz shows with maths questions."},
+  sport: {title: "Sport", soon: true, levels: ["GCSE PE", "A level PE", "BTEC Sport"], blurb: "Quiz, Pointless, Connect Wall and the other quiz shows, once the sport question bank is written."},
 };
 const CHIP = {g: '<span class="chip g">GCSE</span>', a: '<span class="chip a">A level</span>', f: '<span class="chip f">Further</span>'};
+const DOOR_ICON = {
+  party: '<svg viewBox="0 0 48 48" fill="none" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M24 4L41.3 14V34L24 44L6.7 34V14Z"/><circle cx="24" cy="24" r="6"/></svg>',
+  classroom: '<svg viewBox="0 0 48 48" fill="none" stroke-width="2" aria-hidden="true"><rect x="6" y="6" width="36" height="36" rx="3"/><path d="M6 18H42M18 18V42"/></svg>',
+  christmas: '<svg viewBox="0 0 48 48" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M24 5L39 33H9Z"/><path d="M24 33V43"/></svg>',
+};
+// Christmas is a seasonal door: on the home screen from 1 November to 6 January. #christmas always works.
+const inChristmasSeason = (d = new Date()) => d.getMonth() >= 10 || (d.getMonth() === 0 && d.getDate() <= 6);
 let homeFilter = "all";
-function renderHome(root) {
-  const list = Object.entries(GAMES).filter(([, g]) => homeFilter === "all" || g.levels.includes(homeFilter));
-  root.innerHTML = `
-  <section class="home">
-    <div class="hero">
-      <h1>The <span>Grid</span></h1>
-      <p>Classroom games for GCSE, A level and Further Maths, played on the board and on phones. Name your teams in the bar at the bottom, pick a game, and the scores carry over from game to game.</p>
-    </div>
-    <div class="filters"><span class="label">Show games for</span>
-      <div class="seg" role="group" aria-label="Filter by level">${[["all", "Every level"], ["g", "GCSE"], ["a", "A level"], ["f", "Further Maths"]].map(([k, l]) => `<button type="button" data-filter="${k}" class="${homeFilter === k ? "on" : ""}">${l}</button>`).join("")}</div>
-      <span class="muted">${list.length} games</span></div>
-    <div class="cards">${list.map(([k, g]) => `
-      <a class="card" href="#${k}"><span class="glyph" aria-hidden="true">${g.glyph}</span>
-        <div class="chips">${g.levels.map(l => CHIP[l]).join("")}</div>
-        <h2>${g.title}</h2><p>${g.blurb}</p>
-        <span class="go">Play · ${g.time}</span></a>`).join("")}</div>
+let lastShelf = "";   // the list you opened the current game from, for the Back button
+const skipSubject = () => store.get("skipSubject", false) === true;
+const lastSubject = () => (SUBJECTS[store.get("subject", "maths")] && !SUBJECTS[store.get("subject", "maths")].soon) ? store.get("subject", "maths") : "maths";
+const HOWTO = `
     <div class="howto">
       <div><b class="n">1</b><p>Set the number of teams (2 to 6) with − and + in the bottom bar. Click a team name to rename it.</p></div>
       <div><b class="n">2</b><p>Space rolls dice, reveals the next clue or moves on. Arrow keys call higher or lower. Keys 1 to 6 sit a team down in Skunk.</p></div>
       <div><b class="n">3</b><p>When a team earns points, click its name in the game to add them. Undo is always there if you click the wrong team.</p></div>
-    </div>
+    </div>`;
+
+function renderHome(root) {
+  const doors = ["party", "classroom"].concat(inChristmasSeason() ? ["christmas"] : []);
+  const href = {party: "#party", classroom: skipSubject() ? "#classroom/" + lastSubject() : "#classroom", christmas: "#christmas"};
+  const text = {
+    party: "Games for any group, no lesson content needed. Skunk is ready now, with Quiz, Grid Blast, Sketch It and Picture Phrase on the way.",
+    classroom: "Pick a subject, then a game. Maths is ready now, with Sport next.",
+    christmas: "Festive games and the Christmas quiz night builder. This door is here from November to early January.",
+  };
+  const go = {party: "Open", classroom: skipSubject() ? SUBJECTS[lastSubject()].title + " games" : "Choose a subject", christmas: "Open"};
+  root.innerHTML = `
+  <section class="doors-page">
+    <h1 class="doors-title">What are we playing?</h1>
+    <div class="doors">${doors.map(d => `
+      <a class="door${d === "christmas" ? " season" : ""}" href="${href[d]}">${DOOR_ICON[d]}
+        <h2>${DOOR_NAME[d]}</h2><p>${text[d]}</p><span class="go">${go[d]} →</span></a>`).join("")}</div>
   </section>`;
-  root.querySelectorAll("[data-filter]").forEach(b => b.onclick = () => { homeFilter = b.dataset.filter; renderHome(root); });
   keyHandler = null;
 }
+
+function gameCard(k, g, door) {
+  const also = g.doors.filter(d => d !== door).map(d => DOOR_NAME[d]);
+  return `<a class="card" href="#${k}"><span class="glyph" aria-hidden="true">${g.glyph}</span>
+    <div class="chips">${g.levels.map(l => CHIP[l]).join("")}</div>
+    <h2>${g.title}</h2><p>${g.blurb}</p>
+    ${also.length ? `<span class="also">Also in ${also.join(", ")}</span>` : ""}
+    <span class="go">Play · ${g.time}</span></a>`;
+}
+function soonCard(s, door) {
+  const also = s.doors.filter(d => d !== door).map(d => DOOR_NAME[d]);
+  return `<div class="card soon" aria-disabled="true"><span class="glyph" aria-hidden="true">${s.glyph}</span>
+    <div class="chips"><span class="chip soon">Coming soon</span></div>
+    <h2>${s.title}</h2><p>${s.blurb}</p>
+    ${also.length ? `<span class="also">Also in ${also.join(", ")}</span>` : ""}</div>`;
+}
+function shelfSection(title, note, cards) {
+  return cards.length ? `<div class="shelf-sec"><div class="shelf-sec-head"><h2>${title}</h2>${note ? `<p class="note">${note}</p>` : ""}</div><div class="cards">${cards.join("")}</div></div>` : "";
+}
+
+function renderParty(root) {
+  const games = Object.entries(GAMES).filter(([, g]) => g.doors.includes("party")).map(([k, g]) => gameCard(k, g, "party"));
+  const soon = SOON.filter(s => s.doors.includes("party")).map(s => soonCard(s, "party"));
+  root.innerHTML = `
+  <section class="shelf">
+    <div class="shelf-head"><div><h1>Party</h1><p class="hint">Games for any group. No lesson content needed.</p></div></div>
+    ${shelfSection("Ready to play", "", games)}
+    ${shelfSection("On the way", "Quiz will use a general knowledge question bank here.", soon)}
+    ${HOWTO}
+  </section>`;
+  keyHandler = null;
+}
+
+function renderChristmas(root) {
+  const games = Object.entries(GAMES).filter(([, g]) => g.doors.includes("christmas")).map(([k, g]) => gameCard(k, g, "christmas"));
+  const soon = SOON.filter(s => s.doors.includes("christmas")).map(s => soonCard(s, "christmas"));
+  root.innerHTML = `
+  <section class="shelf">
+    <div class="shelf-head"><div><h1>Christmas</h1><p class="hint">Festive games and the quiz night builder. This door shows on the home screen from November to early January.</p></div></div>
+    ${shelfSection("Ready to play", "", games)}
+    ${shelfSection("On the way", "", soon)}
+  </section>`;
+  keyHandler = null;
+}
+
+function renderSubjects(root) {
+  root.innerHTML = `
+  <section class="shelf">
+    <div class="shelf-head"><div><h1>Choose a subject</h1><p class="hint">Level and topics are chosen inside each game.</p></div></div>
+    <div class="subjects">${Object.entries(SUBJECTS).map(([k, s]) => {
+      const inner = `<h2>${s.title}</h2>
+        <div class="chips">${s.levels.map(l => `<span class="chip">${l}</span>`).join("")}${s.soon ? '<span class="chip soon">Coming soon</span>' : ""}</div>
+        <p>${s.blurb}</p>`;
+      if (s.soon) return `<div class="subj soon" aria-disabled="true">${inner}</div>`;
+      const n = Object.values(GAMES).filter(g => g.doors.includes("classroom")).length;
+      return `<a class="subj" href="#classroom/${k}">${inner}<span class="go">${n} games →</span></a>`;
+    }).join("")}</div>
+    <label class="skip"><input type="checkbox" id="skipSubj" ${skipSubject() ? "checked" : ""}> Skip this step on this computer and go straight to my last subject <span class="muted">Untick it here any time</span></label>
+  </section>`;
+  $("#skipSubj").onchange = e => store.set("skipSubject", e.target.checked);
+  keyHandler = null;
+}
+
+function renderSubject(root, subj) {
+  store.set("subject", subj);
+  const inLevel = g => homeFilter === "all" || g.levels.includes(homeFilter);
+  const list = Object.entries(GAMES).filter(([, g]) => g.doors.includes("classroom") && inLevel(g));
+  const own = list.filter(([, g]) => g.kind === "maths").map(([k, g]) => gameCard(k, g, "classroom"));
+  const shows = list.filter(([, g]) => g.kind === "show").map(([k, g]) => gameCard(k, g, "classroom"));
+  const soon = homeFilter === "all" ? SOON.filter(s => s.doors.includes("classroom")) : [];
+  root.innerHTML = `
+  <section class="shelf">
+    <div class="shelf-head">
+      <div><h1>${SUBJECTS[subj].title}</h1><p class="hint">Classroom games for GCSE, A level and Further Maths, played on the board and on phones. Scores carry over from game to game.</p></div>
+      <div class="seg" role="group" aria-label="Subject">${Object.entries(SUBJECTS).map(([k, s]) => s.soon
+        ? `<button type="button" disabled title="Coming soon">${s.title}</button>`
+        : `<button type="button" data-subj="${k}" class="${k === subj ? "on" : ""}">${s.title}</button>`).join("")}</div>
+    </div>
+    <div class="filters"><span class="label">Show games for</span>
+      <div class="seg" role="group" aria-label="Filter by level">${[["all", "Every level"], ["g", "GCSE"], ["a", "A level"], ["f", "Further Maths"]].map(([k, l]) => `<button type="button" data-filter="${k}" class="${homeFilter === k ? "on" : ""}">${l}</button>`).join("")}</div>
+      <span class="muted">${own.length + shows.length} games</span></div>
+    ${shelfSection("Made for maths", "", own.concat(soon.filter(s => s.kind === "maths").map(s => soonCard(s, "classroom"))))}
+    ${shelfSection("Quiz shows", "Maths questions for now. Other subjects plug in once their question banks are written.", shows.concat(soon.filter(s => s.kind === "show").map(s => soonCard(s, "classroom"))))}
+    ${HOWTO}
+  </section>`;
+  root.querySelectorAll("[data-filter]").forEach(b => b.onclick = () => { homeFilter = b.dataset.filter; renderSubject(root, subj); });
+  root.querySelectorAll("[data-subj]").forEach(b => b.onclick = () => { location.hash = "classroom/" + b.dataset.subj; });
+  keyHandler = null;
+}
+
+/* Screens that aren't games: the hash after # picks one. */
+const VIEWS = {
+  "": {render: renderHome, crumb: "", back: null},
+  party: {render: renderParty, crumb: "/ Party", back: ["#", "Home"]},
+  christmas: {render: renderChristmas, crumb: "/ Christmas", back: ["#", "Home"]},
+  classroom: {render: renderSubjects, crumb: "/ Classroom", back: ["#", "Home"]},
+  "classroom/maths": {render: root => renderSubject(root, "maths"), crumb: "/ Classroom / Maths", back: ["#classroom", "Classroom"]},
+};
+const SHELF_NAME = {"#party": "Party", "#christmas": "Christmas", "#classroom/maths": "Maths games"};
 
 /* ================= Live session: students join on their phones =================
    The projector starts a session, shows a 4-letter code and a QR code, and lists who has joined.
@@ -3033,14 +3191,25 @@ function announce(text, big) {
 
 /* ================= router ================= */
 let current = "";
-function rerender() { const g = GAMES[current]; if (g) g.render($("#app")); else renderHome($("#app")); }
+let currentView = "";
+function rerender() { const g = GAMES[current]; if (g) g.render($("#app")); else VIEWS[currentView].render($("#app")); }
 function route() {
   const id = location.hash.slice(1);
   clearTimers(); keyHandler = null; onAwarded = null; $("#app").onclick = null; $("#app").onkeydown = null; bingo.busy = false; bingo.skip = null; bingoStop(); skunk.busy = false;
   if (id === "wall" && wall.phase === "playing") wall.phase = "ready";
   current = GAMES[id] ? id : "";
-  $("#crumb").textContent = current ? "/ " + GAMES[current].title : "";
-  $("#homeBtn").style.display = current ? "" : "none";
+  currentView = current ? "" : (VIEWS[id] ? id : (id.startsWith("classroom") ? "classroom" : ""));
+  if (!current && currentView) lastShelf = "#" + currentView;
+  let back = null;
+  if (current) {
+    const fallback = GAMES[current].doors[0] === "party" ? "#party" : "#classroom/maths";
+    const from = SHELF_NAME[lastShelf] && (lastShelf !== "#party" || GAMES[current].doors.includes("party")) && (lastShelf !== "#christmas" || GAMES[current].doors.includes("christmas")) ? lastShelf : fallback;
+    back = [from, SHELF_NAME[from]];
+  } else back = VIEWS[currentView].back;
+  $("#crumb").textContent = current ? "/ " + GAMES[current].title : VIEWS[currentView].crumb;
+  const hb = $("#homeBtn");
+  hb.style.display = back ? "" : "none";
+  if (back) { hb.href = back[0]; hb.textContent = "← " + back[1]; }
   $("#app").scrollTop = 0;
   rerender();
   if (window.Sound && $("#liveDlg").hidden) Sound.scene(current ? "focus" : "lobby");
