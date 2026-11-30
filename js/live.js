@@ -16,17 +16,25 @@
   const cfg = window.FIREBASE_CONFIG || {};
   const configured = !!(cfg.apiKey && cfg.databaseURL && !/PASTE/i.test(cfg.apiKey + cfg.databaseURL));
   let db = null, uid = null, ready = null;
+  /* Testing: open join.html?tab (or join?tab) and every browser tab is a separate player, so a few tabs can stand in for
+     a class of phones. It uses its own Firebase app with nothing saved, so it never touches the projector's sign-in. */
+  const perTab = /[?&]tab(=|&|$)/.test(location.search);
 
   function start() {
     if (ready) return ready;
     ready = new Promise((resolve, reject) => {
       if (!configured) return reject(new Error("not-configured"));
       if (typeof window.firebase === "undefined" || !firebase.database || !firebase.auth) return reject(new Error("sdk-blocked"));
-      try { if (!firebase.apps.length) firebase.initializeApp(cfg); db = firebase.database(); }
-      catch (e) { return reject(e); }
-      const timer = setTimeout(() => reject(new Error("timeout")), 12000);
-      firebase.auth().onAuthStateChanged(u => { if (u) { clearTimeout(timer); uid = u.uid; resolve(uid); } });
-      firebase.auth().signInAnonymously().catch(e => { clearTimeout(timer); reject(e); });
+      let app;
+      try {
+        if (perTab) app = firebase.initializeApp(cfg, "tab-" + Math.random().toString(36).slice(2));
+        else { if (!firebase.apps.length) firebase.initializeApp(cfg); app = firebase.app(); }
+        db = app.database();
+      } catch (e) { return reject(e); }
+      const auth = app.auth(), timer = setTimeout(() => reject(new Error("timeout")), 12000);
+      auth.onAuthStateChanged(u => { if (u) { clearTimeout(timer); uid = u.uid; resolve(uid); } });
+      (perTab ? auth.setPersistence(firebase.auth.Auth.Persistence.NONE) : Promise.resolve())
+        .then(() => auth.signInAnonymously()).catch(e => { clearTimeout(timer); reject(e); });
     });
     ready.catch(() => { ready = null; });              // allow a retry after a failure
     return ready;
@@ -116,6 +124,7 @@
     onMe(cb) { this._listen(`players/${uid}`, cb); },             // null means the teacher removed you
     onCard(cb) { this._listen(`cards/${uid}`, cb); },
     onMarks(cb) { this._listen(`marks/${uid}`, cb); },
+    onAnswers(cb) { this._listen(`answers/${uid}`, cb); },       // this phone's own answers (the quiz uses them to stay "locked in" after a refresh)
     setCard(card) { return ref(`rooms/${this.code}/cards/${uid}`).set(card); },
     /* The database accepts a mark only if it's for the number just called and that cell holds it. */
     mark(cell, callKey) { return ref(`rooms/${this.code}/marks/${uid}/${cell}`).set(callKey); },

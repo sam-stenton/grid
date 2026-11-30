@@ -1,0 +1,233 @@
+{
+ "subject": "maths",
+ "level": "a-level",
+ "topic": "differentiation",
+ "title": "Differentiation",
+ "spec": "Edexcel A level Mathematics (9MA0) · Pure 7",
+ "note": "Sample set for testing the Quiz engine (Phase 1a). The full bank of 30-50 comes in Phase 1b.",
+ "skills": [
+  "first principles",
+  "powers of x",
+  "exponentials and logs",
+  "trig functions",
+  "chain rule",
+  "product rule",
+  "quotient rule",
+  "tangents and normals",
+  "stationary points",
+  "second derivative",
+  "implicit",
+  "parametric",
+  "connected rates of change"
+ ],
+ "questions": [
+  {
+   "id": "a-diff-power-001",
+   "type": "mcq",
+   "skill": "powers of x",
+   "q": "Differentiate y = 4x^3 − 5x^2 + 7",
+   "options": [
+    "12x^2 − 10x",
+    "12x^2 − 10x + 7",
+    "4x^2 − 5x",
+    "12x^3 − 10x^2"
+   ],
+   "answer": 0,
+   "explain": "Multiply by the power, then take one off the power. The constant 7 differentiates to 0.",
+   "difficulty": 1,
+   "source": "original"
+  },
+  {
+   "id": "a-diff-power-002",
+   "type": "mcq",
+   "skill": "powers of x",
+   "q": "Find dy/dx when y = 6√x",
+   "options": [
+    "3/√x",
+    "3√x",
+    "4x^{3/2}",
+    "1/(2√x)"
+   ],
+   "answer": 0,
+   "explain": "6√x = 6x^{1/2}, so dy/dx = 3x^{−1/2} = 3/√x",
+   "difficulty": 1,
+   "source": "original"
+  },
+  {
+   "id": "a-diff-explog-001",
+   "type": "mcq",
+   "skill": "exponentials and logs",
+   "q": "Differentiate y = e^{3x}",
+   "options": [
+    "3e^{3x}",
+    "e^{3x}",
+    "3xe^{3x − 1}",
+    "e^{3x}/3"
+   ],
+   "answer": 0,
+   "explain": "The derivative of e^{kx} is k × e^{kx}, and here k = 3",
+   "difficulty": 1,
+   "source": "original"
+  },
+  {
+   "id": "a-diff-explog-002",
+   "type": "mcq",
+   "skill": "exponentials and logs",
+   "q": "Differentiate y = ln(5x)",
+   "options": [
+    "1/x",
+    "5/x",
+    "1/(5x)",
+    "5 ln x"
+   ],
+   "answer": 0,
+   "explain": "ln(5x) = ln 5 + ln x, and ln 5 is a constant, so dy/dx = 1/x",
+   "difficulty": 2,
+   "source": "original"
+  },
+  {
+   "id": "a-diff-trig-001",
+   "type": "mcq",
+   "skill": "trig functions",
+   "q": "Differentiate y = sin 4x",
+   "options": [
+    "4cos 4x",
+    "cos 4x",
+    "−4cos 4x",
+    "4cos x"
+   ],
+   "answer": 0,
+   "explain": "d/dx of sin kx is k cos kx",
+   "difficulty": 1,
+   "source": "original"
+  },
+  {
+   "id": "a-diff-chain-001",
+   "type": "mcq",
+   "skill": "chain rule",
+   "q": "Differentiate y = (3x + 1)^5",
+   "options": [
+    "15(3x + 1)^4",
+    "5(3x + 1)^4",
+    "15x(3x + 1)^4",
+    "((3x + 1)^6)/18"
+   ],
+   "answer": 0,
+   "explain": "Chain rule: 5(3x + 1)^4 × 3",
+   "difficulty": 2,
+   "source": "original"
+  },
+  {
+   "id": "a-diff-product-001",
+   "type": "mcq",
+   "skill": "product rule",
+   "q": "Differentiate y = x^2 e^x",
+   "options": [
+    "xe^x(x + 2)",
+    "2xe^x",
+    "x^2 e^x + 2x",
+    "xe^x(x − 2)"
+   ],
+   "answer": 0,
+   "explain": "Product rule: 2x × e^x + x^2 × e^x = xe^x(x + 2)",
+   "difficulty": 2,
+   "source": "original"
+  },
+  {
+   "id": "a-diff-quotient-001",
+   "type": "mcq",
+   "skill": "quotient rule",
+   "q": "Differentiate y = x/(x + 1)",
+   "options": [
+    "1/((x + 1)^2)",
+    "−1/((x + 1)^2)",
+    "1",
+    "(2x + 1)/((x + 1)^2)"
+   ],
+   "answer": 0,
+   "explain": "Quotient rule: ((x + 1) × 1 − x × 1)/((x + 1)^2) = 1/((x + 1)^2)",
+   "difficulty": 2,
+   "source": "original"
+  },
+  {
+   "id": "a-diff-tannorm-001",
+   "type": "mcq",
+   "skill": "tangents and normals",
+   "q": "The curve y = x^2 − 3x passes through (4, 4). What is the gradient of the normal there?",
+   "options": [
+    "−1/5",
+    "5",
+    "1/5",
+    "−5"
+   ],
+   "answer": 0,
+   "explain": "dy/dx = 2x − 3 = 5 at x = 4, so the normal's gradient is −1/5",
+   "difficulty": 2,
+   "source": "original"
+  },
+  {
+   "id": "a-diff-stat-001",
+   "type": "mcq",
+   "skill": "stationary points",
+   "q": "Find the x-coordinates of the stationary points of y = x^3 − 12x + 5",
+   "options": [
+    "x = ±2",
+    "x = 2 only",
+    "x = ±√12",
+    "x = 4"
+   ],
+   "answer": 0,
+   "explain": "dy/dx = 3x^2 − 12 = 0, so x^2 = 4 and x = 2 or x = −2",
+   "difficulty": 2,
+   "source": "original"
+  },
+  {
+   "id": "a-diff-second-001",
+   "type": "mcq",
+   "skill": "second derivative",
+   "q": "y = x^3 − 6x^2 + 9x has a stationary point at x = 1. What kind is it?",
+   "options": [
+    "A maximum",
+    "A minimum",
+    "A point of inflection",
+    "It isn't stationary"
+   ],
+   "answer": 0,
+   "explain": "d²y/dx² = 6x − 12 = −6 at x = 1. Negative, so it's a maximum",
+   "difficulty": 2,
+   "source": "original"
+  },
+  {
+   "id": "a-diff-implicit-001",
+   "type": "mcq",
+   "skill": "implicit",
+   "q": "Find dy/dx for the curve x^2 + y^2 = 25",
+   "options": [
+    "−x/y",
+    "x/y",
+    "−2x",
+    "−y/x"
+   ],
+   "answer": 0,
+   "explain": "Differentiate each term: 2x + 2y dy/dx = 0, so dy/dx = −x/y",
+   "difficulty": 2,
+   "source": "original"
+  },
+  {
+   "id": "a-diff-param-001",
+   "type": "mcq",
+   "skill": "parametric",
+   "q": "A curve has x = t^2 and y = 4t. Find dy/dx in terms of t.",
+   "options": [
+    "2/t",
+    "t/2",
+    "8t",
+    "4"
+   ],
+   "answer": 0,
+   "explain": "dy/dx = (dy/dt) ÷ (dx/dt) = 4 ÷ 2t = 2/t",
+   "difficulty": 2,
+   "source": "original"
+  }
+ ]
+}

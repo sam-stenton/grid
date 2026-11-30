@@ -1,0 +1,46 @@
+/* The Grid · Quiz on a phone (js/quiz-phone.js). Phones stay dark; the four shapes use fixed colours. */
+.mono{font-family:var(--num);font-variant-numeric:tabular-nums}
+.qp-q{margin:0;text-align:center;color:var(--muted);font-size:15px}
+.qp-q b{color:var(--ink);font-family:var(--num);font-weight:500}
+.qp-pad{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:12px}
+.qp-pad.n2,.qp-pad.n3{grid-template-columns:1fr}
+.qp-btn{border:0;border-radius:22px;background:var(--qc);display:grid;place-items:center;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .08s ease,filter .08s ease;min-height:0}
+.qp-btn:active{transform:scale(.96);filter:brightness(1.1)}
+.qp-g{width:min(46%,110px);height:auto;aspect-ratio:1}
+.qp-g path{fill:rgba(6,9,15,.82);stroke:rgba(6,9,15,.82);stroke-width:1.2;stroke-linejoin:round}
+.qp-g.big{width:min(48vw,190px)}
+.qp-g.big path,.qp-g.inline path{fill:var(--qc);stroke:var(--qc)}
+.qp-g.inline{width:1.1em;display:inline-block;vertical-align:-.18em}
+.qp-box{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;border:1px solid var(--line);border-radius:18px;background:var(--surface);padding:18px}
+.qp-box .sub{margin:0;font-size:16px;color:var(--muted);line-height:1.4}
+.qp-box .sub b{color:var(--ink)}
+.qp-big{font-family:var(--display);font-weight:300;font-size:clamp(34px,10vw,52px);line-height:1.05}
+.qp-locked{border-color:var(--qc)}
+.qp-locked .qp-g.big{filter:drop-shadow(0 0 18px var(--qc));animation:qplock .4s cubic-bezier(.2,1.6,.4,1)}
+@keyframes qplock{from{transform:scale(.6)}to{transform:none}}
+.qp-place{font-size:clamp(72px,24vw,128px);line-height:.95;font-weight:500}
+.qp-box.top{border-color:var(--hi);box-shadow:0 0 30px rgba(237,164,94,.25)}
+.qp-box.top .qp-place{color:var(--hi);text-shadow:0 0 24px rgba(237,164,94,.45)}
+.qp-streak{margin:0;color:var(--hi);font-weight:500}
+/* the result fills the screen: a green tick or a red cross, then the points counting up, then rank and streak */
+.qp-res{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;
+  padding-top:max(24px,env(safe-area-inset-top));padding-bottom:max(24px,env(safe-area-inset-bottom))}
+.qp-res.ok{background:#11402E;color:#E9FFF4}
+.qp-res.no{background:#3E1820;color:#FFECEE}
+.qp-mark{width:min(42vw,170px);height:auto}
+.qp-mark path{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.qp-res.ok .qp-mark path{stroke:#6EDBA5}
+.qp-res.no .qp-mark path{stroke:#FF6F7D}
+.qp-verdict{font-family:var(--display);font-weight:300;font-size:clamp(36px,11vw,56px);line-height:1}
+.qp-pts{font-size:clamp(40px,13vw,64px);font-weight:500;line-height:1}
+.qp-res.no .qp-pts{opacity:.55}
+.qp-was{font-size:17px;opacity:.85}
+.qp-rank{font-size:18px;opacity:.9}
+.qp-rank b{color:#F2C08A;font-weight:600}
+.qp-res.anim .qp-mark{animation:qppop .45s cubic-bezier(.2,1.6,.4,1)}
+.qp-res.anim .qp-verdict{animation:qpup .35s ease .12s both}
+.qp-res.anim .qp-was,.qp-res.anim .qp-rank{animation:qpup .4s ease 1.1s both}
+@keyframes qppop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+@keyframes qpup{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+body.qp-ok{background:#11402E} body.qp-no{background:#3E1820}
+@media (prefers-reduced-motion:reduce){.qp-res *,.qp-locked .qp-g.big{animation:none!important}}

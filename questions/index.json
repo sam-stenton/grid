@@ -1,0 +1,259 @@
+{
+ "version": 1,
+ "subjects": [
+  {
+   "id": "maths",
+   "title": "Maths",
+   "levels": [
+    {
+     "id": "a-level",
+     "title": "A level",
+     "spec": "Edexcel A level Mathematics (9MA0)",
+     "sections": [
+      {
+       "id": "pure",
+       "title": "Pure",
+       "topics": [
+        {
+         "id": "proof",
+         "code": "Pure 1",
+         "title": "Proof",
+         "file": "maths/a-level/proof.json",
+         "count": 0,
+         "skills": []
+        },
+        {
+         "id": "algebra",
+         "code": "Pure 2",
+         "title": "Algebra and functions",
+         "file": "maths/a-level/algebra.json",
+         "count": 0,
+         "skills": []
+        },
+        {
+         "id": "coordinate-geometry",
+         "code": "Pure 3",
+         "title": "Coordinate geometry",
+         "file": "maths/a-level/coordinate-geometry.json",
+         "count": 0,
+         "skills": []
+        },
+        {
+         "id": "sequences-series",
+         "code": "Pure 4",
+         "title": "Sequences and series",
+         "file": "maths/a-level/sequences-series.json",
+         "count": 0,
+         "skills": []
+        },
+        {
+         "id": "trigonometry",
+         "code": "Pure 5",
+         "title": "Trigonometry",
+         "file": "maths/a-level/trigonometry.json",
+         "count": 0,
+         "skills": []
+        },
+        {
+         "id": "exp-log",
+         "code": "Pure 6",
+         "title": "Exponentials and logarithms",
+         "file": "maths/a-level/exp-log.json",
+         "count": 0,
+         "skills": []
+        },
+        {
+         "id": "differentiation",
+         "code": "Pure 7",
+         "title": "Differentiation",
+         "file": "maths/a-level/differentiation.json",
+         "count": 13,
+         "skills": [
+          {
+           "id": "first principles",
+           "count": 0
+          },
+          {
+           "id": "powers of x",
+           "count": 2
+          },
+          {
+           "id": "exponentials and logs",
+           "count": 2
+          },
+          {
+           "id": "trig functions",
+           "count": 1
+          },
+          {
+           "id": "chain rule",
+           "count": 1
+          },
+          {
+           "id": "product rule",
+           "count": 1
+          },
+          {
+           "id": "quotient rule",
+           "count": 1
+          },
+          {
+           "id": "tangents and normals",
+           "count": 1
+          },
+          {
+           "id": "stationary points",
+           "count": 1
+          },
+          {
+           "id": "second derivative",
+           "count": 1
+          },
+          {
+           "id": "implicit",
+           "count": 1
+          },
+          {
+           "id": "parametric",
+           "count": 1
+          },
+          {
+           "id": "connected rates of change",
+           "count": 0
+          }
+         ]
+        },
+        {
+         "id": "integration",
+         "code": "Pure 8",
+         "title": "Integration",
+         "file": "maths/a-level/integration.json",
+         "count": 0,
+         "skills": []
+        },
+        {
+         "id": "numerical-methods",
+         "code": "Pure 9",
+         "title": "Numerical methods",
+         "file": "maths/a-level/numerical-methods.json",
+         "count": 0,
+         "skills": []
+        },
+        {
+         "id": "vectors",
+         "code": "Pure 10",
+         "title": "Vectors",
+         "file": "maths/a-level/vectors.json",
+         "count": 0,
+         "skills": []
+        }
+       ]
+      },
+      {
+       "id": "statistics",
+       "title": "Statistics",
+       "topics": [
+        {
+         "id": "sampling",
+         "code": "Statistics 1",
+         "title": "Statistical sampling",
+         "file": "maths/a-level/sampling.json",
+         "count": 0,
+         "skills": []
+        },
+        {
+         "id": "data",
+         "code": "Statistics 2",
+         "title": "Data presentation and interpretation",
+         "file": "maths/a-level/data.json",
+         "count": 0,
+         "skills": []
+        },
+        {
+         "id": "probability",
+         "code": "Statistics 3",
+         "title": "Probability",
+         "file": "maths/a-level/probability.json",
+         "count": 0,
+         "skills": []
+        },
+        {
+         "id": "distributions",
+         "code": "Statistics 4",
+         "title": "Statistical distributions",
+         "file": "maths/a-level/distributions.json",
+         "count": 0,
+         "skills": []
+        },
+        {
+         "id": "hypothesis-testing",
+         "code": "Statistics 5",
+         "title": "Statistical hypothesis testing",
+         "file": "maths/a-level/hypothesis-testing.json",
+         "count": 0,
+         "skills": []
+        }
+       ]
+      },
+      {
+       "id": "mechanics",
+       "title": "Mechanics",
+       "topics": [
+        {
+         "id": "units",
+         "code": "Mechanics 6",
+         "title": "Quantities and units",
+         "file": "maths/a-level/units.json",
+         "count": 0,
+         "skills": []
+        },
+        {
+         "id": "kinematics",
+         "code": "Mechanics 7",
+         "title": "Kinematics",
+         "file": "maths/a-level/kinematics.json",
+         "count": 0,
+         "skills": []
+        },
+        {
+         "id": "forces",
+         "code": "Mechanics 8",
+         "title": "Forces and Newton's laws",
+         "file": "maths/a-level/forces.json",
+         "count": 0,
+         "skills": []
+        },
+        {
+         "id": "moments",
+         "code": "Mechanics 9",
+         "title": "Moments",
+         "file": "maths/a-level/moments.json",
+         "count": 0,
+         "skills": []
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "gcse",
+     "title": "GCSE",
+     "soon": true,
+     "sections": []
+    },
+    {
+     "id": "further",
+     "title": "Further Maths",
+     "soon": true,
+     "sections": []
+    }
+   ]
+  },
+  {
+   "id": "sport",
+   "title": "Sport",
+   "soon": true,
+   "levels": []
+  }
+ ]
+}

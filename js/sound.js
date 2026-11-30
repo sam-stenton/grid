@@ -1,5 +1,6 @@
 /* The Grid · music and sound
-   Two original loops (lobby: 110 bpm, game: 84 bpm, both D minor) and two stings (a player joins, a prize is won).
+   Two original loops (lobby: 110 bpm, game: 84 bpm, both D minor), two stings (a player joins, a prize is won) and two
+   short synthesised quiz sounds (an answer revealed, and "everyone's in").
    Web Audio plays the loops sample-accurately, so they repeat with no gap. Browsers only allow sound after a click,
    so music starts on the first click or key press. Volume and the lobby / game / effects switches live in
    Settings (js/settings.js), saved on this computer. */
@@ -81,6 +82,24 @@
     duck(t, d);
   }
 
+  /* Short synthesised stings (no files), in D minor like the soundtrack: the quiz reveal (a soft A–D fifth) and
+     "everyone's in" (a quick D minor arpeggio up to the top D). */
+  const SYNTH = {
+    reveal: [[880, 0, 0.55], [1174.66, 0.08, 0.8]],
+    allin: [[587.33, 0, 0.3], [698.46, 0.07, 0.3], [880, 0.14, 0.32], [1174.66, 0.21, 0.9]],
+  };
+  function synth(notes) {
+    const t0 = ctx.currentTime + 0.01;
+    notes.forEach(([f, dt, len]) => {
+      const o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(), t = t0 + dt;
+      o.type = "triangle"; o.frequency.value = f; o2.type = "sine"; o2.frequency.value = f * 2;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.2, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0008, t + len);
+      const g2 = ctx.createGain(); g2.gain.value = 0.18; o2.connect(g2); g2.connect(g);
+      o.connect(g); g.connect(master); o.start(t); o2.start(t); o.stop(t + len + 0.05); o2.stop(t + len + 0.05);
+    });
+    duck(t0, 0.9);
+  }
+
   if (window.GridSettings) GridSettings.onChange(k => {
     if (!ctx) return;
     if (k === "volume") master.gain.setTargetAtTime(volume(), ctx.currentTime, 0.05);
@@ -90,7 +109,7 @@
   window.Sound = {
     /* "lobby" on the home page and in the join screen, "focus" during a game, null for silence */
     scene(name) { wanted = name; sceneSet = true; if (ctx) sync(); },
-    sting(name) { if (!S().get("fx") || !ctx || ctx.state !== "running" || !FILES[name]) return; play(name); },
+    sting(name) { if (!S().get("fx") || !ctx || ctx.state !== "running") return; if (SYNTH[name]) return synth(SYNTH[name]); if (FILES[name]) play(name); },
     /* a sample from Settings: ignores the switches, since the teacher asked to hear it */
     async preview(name) {
       if (!ensure() || !FILES[name]) return;

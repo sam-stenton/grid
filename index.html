@@ -6,16 +6,17 @@
 <title>The Grid</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@200;300;400;600&family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&family=STIX+Two+Text:ital,wght@1,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@200;300;400;600&family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#0A0E15">
 <script src="js/settings.js?v=2026-11-23a"></script>
+<script src="js/quiz.js?v=2026-11-30a"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 120 120%27%3E%3Crect width=%27120%27 height=%27120%27 rx=%2724%27 fill=%27%23171D28%27/%3E%3Cpath d=%27M40 8V112M80 8V112M8 40H112M8 80H112%27 stroke=%27%234A566A%27 stroke-width=%276%27/%3E%3Crect x=%2784%27 y=%2710%27 width=%2726%27 height=%2726%27 rx=%276%27 fill=%27%2376CFDB%27/%3E%3C/svg%3E">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js" defer></script>
 <script src="js/firebase-config.js?v=2026-11-23a" defer></script>
-<script src="js/live.js?v=2026-11-23a" defer></script>
-<script src="js/sound.js?v=2026-11-23a" defer></script>
+<script src="js/live.js?v=2026-11-30a" defer></script>
+<script src="js/sound.js?v=2026-11-30a" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <style>
 /* Layout idea: an exercise-book grid as the stage, scoreboard docked along the bottom like a sports ticker; built to be read from the back of a classroom. */
@@ -186,6 +187,7 @@ main{overflow:auto;padding:clamp(16px,2.5vw,32px)}
 .fr>span:last-child{padding-top:.06em}
 .sqrt{white-space:nowrap}
 .sqrt .rad{border-top:max(1.5px,.07em) solid currentColor;padding:.05em .06em 0 .04em}
+.fn{font-family:'STIX Two Text','Cambria Math','Cambria','Times New Roman',serif;font-style:normal;font-weight:500;font-size:1.08em;padding:0 .04em}
 .mv{font-family:'STIX Two Text','Cambria Math','Cambria','Times New Roman',serif;font-style:italic;font-weight:500;font-size:1.1em;line-height:1;padding-right:.05em}
 .ss-info .fr{font-size:1em;font-family:var(--display);font-weight:800}
 .two-col.bingo-cols{align-items:stretch}
@@ -662,6 +664,7 @@ svg.argand .preview{stroke-dasharray:8 6;fill-opacity:.45}
 }
 </style>
 <link rel="stylesheet" href="css/neon.css?v=2026-11-23a">
+<link rel="stylesheet" href="css/quiz.css?v=2026-11-30a">
 </head>
 <body>
 <header class="topbar">
@@ -718,6 +721,7 @@ function fmt(s) {
   t = t.replace(/\u0001(\d+)\u0001/g, (m, i) => keep[+i]);
   t = t.replace(/√\(((?:[^()]|\([^()]*\))*)\)/g, '<span class="sqrt">√<span class="rad">$1</span></span>');
   t = t.replace(/√([\wπθ.²³]+)/g, '<span class="sqrt">√<span class="rad">$1</span></span>');
+  t = t.replace(/(^|[^A-Za-z&#])ln(?![A-Za-z])/g, '$1<span class="fn">ln</span>');   // upright, so "ln" can't be read as "In"
   return t.split(/(<[^>]+>)/).map(seg => seg.startsWith("<") ? seg : italicise(seg)).join("");
 }
 const FRAC_ATOM = String.raw`(\((?:[^()]|\([^()]*\))*\)|(?:[\wπθλ√²³⁴\u0001]|\.(?=\d))+)`;
@@ -1322,6 +1326,7 @@ function pkRefresh() {                     // players joined, left or scored
 }
 function pkStart() {
   if (pb.on) pbStop();
+  if (window.GridQuiz && GridQuiz.on) GridQuiz.stop();
   pk.on = true; pk.stopArmed = false; pk.gameId = uid(); pk.pl = {}; pk.potAt = {}; pk.seen = {}; pk.awarded = 0; pk.open = false;
   skunkInit(); pkSync();
   if (!pk.subscribed && window.Live) { pk.subscribed = true; Live.host.onAnswers(a => pkAnswers(a || {})); }
@@ -2780,16 +2785,27 @@ const GAMES = {
   hex:       {title: "Blockbusters", render: renderBlock, glyph: "⬡", levels: ["g", "a", "f"], doors: ["classroom"], kind: "show", blurb: "Two teams race across a hexagon board of key-word questions, one side to side, the other top to bottom. Write your own questions too.", time: "15 min"},
   pointless: {title: "Pointless", render: renderPointless, glyph: "0", levels: ["g", "a", "f"], doors: ["classroom"], kind: "show", blurb: "Questions with lots of right answers. Teams score most for a correct answer nobody else thought of, then see every answer they missed.", time: "5 min a question"},
   hilo:      {title: "Higher or Lower", render: renderHiLo, glyph: "↕", levels: ["g", "a", "f"], doors: ["classroom"], kind: "show", blurb: "Is the next card higher or lower? Estimate √200, e^π or sinh 3 against the clock, with no calculators. Keep the streak going.", time: "10 min"},
+  quiz:      {title: "Quiz", render: root => window.GridQuiz ? GridQuiz.render(root) : (root.innerHTML = '<p class="hint">The quiz didn\'t load. Refresh the page.</p>'), glyph: "◆", levels: ["a"], doors: ["classroom", "party", "christmas"], kind: "show", blurb: "Multiple choice on phones. The question goes on the board, phones show four coloured shapes, and the fastest right answers score most. Leaderboard, podium and a summary of who missed what.", time: "10–15 min"},
   clues:     {title: "Clue Countdown", render: renderClues, glyph: "5", levels: ["g", "a", "f"], doors: ["classroom"], kind: "show", blurb: "A mystery number, shape or idea with five clues, from hardest to easiest. Buzz in early for five points, but a wrong guess puts you out.", time: "3 min a mystery"},
 };
 const SOON = [
-  {title: "Quiz", glyph: "◆", doors: ["party", "classroom", "christmas"], kind: "show", blurb: "Multiple choice on phones. The question goes on the board, phones show four coloured shapes, and the fastest right answer scores most."},
   {title: "Grid Blast", glyph: "✸", doors: ["party"], blurb: "A Bomberman-style arena on the board. Phones are the controllers: move, drop a bomb, last one standing wins."},
   {title: "Sketch It", glyph: "✎", doors: ["party", "christmas"], blurb: "One player draws on their phone and the drawing appears on the board while everyone else guesses."},
   {title: "Picture Phrase", glyph: "❝", doors: ["party", "christmas"], blurb: "Tiles peel away from a picture of a hidden saying. Guess it early for more points."},
   {title: "Christmas quiz night", glyph: "★", doors: ["christmas"], blurb: "Line up rounds from any game and keep one scoreboard running all night, with a leaderboard at the interval."},
   {title: "The Great Elf Game", glyph: "£", doors: ["christmas", "classroom"], kind: "maths", blurb: "Money, percentages and probability, with event cards like the Tax Man and the Strike."},
 ];
+/* js/quiz.js runs the Quiz; it reaches the rest of the Grid only through this. */
+if (window.GridQuiz) GridQuiz.init({
+  $, esc, fmt, store, ordinal, AV, PHONE, TC,
+  get live() { return liveSess; }, get online() { return online; }, get onlineOn() { return onlineOn; },
+  awardPlayer, hostSetState: obj => hostSetState(obj),
+  clearGame: () => Live.host.clearGame(), onAnswers: cb => Live.host.onAnswers(cb),
+  setKey: fn => { keyHandler = fn; }, isCurrent: () => current === "quiz", rerender: () => rerender(),
+  stopOthers: () => { if (pb.on) pbStop(); if (pk.on) pkStop(); },
+  openLive: () => liveOpen(),
+  reduceMotion: () => reduced || !!(window.GridSettings && GridSettings.reduceMotion()),
+});
 const DOOR_NAME = {party: "Party", classroom: "Classroom", christmas: "Christmas"};
 const SUBJECTS = {
   maths: {title: "Maths", levels: ["GCSE", "AS", "A level", "Further"], blurb: "Bingo, Skunk, Argand Battleships and the other maths games, plus the quiz shows with maths questions."},
@@ -2818,7 +2834,7 @@ function renderHome(root) {
   const doors = ["party", "classroom"].concat(inChristmasSeason() ? ["christmas"] : []);
   const href = {party: "#party", classroom: skipSubject() ? "#classroom/" + lastSubject() : "#classroom", christmas: "#christmas"};
   const text = {
-    party: "Games for any group, no lesson content needed. Skunk is ready now, with Quiz, Grid Blast, Sketch It and Picture Phrase on the way.",
+    party: "Games for any group, no lesson content needed. Skunk and the Quiz are ready now (general knowledge questions are on the way), with Grid Blast, Sketch It and Picture Phrase to follow.",
     classroom: "Pick a subject, then a game. Maths is ready now, with Sport next.",
     christmas: "Festive games and the Christmas quiz night builder. This door is here from November to early January.",
   };
@@ -2859,7 +2875,7 @@ function renderParty(root) {
   <section class="shelf">
     <div class="shelf-head"><div><h1>Party</h1><p class="hint">Games for any group. No lesson content needed.</p></div></div>
     ${shelfSection("Ready to play", "", games)}
-    ${shelfSection("On the way", "Quiz will use a general knowledge question bank here.", soon)}
+    ${shelfSection("On the way", "", soon)}
     ${HOWTO}
   </section>`;
   keyHandler = null;
@@ -3024,7 +3040,7 @@ async function liveBegin(prefer) {
     Object.assign(liveSess, {code, status: "on", players: {}, points: {}});
     store.set("liveCode", code);
     onlineOn = true; applyMode();
-    Live.host.onPlayers(p => { liveNoteJoins(p); liveSess.players = p; placeNewPlayers(); liveRenderPlayers(); liveRenderBtn(); renderScoreboard(); teamDlgRender(); pbRefresh(); pkRefresh(); });
+    Live.host.onPlayers(p => { liveNoteJoins(p); liveSess.players = p; placeNewPlayers(); liveRenderPlayers(); liveRenderBtn(); renderScoreboard(); teamDlgRender(); pbRefresh(); pkRefresh(); if (window.GridQuiz) GridQuiz.onPlayers(); });
     pushTeams(); renderScoreboard(); rerender();
   } catch (e) { liveSess.status = "idle"; liveSess.err = liveErrText(e); store.set("liveCode", null); }
   if (!$("#liveDlg").hidden) liveRenderDlg(); else liveRenderBtn();
@@ -3035,6 +3051,7 @@ async function liveEnd() {
   lobbySeen.ready = false; lobbySeen.at = {};
   Object.assign(pb, {on: false, subscribed: false, cards: {}, marks: {}});
   Object.assign(pk, {on: false, subscribed: false, open: false});
+  if (window.GridQuiz) GridQuiz.reset();
   if (bingo.view === "phones") bingo.view = "tally";
   onlineOn = false; applyMode(); teamDlgClose(); renderScoreboard(); rerender();
   store.set("liveCode", null); liveRenderDlg();
@@ -3073,13 +3090,13 @@ function pbSubscribe() {
   Live.host.onCards(c => { pb.cards = c || {}; pbRefresh(); });
   Live.host.onMarks(m => { pb.marks = m || {}; pbEvaluate(); pbRefresh(); });
 }
-function pbStart() { if (pk.on) pkStop(); pb.on = true; pb.stopArmed = false; bingoStop(); bingoReset(); bingo.view = "phones"; pbSubscribe(); pbNewGame(); }
+function pbStart() { if (pk.on) pkStop(); if (window.GridQuiz && GridQuiz.on) GridQuiz.stop(); pb.on = true; pb.stopArmed = false; bingoStop(); bingoReset(); bingo.view = "phones"; pbSubscribe(); pbNewGame(); }
 function pbStop() { pb.on = false; pb.stopArmed = false; if (bingo.view === "phones") bingo.view = "tally"; if (window.Live && liveSess.code) { Live.host.clearGame(); hostSetState({phase: "lobby", game: null, locked: false}); } }
 function pbNewGame() {
   pb.winners = {}; pb.gameId = uid(); pb.cards = {}; pb.marks = {}; pb.stopArmed = false;
   if (window.Live && liveSess.code) Live.host.clearGame().then(pbWriteState);
 }
-const GRID_VERSION = "2026-11-23a";   // phones on an older copy of join.html reload when this changes
+const GRID_VERSION = "2026-11-30a";   // phones on an older copy of join.html reload when this changes
 function pbWriteState() {
   if (!pb.on || !window.Live || !liveSess.code) return;
   const D = bingoDist(), n = bingo.rolls.length;
