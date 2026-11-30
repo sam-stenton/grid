@@ -55,12 +55,18 @@
   const saveSetup = () => G.store.set("quizSetup", Q.setup);
   function countUp(el, from, to, ms, fmtN = n => String(n)) {
     if (!el) return;
-    if (reduce() || ms <= 0 || from === to) { el.textContent = fmtN(to); return; }
+    if (reduce() || ms <= 0 || from === to || document.hidden) { el.textContent = fmtN(to); return; }
     const t0 = performance.now();
     const step = now => { const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 3); el.textContent = fmtN(Math.round(from + (to - from) * e)); if (k < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   }
   const later = (ms, f) => setTimeout(f, reduce() ? 0 : ms);
+  /* Run once after the browser has drawn the current frame, so a CSS transition starts from it. Browsers pause frames in a
+     background tab, so a timer makes sure it still happens (the projector tab may not be in front). */
+  function afterPaint(fn) {
+    let done = false; const run = () => { if (!done) { done = true; fn(); } };
+    const t = setTimeout(run, 90); requestAnimationFrame(() => requestAnimationFrame(() => { clearTimeout(t); run(); }));
+  }
   const thousands = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 
   /* ---------- the question bank ---------- */
@@ -384,7 +390,7 @@
       if (instant || reduce()) { sec.classList.add("done"); sec.querySelectorAll(".qz-cn").forEach((el, p) => el.textContent = R.counts[p]); return; }
       setTimeout(() => sec.querySelectorAll(".qz-cn").forEach((el, p) => countUp(el, 0, R.counts[p], 650)), 700);
     };
-    if (instant) go(); else requestAnimationFrame(() => requestAnimationFrame(go));
+    if (instant) go(); else afterPaint(go);
     const pctEl = sec.querySelector("#qzCount");
     if (pctEl) pctEl.innerHTML = `<b class="mono">${pct(R.counts[R.rightPos], total)}%</b> right · <b class="mono">${total}</b> answered`;
   }
@@ -425,7 +431,7 @@
         const sc = r.querySelector(".sc"); countUp(sc, +sc.dataset.from, +sc.dataset.to, 900, thousands); });
       root.querySelector(".qz-board").classList.add("go");
     };
-    if (reduce()) go(); else requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(go, 250)));
+    if (reduce()) go(); else afterPaint(() => setTimeout(go, 250));
   }
 
   /* --- podium: 3rd, then 2nd, then 1st rise --- */
