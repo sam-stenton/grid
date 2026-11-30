@@ -9,7 +9,7 @@
     {name: "Circle", hex: "#A79BFF", d: "M12 2.8a9.2 9.2 0 1 0 .01 0Z"},
     {name: "Square", hex: "#6EDBA5", d: "M3.8 3.8H20.2V20.2H3.8Z"},
   ];
-  const P = {pending: {}, shown: {}, flash: null};
+  const P = {pending: {}, shown: {}, here: {}, flash: null};
   const glyph = (i, cls = "qp-g") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${SHAPES[i].d}"/></svg>`;
   const TICK = `<svg class="qp-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
   const CROSS = `<svg class="qp-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>`;
@@ -31,6 +31,9 @@
     const qline = `<p class="qp-q">Question <b>${st.qn}</b> of ${st.total}</p>`;
     let body = "";
     document.body.classList.remove("qp-ok", "qp-no");
+    if (st.phase === "ready" && st.askKey && !P.here[st.askKey]) {      // check in, so the projector knows this phone is awake
+      P.here[st.askKey] = true; c.Live.player.answer(st.askKey, "here").catch(() => {});
+    }
     if (st.phase === "ready") {
       body = `<div class="qp-box"><span class="label">Question ${st.qn} of ${st.total}</span><span class="qp-big">Get ready</span><p class="sub">Read the question on the board. The shapes appear in a moment.</p><div class="wait" aria-hidden="true"><i></i><i></i><i></i></div></div>`;
     } else if (st.phase === "question") {

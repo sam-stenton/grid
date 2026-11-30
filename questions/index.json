@@ -71,54 +71,77 @@
          "skills": [
           {
            "id": "first principles",
+           "year": 1,
            "count": 0
           },
           {
            "id": "powers of x",
+           "year": 1,
            "count": 2
           },
           {
-           "id": "exponentials and logs",
-           "count": 2
-          },
-          {
-           "id": "trig functions",
-           "count": 1
-          },
-          {
-           "id": "chain rule",
-           "count": 1
-          },
-          {
-           "id": "product rule",
-           "count": 1
-          },
-          {
-           "id": "quotient rule",
+           "id": "e^{kx}",
+           "year": 1,
            "count": 1
           },
           {
            "id": "tangents and normals",
+           "year": 1,
            "count": 1
+          },
+          {
+           "id": "increasing and decreasing",
+           "year": 1,
+           "count": 0
           },
           {
            "id": "stationary points",
+           "year": 1,
+           "count": 2
+          },
+          {
+           "id": "ln x and a^x",
+           "year": 2,
            "count": 1
           },
           {
-           "id": "second derivative",
+           "id": "trig functions",
+           "year": 2,
            "count": 1
+          },
+          {
+           "id": "chain rule",
+           "year": 2,
+           "count": 1
+          },
+          {
+           "id": "product rule",
+           "year": 2,
+           "count": 1
+          },
+          {
+           "id": "quotient rule",
+           "year": 2,
+           "count": 1
+          },
+          {
+           "id": "concavity and inflection",
+           "year": 2,
+           "count": 0
           },
           {
            "id": "implicit",
+           "year": 2,
            "count": 1
           },
           {
            "id": "parametric",
+           "year": 2,
            "count": 1
           },
           {
            "id": "connected rates of change",
+           "year": 2,
            "count": 0
           }
          ]

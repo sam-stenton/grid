@@ -14,7 +14,7 @@
 (function () {
   "use strict";
   let G = null;                                   // the API from index.html
-  const VER = "2026-11-30a";
+  const VER = "2026-11-30c";
   const READY_MS = 2200;                          // the question shows on its own for this long before the answers appear
   /* Answer shapes: shape + colour, so they work for colour-blind players. Hexes are for the phones (always dark). */
   const SHAPES = [
@@ -25,13 +25,14 @@
   ];
   const shape = (p, cls = "qz-sh") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${SHAPES[p].d}"/></svg>`;
   const TICK = `<svg class="qz-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
-  const DEF = {subject: "maths", level: "a-level", topics: {differentiation: true}, skills: {}, n: 10, time: 20, speed: true, streak: true, diff: "any", board: "every"};
+  const DEF = {subject: "maths", level: "a-level", year: "both", topics: {differentiation: true}, skills: {}, n: 10, time: 20, speed: true, streak: true, diff: "any", board: "every"};
 
   const Q = {
     phase: "setup", cat: null, catErr: "", banks: {}, loading: false,
     setup: null, list: [], i: 0, gameId: "", key: "", openAt: 0, endsAt: 0, reason: "",
     answers: {}, seen: {}, scores: {}, results: [], prevRank: {}, awarded: "", subscribed: false,
     ticker: null, readyT: null, allInT: null, endArmed: false, podiumT: [], rootEl: null,
+    readyKey: "", here: {}, prevIn: {}, all: {}, open: {},
   };
 
   /* ---------- small helpers ---------- */
@@ -85,20 +86,21 @@
   const subject = () => Q.cat && Q.cat.subjects.find(s => s.id === Q.setup.subject && !s.soon);
   const level = () => { const s = subject(); return s && s.levels.find(l => l.id === Q.setup.level && !l.soon); };
   const topicsOf = lvl => lvl.sections.flatMap(s => s.topics);
+  /* A topic's sub-skills, each with its year: 1 = Year 1 (the AS content), 2 = Year 2, 0 = not set. */
+  const skillsOf = t => { const b = Q.banks[t.id]; return b ? b.skills.map(k => typeof k === "string" ? {id: k, year: 0} : {id: k.id, year: k.year || 0}) : []; };
+  const inYear = k => Q.setup.year === "both" || !k.year || String(k.year) === Q.setup.year;
+  const chosen = (t, k) => { const only = Q.setup.skills[t.id]; return !only || only.includes(k.id); };
+  const playable = q => q.type === "mcq" && Array.isArray(q.options) && q.options.length >= 2 && q.options.length <= 4;
+  const diffOK = q => Q.setup.diff === "any" || String(q.difficulty) === String(Q.setup.diff);
+  /* the questions a topic would give right now (its own tick aside) */
+  function topicPool(t) {
+    const b = Q.banks[t.id]; if (!b) return [];
+    const ok = new Set(skillsOf(t).filter(k => inYear(k) && chosen(t, k)).map(k => k.id));
+    return b.questions.filter(q => playable(q) && ok.has(q.skill) && diffOK(q)).map(q => ({...q, topic: t.title}));
+  }
   function pool() {
     const lvl = level(); if (!lvl) return [];
-    const out = [];
-    topicsOf(lvl).forEach(t => {
-      if (!Q.setup.topics[t.id] || !Q.banks[t.id]) return;
-      const only = Q.setup.skills[t.id];
-      Q.banks[t.id].questions.forEach(q => {
-        if (q.type !== "mcq" || !Array.isArray(q.options) || q.options.length < 2 || q.options.length > 4) return;
-        if (only && only.length && !only.includes(q.skill)) return;
-        if (Q.setup.diff !== "any" && String(q.difficulty) !== String(Q.setup.diff)) return;
-        out.push({...q, topic: t.title});
-      });
-    });
-    return out;
+    return topicsOf(lvl).filter(t => Q.setup.topics[t.id]).flatMap(topicPool);
   }
 
   /* ---------- live data ---------- */
@@ -111,7 +113,13 @@
     Q.subscribed = true;
     G.onAnswers(all => onAnswers(all || {}));
   }
+  /* Every phone checks in by itself during "Get ready" (it writes "here" under that question's ready key).
+     Auto-reveal waits only for phones that checked in, or answered this question or the last one, so a phone that
+     has gone to sleep, or an old tab still connected, can't hold every question up until the timer runs out. */
   function onAnswers(all) {
+    Q.all = all;
+    if (Q.readyKey) Object.keys(all).forEach(id => { if (all[id] && all[id][Q.readyKey] != null) Q.here[id] = true; });
+    if (Q.phase === "ready") return liveBits();
     if (Q.phase !== "question" || !Q.key) return;
     const now = performance.now(), n = cur().order.length;
     let fresh = false;
@@ -123,11 +131,13 @@
       Q.answers[id] = {pos: v, t: Math.min(T(), Math.max(0, (now - Q.openAt) / 1000))};
       fresh = true;
     }
-    if (fresh) { liveBits(); checkAllIn(); }
+    liveBits(); if (fresh) checkAllIn();
   }
+  const activeIds = () => onlineIds().filter(id => Q.here[id] || Q.answers[id] || Q.prevIn[id]);
+  const waitingFor = () => activeIds().filter(id => !Q.answers[id]);
   function checkAllIn() {
     if (Q.phase !== "question") return;
-    const ids = onlineIds();
+    const ids = activeIds();
     if (ids.length && ids.every(id => Q.answers[id])) {
       if (!Q.allInT) Q.allInT = setTimeout(() => { Q.allInT = null; if (Q.phase === "question") reveal("all"); }, 350);   // let the count reach N/N first
     }
@@ -150,8 +160,10 @@
   }
   function goReady(i) {
     stopTimers();
-    Q.i = i; Q.phase = "ready"; Q.key = ""; Q.answers = {}; Q.reason = "";
-    push({phase: "ready", askKey: ""});
+    const last = Q.results[Q.results.length - 1];
+    Q.prevIn = {}; if (last) Object.keys(last.picks).forEach(id => { if (last.picks[id]) Q.prevIn[id] = true; });
+    Q.i = i; Q.phase = "ready"; Q.key = ""; Q.answers = {}; Q.reason = ""; Q.here = {}; Q.readyKey = `g${Q.gameId}r${i}`;
+    push({phase: "ready", askKey: Q.readyKey});
     show();
     Q.readyT = setTimeout(openQuestion, READY_MS);
   }
@@ -261,69 +273,120 @@
     b.onclick = () => { if (!Q.endArmed) { Q.endArmed = true; b.textContent = "Click again to end"; setTimeout(() => { Q.endArmed = false; if (b.isConnected) b.textContent = "End quiz"; }, 3000); return; } endQuiz(); };
   }
 
-  /* --- setup --- */
+  /* --- setup ---
+     Left: what to ask. Topics are rows; a topic with questions opens (chevron) to its sub-skills, grouped Year 1 / Year 2,
+     each with a tick box. Topics with no questions yet are listed on one quiet line per section. The Year switch at the top
+     narrows everything to Year 1 (the AS content) or Year 2. Right: how to play, who's here, and Start. */
   const canStart = () => !!G.live.code && Object.keys(players()).length > 0 && pool().length > 0;
-  function seg(name, opts, val) {
-    return `<div class="seg" role="group" aria-label="${esc(name)}">${opts.map(([v, l, dis]) => `<button type="button" data-set="${esc(name)}" data-v="${esc(v)}" class="${String(val) === String(v) ? "on" : ""}" ${dis ? "disabled title=\"Coming soon\"" : ""}>${l}</button>`).join("")}</div>`;
+  function seg(name, opts, val, cls = "") {
+    return `<div class="seg ${cls}" role="group" aria-label="${esc(name)}">${opts.map(([v, l, dis]) => `<button type="button" data-set="${esc(name)}" data-v="${esc(v)}" class="${String(val) === String(v) ? "on" : ""}" ${dis ? "disabled title=\"Coming soon\"" : ""}>${l}</button>`).join("")}</div>`;
+  }
+  const CHEV = `<svg class="qz-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>`;
+  const YEAR = {1: "Year 1", 2: "Year 2", 0: "Other"};
+  function topicState(t) {                 // for the topic's tick box: all, some or none of its sub-skills (in the chosen year)
+    const ks = skillsOf(t).filter(inYear), on = ks.filter(k => chosen(t, k));
+    return {ks, on, all: on.length === ks.length, none: !on.length};
+  }
+  function setSkills(t, ids) {             // store a topic's chosen sub-skills; "everything" is stored as nothing
+    const all = skillsOf(t).map(k => k.id);
+    if (all.every(id => ids.includes(id))) delete Q.setup.skills[t.id]; else Q.setup.skills[t.id] = all.filter(id => ids.includes(id));
+  }
+  const currentIds = t => skillsOf(t).filter(k => chosen(t, k)).map(k => k.id);
+  function topicSummary(t) {
+    const {ks, on} = topicState(t);
+    if (!Q.setup.topics[t.id]) return "Not in this quiz";
+    if (!ks.length) return `No ${Q.setup.year === "1" ? "Year 1" : "Year 2"} sub-skills yet`;
+    const yrs = Q.setup.year === "both" ? "Year 1 and 2" : `Year ${Q.setup.year} only`;
+    if (on.length === ks.length) return `All ${ks.length} sub-skills · ${yrs}`;
+    if (!on.length) return "No sub-skills chosen";
+    const names = on.map(k => k.id);
+    return `${on.length} of ${ks.length} sub-skills · ` + (names.length <= 3 ? names.map(n => fmt(n)).join(", ") : names.slice(0, 2).map(n => fmt(n)).join(", ") + ` and ${names.length - 2} more`);
+  }
+  function topicCard(t) {
+    const ticked = !!Q.setup.topics[t.id], open = !!Q.open[t.id], st = topicState(t), n = ticked ? topicPool(t).length : 0;
+    const qs = Q.banks[t.id].questions;
+    const groups = [1, 2, 0].map(y => ({y, ks: skillsOf(t).filter(k => k.year === y && inYear(k))})).filter(g => g.ks.length);
+    return `<div class="qz-tcard ${ticked ? "on" : ""} ${open ? "open" : ""}">
+      <div class="qz-thead">
+        <input type="checkbox" class="qz-check" data-topic="${esc(t.id)}" ${ticked && !st.none ? "checked" : ""} aria-label="Include ${esc(t.title)}">
+        <button type="button" class="qz-tbtn" data-open="${esc(t.id)}" aria-expanded="${open}">
+          <span class="qz-tname"><b>${esc(t.title)}</b><span class="qz-code">${esc(t.code)}</span></span>
+          <span class="qz-tsum">${topicSummary(t)}</span>
+          <span class="qz-tn"><b class="mono">${n}</b> ${n === 1 ? "question" : "questions"}</span>${CHEV}
+        </button>
+      </div>
+      ${open ? `<div class="qz-tbody">${groups.map(g => {
+        const allOn = g.ks.every(k => chosen(t, k)), noneOn = !g.ks.some(k => chosen(t, k));
+        return `<div class="qz-yr"><div class="qz-yrh"><span>${YEAR[g.y]}</span><span class="qz-yrbtns"><button type="button" class="linkbtn" data-yall="${esc(t.id)}" data-y="${g.y}" ${allOn ? "disabled" : ""}>All</button><button type="button" class="linkbtn" data-ynone="${esc(t.id)}" data-y="${g.y}" ${noneOn ? "disabled" : ""}>None</button></span></div>
+          <div class="qz-sks">${g.ks.map(k => { const c = qs.filter(q => q.skill === k.id && playable(q) && diffOK(q)).length;
+            return `<label class="qz-skr ${c ? "" : "empty"}"><input type="checkbox" class="qz-check" data-skill="${esc(k.id)}" data-t="${esc(t.id)}" ${chosen(t, k) ? "checked" : ""}><span>${fmt(k.id)}</span><span class="mono">${c || "–"}</span></label>`; }).join("")}</div></div>`; }).join("")}</div>` : ""}
+    </div>`;
   }
   function renderSetup(root) {
     if (!Q.cat && !Q.catErr) loadCatalogue();
     const S = Q.setup, subj = subject(), lvl = level(), avail = pool().length, P = players(), ids = Object.keys(P);
     const subs = Q.cat ? Q.cat.subjects : [];
-    const topicRow = t => {
-      const on = !!S.topics[t.id] && t.count > 0, n = Q.banks[t.id] ? Q.banks[t.id].questions.length : t.count;
-      return `<label class="qz-topic ${t.count ? "" : "soon"} ${on ? "on" : ""}"><input type="checkbox" data-topic="${esc(t.id)}" ${on ? "checked" : ""} ${t.count ? "" : "disabled"}>
-        <span class="code">${esc(String(t.code).replace(/^\D+/, ""))}</span><span class="tt">${esc(t.title)}</span><span class="n">${t.count ? n : "soon"}</span></label>`;
-    };
-    const skillBox = lvl ? topicsOf(lvl).filter(t => S.topics[t.id] && Q.banks[t.id]).map(t => {
-      const only = S.skills[t.id] || [], mixed = !only.length, qs = Q.banks[t.id].questions;
-      return `<div class="qz-skills"><div class="qz-skills-h"><b>${esc(t.title)}</b><span class="muted">sub-skills</span></div><div class="qz-chips">
-        <button type="button" class="qz-chip ${mixed ? "on" : ""}" data-mixed="${esc(t.id)}">Mixed</button>
-        ${Q.banks[t.id].skills.map(sk => { const c = qs.filter(q => q.skill === sk).length;
-          return `<button type="button" class="qz-chip ${!mixed && only.includes(sk) ? "on" : ""}" data-skill="${esc(sk)}" data-t="${esc(t.id)}" ${c ? "" : "disabled"}>${esc(sk)} <span>${c}</span></button>`; }).join("")}
-      </div></div>`; }).join("") : "";
     const use = Math.min(avail, S.n);
-    const who = ids.length ? `<div class="qz-who">${ids.slice(0, 28).map(id => `<span title="${esc(P[id].name || "")}" class="${P[id].online === false ? "off" : ""}">${G.AV(P[id], id, 22)}</span>`).join("")}${ids.length > 28 ? `<span class="muted">+${ids.length - 28}</span>` : ""}</div>` : "";
-    const liveLine = !G.live.code
-      ? `<div class="qz-live warn"><p><b>Phones needed.</b> The quiz is played on phones. Start a live session so students can join.</p><button type="button" class="btn primary" id="qzGoLive">${G.PHONE} Go online</button></div>`
-      : ids.length ? `<div class="qz-live"><p><b>${ids.length}</b> on the Grid · code <b class="mono">${esc(G.live.code)}</b></p><button type="button" class="linkbtn" id="qzGoLive">Show the code</button>${who}</div>`
-        : `<div class="qz-live warn"><p>Code <b class="mono">${esc(G.live.code)}</b>. Nobody's joined yet.</p><button type="button" class="btn primary" id="qzGoLive">Show the code</button></div>`;
+    const sections = lvl ? lvl.sections.map(sec => {
+      const ready = sec.topics.filter(t => t.count > 0 && Q.banks[t.id]), soon = sec.topics.filter(t => !(t.count > 0 && Q.banks[t.id]));
+      return `<div class="qz-sec"><h3>${esc(sec.title)}</h3>${ready.map(topicCard).join("")}
+        ${soon.length ? `<p class="qz-soon"><span>${ready.length ? "Coming soon" : "Coming soon"}</span>${soon.map(t => esc(t.title)).join(" · ")}</p>` : ""}</div>`; }).join("") : "";
+    const who = ids.length ? `<div class="qz-who">${ids.slice(0, 30).map(id => `<span title="${esc(P[id].name || "")}" class="${P[id].online === false ? "off" : ""}">${G.AV(P[id], id, 22)}</span>`).join("")}${ids.length > 30 ? `<span class="muted">+${ids.length - 30}</span>` : ""}</div>` : "";
+    const players_ = !G.live.code
+      ? `<div class="qz-live warn"><p><b>Phones needed.</b> Start a live session so students can join.</p><button type="button" class="btn primary" id="qzGoLive">${G.PHONE} Go online</button></div>`
+      : `<div class="qz-live"><p>${ids.length ? `<b class="mono">${ids.length}</b> on the Grid` : "Nobody's joined yet"} · code <b class="mono">${esc(G.live.code)}</b></p><button type="button" class="linkbtn" id="qzGoLive">Show the code</button>${who}</div>`;
     const why = !G.live.code ? "Go online first" : !ids.length ? "Waiting for players" : !avail ? "No questions match" : "";
+    const row = (label, ctl) => `<div class="qz-set"><span>${label}</span>${ctl}</div>`;
+    const sw = (k, label) => `<button type="button" class="switchbtn" role="switch" aria-checked="${S[k]}" data-sw="${k}" aria-label="${label}"><i></i></button>`;
     root.innerHTML = `<section class="game fit quiz qz-setup">
-      ${head("Set up the quiz", "")}
+      ${head("Set up the quiz")}
       <div class="qz-setup-grid">
         <div class="panel qz-pick">
-          <div class="qz-row">${seg("subject", subs.map(s => [s.id, esc(s.title), !!s.soon]), S.subject)}${subj ? seg("level", subj.levels.map(l => [l.id, esc(l.title), !!l.soon]), S.level) : ""}</div>
-          ${lvl ? `<p class="hint qz-spec">${esc(lvl.spec || "")}. Tick topics; each ticked topic can be narrowed to sub-skills.</p>` : ""}
+          <div class="qz-pickhead">
+            <div class="qz-row">${seg("subject", subs.map(s => [s.id, esc(s.title), !!s.soon]), S.subject)}${subj ? seg("level", subj.levels.map(l => [l.id, esc(l.title), !!l.soon]), S.level) : ""}</div>
+            ${lvl ? `<div class="qz-row qz-yearsw"><span class="label">Content</span>${seg("year", [["1", "Year 1"], ["2", "Year 2"], ["both", "Both years"]], S.year)}</div>` : ""}
+          </div>
+          ${lvl ? `<p class="hint qz-spec">${esc(lvl.spec || "")}. Year 1 is the AS content. Open a topic to choose its sub-skills.</p>` : ""}
           ${Q.catErr ? `<p class="msg bad">${esc(Q.catErr)}</p>` : !Q.cat ? `<p class="muted">Loading questions…</p>` : ""}
-          ${lvl ? `<div class="qz-topics">${lvl.sections.map(sec => `<div class="qz-sec"><h3>${esc(sec.title)}</h3>${sec.topics.map(topicRow).join("")}</div>`).join("")}</div>` : ""}
-          ${skillBox}
+          <div class="qz-topics">${sections}</div>
         </div>
         <div class="panel qz-opts">
-          <div class="qz-o2">
-            <div class="qz-o"><span class="label">Questions</span>${seg("n", [[10, "10"], [15, "15"], [20, "20"]], S.n)}</div>
-            <div class="qz-o"><span class="label">Time per question</span>${seg("time", [[10, "10 s"], [20, "20 s"], [30, "30 s"]], S.time)}</div>
-            <div class="qz-o"><span class="label">Difficulty</span>${seg("diff", [["any", "Any"], ["1", "1"], ["2", "2"], ["3", "3"]], S.diff)}</div>
-            <div class="qz-o"><span class="label">Leaderboard</span>${seg("board", [["every", "Every question"], ["three", "Every 3"], ["end", "End only"]], S.board)}</div>
+          <h2 class="qz-ph">Game</h2>
+          <div class="qz-sets">
+            ${row("Questions", seg("n", [[10, "10"], [15, "15"], [20, "20"]], S.n, "sm"))}
+            ${row("Time per question", seg("time", [[10, "10 s"], [20, "20 s"], [30, "30 s"]], S.time, "sm"))}
+            ${row("Difficulty", seg("diff", [["any", "Any"], ["1", "1"], ["2", "2"], ["3", "3"]], S.diff, "sm"))}
+            ${row("Leaderboard", seg("board", [["every", "Each question"], ["three", "Every 3"], ["end", "At the end"]], S.board, "sm"))}
+            ${row(`Speed bonus<small>Faster right answers score more</small>`, sw("speed", "Speed bonus"))}
+            ${row(`Streak bonus<small>+100 a question in a row, up to +500</small>`, sw("streak", "Streak bonus"))}
           </div>
-          <div class="qz-o"><span class="label">Bonuses</span><div class="qz-sw">
-            <button type="button" class="switchbtn" role="switch" aria-checked="${S.speed}" data-sw="speed"><i></i>Speed bonus</button>
-            <button type="button" class="switchbtn" role="switch" aria-checked="${S.streak}" data-sw="streak"><i></i>Streak bonus</button></div></div>
-          <p class="qz-avail"><b class="mono">${avail}</b> ${avail === 1 ? "question matches" : "questions match"}${avail ? ` · this quiz uses <b class="mono">${use}</b>${avail < S.n ? " (all of them)" : ""}` : ""}</p>
-          ${liveLine}
-          <button type="button" class="btn primary xl qz-start" id="qzStart" ${canStart() ? "" : "disabled"}>${why || "Start the quiz"} ${why ? "" : "<kbd>Space</kbd>"}</button>
+          <h2 class="qz-ph">Players</h2>
+          ${players_}
+          <div class="qz-go">
+            <p class="qz-avail">${avail ? `<b class="mono">${use}</b> of <b class="mono">${avail}</b> matching questions` : "No questions match these choices"}${avail && avail < S.n ? " (all of them)" : ""}</p>
+            <button type="button" class="btn primary xl qz-start" id="qzStart" ${canStart() ? "" : "disabled"}>${why || "Start the quiz"} ${why ? "" : "<kbd>Space</kbd>"}</button>
+          </div>
         </div>
       </div></section>`;
-    root.querySelectorAll("[data-set]").forEach(b => b.onclick = () => {
-      const k = b.dataset.set, v = b.dataset.v; S[k] = (k === "n" || k === "time") ? +v : v; saveSetup(); G.rerender(); });
-    root.querySelectorAll("[data-sw]").forEach(b => b.onclick = () => { S[b.dataset.sw] = !S[b.dataset.sw]; saveSetup(); G.rerender(); });
-    root.querySelectorAll("[data-topic]").forEach(c => c.onchange = () => { S.topics[c.dataset.topic] = c.checked; saveSetup(); G.rerender(); });
-    root.querySelectorAll("[data-mixed]").forEach(b => b.onclick = () => { delete S.skills[b.dataset.mixed]; saveSetup(); G.rerender(); });
-    root.querySelectorAll("[data-skill]").forEach(b => b.onclick = () => {
-      const t = b.dataset.t, sk = b.dataset.skill, list = (S.skills[t] || []).slice(), at = list.indexOf(sk);
-      if (at >= 0) list.splice(at, 1); else list.push(sk);
-      if (list.length) S.skills[t] = list; else delete S.skills[t];
-      saveSetup(); G.rerender(); });
+    const pickScroll = root.querySelector(".qz-pick");
+    if (pickScroll && Q.pickScroll) pickScroll.scrollTop = Q.pickScroll;
+    const redo = () => { if (pickScroll) Q.pickScroll = pickScroll.scrollTop; saveSetup(); G.rerender(); };
+    root.querySelectorAll(".qz-check[data-topic]").forEach(c => {
+      const t = topicsOf(lvl).find(x => x.id === c.dataset.topic), st = topicState(t);
+      c.indeterminate = !!S.topics[t.id] && !st.all && !st.none;
+      c.onchange = () => { if (S.topics[t.id] && st.none) { delete S.skills[t.id]; } else { S.topics[t.id] = c.checked; if (c.checked) delete S.skills[t.id]; } redo(); };
+    });
+    root.querySelectorAll("[data-open]").forEach(b => b.onclick = () => { Q.open[b.dataset.open] = !Q.open[b.dataset.open]; redo(); });
+    root.querySelectorAll(".qz-check[data-skill]").forEach(c => c.onchange = () => {
+      const t = topicsOf(lvl).find(x => x.id === c.dataset.t), list = currentIds(t).filter(id => id !== c.dataset.skill);
+      if (c.checked) list.push(c.dataset.skill);
+      setSkills(t, list); S.topics[t.id] = true; redo(); });
+    root.querySelectorAll("[data-yall],[data-ynone]").forEach(b => b.onclick = () => {
+      const t = topicsOf(lvl).find(x => x.id === (b.dataset.yall || b.dataset.ynone)), y = +b.dataset.y, yr = skillsOf(t).filter(k => k.year === y).map(k => k.id);
+      const list = currentIds(t).filter(id => !yr.includes(id));
+      setSkills(t, b.dataset.yall ? list.concat(yr) : list); S.topics[t.id] = true; redo(); });
+    root.querySelectorAll("[data-set]").forEach(b => b.onclick = () => { const k = b.dataset.set, v = b.dataset.v; S[k] = (k === "n" || k === "time") ? +v : v; redo(); });
+    root.querySelectorAll("[data-sw]").forEach(b => b.onclick = () => { S[b.dataset.sw] = !S[b.dataset.sw]; redo(); });
     const gl = root.querySelector("#qzGoLive"); if (gl) gl.onclick = () => G.openLive();
     root.querySelector("#qzStart").onclick = () => { if (canStart()) startQuiz(); };
   }
@@ -337,7 +400,7 @@
     const dots = [1, 2, 3].map(d => `<i class="${d <= (q.difficulty || 1) ? "on" : ""}"></i>`).join("");
     root.innerHTML = `<section class="game fit quiz qz-play n${n}" data-k="${k}" data-qid="${esc(q.id || "")}">
       <div class="qz-bar">
-        <div class="qz-where"><span class="qz-num mono">${Q.i + 1}<small> / ${Q.list.length}</small></span><span class="qz-skill">${esc(q.topic || "")} · ${esc(q.skill || "")}</span><span class="qz-diff" title="Difficulty ${q.difficulty || 1}">${dots}</span></div>
+        <div class="qz-where"><span class="qz-num mono">${Q.i + 1}<small> / ${Q.list.length}</small></span><span class="qz-skill">${esc(q.topic || "")} · ${fmt(q.skill || "")}</span><span class="qz-diff" title="Difficulty ${q.difficulty || 1}">${dots}</span></div>
         <div class="controls"><span class="qz-count" id="qzCount"><b class="mono" id="qzIn">0</b> of <b class="mono" id="qzOf">0</b> answered</span><button type="button" class="btn primary" id="qzNext"></button>${endBtn()}</div>
       </div>
       <div class="qz-q"><div class="qz-text">${fmt(q.q)}</div><p class="qz-why">${q.explain ? fmt(q.explain) : ""}</p></div>
@@ -345,7 +408,7 @@
         <div class="qz-clock"><span class="mono" id="qzSecs">${T()}</span><small>s</small></div>
         <div class="qz-timer"><i></i><span class="qz-tlabel" id="qzTL"></span></div>
         <div class="qz-chart">${order.map((_, p) => `<div class="qz-col p${p}"><span class="qz-cn mono">0</span><div class="qz-cb"><i></i></div>${shape(p)}</div>`).join("")}</div>
-        <div class="qz-dots" id="qzDots"></div>
+        <div class="qz-side"><div class="qz-dots" id="qzDots"></div><p class="qz-wait" id="qzWait"></p></div>
       </div>
       <div class="qz-ans">${order.map((oi, p) => `<div class="qz-tile p${p}" data-o="${oi}" style="--d:${p * 70}ms"><span class="qz-badge">${shape(p)}</span><span class="qz-opt">${fmt(q.options[oi])}</span>${TICK}</div>`).join("")}</div>
     </section>`;
@@ -368,10 +431,16 @@
     const sec = document.querySelector(".qz-play"); if (!sec) return;
     const P = players(), ids = Object.keys(P), on = onlineIds();
     const answered = Q.phase === "reveal" ? Q.results[Q.results.length - 1].picks : Q.answers;
-    const nIn = ids.filter(id => answered[id]).length;
+    const nIn = ids.filter(id => answered[id]).length, act = Q.phase === "reveal" ? [] : activeIds();
     const a = sec.querySelector("#qzIn"), b = sec.querySelector("#qzOf");
     if (a && a.textContent !== String(nIn)) { a.textContent = nIn; a.classList.remove("bump"); void a.offsetWidth; a.classList.add("bump"); }
-    if (b) b.textContent = Math.max(on.length, nIn);
+    if (b) b.textContent = Math.max(act.length || on.length, nIn);
+    const w = sec.querySelector("#qzWait");
+    if (w) {
+      const wait = Q.phase === "question" ? waitingFor() : [], quiet = Q.phase === "question" ? on.filter(id => !act.includes(id)).length : 0;
+      w.innerHTML = (wait.length && wait.length <= 3 && nIn ? `Waiting for ${wait.map(id => `<b>${esc(pname(id))}</b>`).join(", ")}` : "")
+        + (quiet ? `${wait.length && wait.length <= 3 && nIn ? " · " : ""}${quiet} ${quiet === 1 ? "phone isn't" : "phones aren't"} responding` : "");
+    }
     const dots = sec.querySelector("#qzDots");
     if (dots) dots.innerHTML = ids.slice(0, 40).map(id => `<span class="${answered[id] ? "in" : ""} ${P[id].online === false ? "off" : ""}">${G.AV(P[id], id, ids.length > 24 ? 18 : 24)}</span>`).join("");
   }
@@ -474,11 +543,11 @@
       <div class="qz-sum-grid">
         <div class="panel"><h2>Questions</h2><div class="qz-qlist">${hard.map(x => `
           <div class="qz-qi"><span class="no mono">Q${x.n + 1}</span>
-            <div class="qt"><div class="tx">${fmt(x.r.q.q)}</div><div class="meta"><span class="qz-skilltag">${esc(x.r.q.skill)}</span> Answer: ${shape(x.r.rightPos, "qz-mini p" + x.r.rightPos)} ${fmt(x.r.q.options[x.r.q.answer])}</div>
+            <div class="qt"><div class="tx">${fmt(x.r.q.q)}</div><div class="meta"><span class="qz-skilltag">${fmt(x.r.q.skill)}</span> Answer: ${shape(x.r.rightPos, "qz-mini p" + x.r.rightPos)} ${fmt(x.r.q.options[x.r.q.answer])}</div>
               ${x.missed.length ? `<div class="miss">Missed by ${x.missed.map(id => esc(pname(id))).join(", ")}</div>` : x.of ? `<div class="miss ok">Everyone got this</div>` : ""}</div>
             <div class="pc"><span class="mono">${x.pc}%</span><div class="qz-pbar ${x.pc < 50 ? "low" : ""}"><i style="width:${x.pc}%"></i></div><small>${x.right} of ${x.of}</small></div></div>`).join("")}</div></div>
         <div class="qz-side">
-          <div class="panel"><h2>Sub-skills</h2>${weak.map(s => `<div class="qz-sk"><span>${esc(s.k)}</span><div class="qz-pbar ${s.pc < 50 ? "low" : ""}"><i style="width:${s.pc}%"></i></div><span class="mono">${s.pc}%</span></div>`).join("")}<p class="hint">Weakest first, across ${plural(R.length, "question")}.</p></div>
+          <div class="panel"><h2>Sub-skills</h2>${weak.map(s => `<div class="qz-sk"><span>${fmt(s.k)}</span><div class="qz-pbar ${s.pc < 50 ? "low" : ""}"><i style="width:${s.pc}%"></i></div><span class="mono">${s.pc}%</span></div>`).join("")}<p class="hint">Weakest first, across ${plural(R.length, "question")}.</p></div>
           <div class="panel"><h2>Players</h2><div class="qz-ptable"><table><thead><tr><th>Player</th><th>Right</th>${R.map((_, n) => `<th class="q">${n + 1}</th>`).join("")}<th>Points</th></tr></thead><tbody>
             ${sorted.map(id => `<tr><td>${esc(pname(id))}</td><td class="mono">${Q.scores[id].right}/${R.length}</td>${R.map(r => `<td class="q ${r.picks[id] ? (r.picks[id].ok ? "ok" : "no") : "none"}">${r.picks[id] ? (r.picks[id].ok ? "✓" : "✗") : "·"}</td>`).join("")}<td class="mono">${thousands(Q.scores[id].total)}</td></tr>`).join("")}
           </tbody></table></div><p class="hint">✓ right, ✗ wrong, · no answer.</p></div>

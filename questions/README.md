@@ -11,7 +11,7 @@ The Quiz (`js/quiz.js`) reads its questions from here.
 {
   "subject": "maths", "level": "a-level", "topic": "differentiation", "title": "Differentiation",
   "spec": "Edexcel A level Mathematics (9MA0) · Pure 7",
-  "skills": ["powers of x", "chain rule", "…"],
+  "skills": [{"id": "powers of x", "year": 1}, {"id": "chain rule", "year": 2}, "…"],
   "questions": [
     {
       "id": "a-diff-chain-001",
@@ -28,7 +28,8 @@ The Quiz (`js/quiz.js`) reads its questions from here.
 }
 ```
 
-- `skills` sets the order of the sub-skill chips on the setup screen. Every question's `skill` must be one of them.
+- `skills` lists the topic's sub-skills in the order the setup screen shows them, each with its `year`: **1 = Year 1 (the AS content), 2 = Year 2**. The setup screen groups them by year, and its Year 1 / Year 2 / Both switch filters on it. Every question's `skill` must be one of the ids. A sub-skill with no questions yet still shows (with a dash), so the full list is visible.
+- Sub-skill names can use the maths markup (`e^{kx}`, `ln x and a^x`).
 - `answer` is the index of the right option. The projector shuffles the options for every question, so the right one can go first in the file.
 - Wrong options should be real misconceptions (forgot the chain rule, a sign error), not random numbers.
 - `difficulty` is 1, 2 or 3. `source` is `original`, or the inspiration, such as `"style of Edexcel 2019 Paper 1 Q4"` (new numbers, never copied word for word).

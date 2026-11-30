@@ -26,7 +26,8 @@ for sid, stitle, topics in SECTIONS:
             data = json.load(open(p))
             qs = data["questions"]
             t["count"] = len(qs)
-            t["skills"] = [{"id": s, "count": sum(q["skill"] == s for q in qs)} for s in data["skills"]]
+            skills = [k if isinstance(k, dict) else {"id": k, "year": 0} for k in data["skills"]]   # year 1 or 2 (0 = not set)
+            t["skills"] = [{"id": k["id"], "year": k.get("year", 0), "count": sum(q["skill"] == k["id"] for q in qs)} for k in skills]
         out.append(t)
     sections.append({"id": sid, "title": stitle, "topics": out})
 cat = {"version": 1,
