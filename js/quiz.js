@@ -14,7 +14,7 @@
 (function () {
   "use strict";
   let G = null;                                   // the API from index.html
-  const VER = "2026-11-30c";
+  const VER = "2026-11-30d";
   const READY_MS = 2200;                          // the question shows on its own for this long before the answers appear
   /* Answer shapes: shape + colour, so they work for colour-blind players. Hexes are for the phones (always dark). */
   const SHAPES = [
@@ -90,7 +90,18 @@
   const skillsOf = t => { const b = Q.banks[t.id]; return b ? b.skills.map(k => typeof k === "string" ? {id: k, year: 0} : {id: k.id, year: k.year || 0}) : []; };
   const inYear = k => Q.setup.year === "both" || !k.year || String(k.year) === Q.setup.year;
   const chosen = (t, k) => { const only = Q.setup.skills[t.id]; return !only || only.includes(k.id); };
-  const playable = q => q.type === "mcq" && Array.isArray(q.options) && q.options.length >= 2 && q.options.length <= 4;
+  const playable = q => q.type === "mcq" && Array.isArray(q.options) && q.options.length >= 2 && q.options.length <= 4
+    && q.options.every(o => typeof o === "string" || (o && (o.fig || o.text)));
+  /* Diagrams: SVG files under questions/ (drawn by questions/tools/svgplot.py). They're fetched when a quiz starts and
+     put into the page as inline SVG, so their lines and labels follow the theme (css/maths.css). */
+  const FIGS = {};
+  const figPaths = q => [q.fig].concat(q.options.map(o => o && o.fig)).filter(Boolean);
+  const preload = paths => Promise.all(paths.filter(p => !(p in FIGS)).map(p => fetch("questions/" + p + "?v=" + VER)
+    .then(r => r.ok ? r.text() : "").catch(() => "").then(t => { FIGS[p] = t; })));
+  const figAR = svg => { const m = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(svg || ""); return m ? (m[1] / m[2]).toFixed(3) : "1.6"; };
+  const figHTML = (path, cls) => `<div class="qfig ${cls}" style="--ar:${figAR(FIGS[path])}">${FIGS[path] || ""}</div>`;
+  const optHTML = o => typeof o === "string" ? `<span class="qz-opt">${fmt(o)}</span>`
+    : `<span class="qz-opt qz-optfig">${o.text ? `<span>${fmt(o.text)}</span>` : ""}${o.fig ? figHTML(o.fig, "qz-ofig") : ""}</span>`;
   const diffOK = q => Q.setup.diff === "any" || String(q.difficulty) === String(Q.setup.diff);
   /* the questions a topic would give right now (its own tick aside) */
   function topicPool(t) {
@@ -151,7 +162,8 @@
     Q.list = shuffle(p).slice(0, Q.setup.n).map(q => ({q, order: shuffle(q.options.map((_, k) => k))}));
     Q.gameId = Date.now().toString(36); Q.i = 0; Q.scores = {}; Q.results = []; Q.prevRank = {}; Q.awarded = ""; Q.seen = {}; Q.endArmed = false;
     Object.keys(players()).forEach(ensure);
-    G.clearGame().then(() => goReady(0), () => goReady(0));
+    const go = () => goReady(0);
+    Promise.all([G.clearGame().catch(() => {}), preload(Q.list.flatMap(x => figPaths(x.q)))]).then(go, go);
   }
   function ensure(id) { if (!Q.scores[id]) Q.scores[id] = {total: 0, streak: 0, best: 0, right: 0, name: pname(id)}; return Q.scores[id]; }
   function stopTimers() {
@@ -319,7 +331,8 @@
         const allOn = g.ks.every(k => chosen(t, k)), noneOn = !g.ks.some(k => chosen(t, k));
         return `<div class="qz-yr"><div class="qz-yrh"><span>${YEAR[g.y]}</span><span class="qz-yrbtns"><button type="button" class="linkbtn" data-yall="${esc(t.id)}" data-y="${g.y}" ${allOn ? "disabled" : ""}>All</button><button type="button" class="linkbtn" data-ynone="${esc(t.id)}" data-y="${g.y}" ${noneOn ? "disabled" : ""}>None</button></span></div>
           <div class="qz-sks">${g.ks.map(k => { const c = qs.filter(q => q.skill === k.id && playable(q) && diffOK(q)).length;
-            return `<label class="qz-skr ${c ? "" : "empty"}"><input type="checkbox" class="qz-check" data-skill="${esc(k.id)}" data-t="${esc(t.id)}" ${chosen(t, k) ? "checked" : ""}><span>${fmt(k.id)}</span><span class="mono">${c || "–"}</span></label>`; }).join("")}</div></div>`; }).join("")}</div>` : ""}
+            return `<label class="qz-skr ${c ? "" : "empty"}"><input type="checkbox" class="qz-check" data-skill="${esc(k.id)}" data-t="${esc(t.id)}" ${chosen(t, k) ? "checked" : ""}><span>${fmt(k.id)}</span><span class="mono">${c || "–"}</span></label>`; }).join("")}</div></div>`; }).join("")}
+        <a class="qz-prev" href="questions/preview.html?topic=${encodeURIComponent(t.id)}" target="_blank" rel="noopener">Preview every question in ${esc(t.title)} ↗</a></div>` : ""}
     </div>`;
   }
   function renderSetup(root) {
@@ -398,19 +411,20 @@
     if (sec && sec.dataset.k === k) return syncQuestion(sec, false);
     const {q, order} = cur(), n = order.length;
     const dots = [1, 2, 3].map(d => `<i class="${d <= (q.difficulty || 1) ? "on" : ""}"></i>`).join("");
-    root.innerHTML = `<section class="game fit quiz qz-play n${n}" data-k="${k}" data-qid="${esc(q.id || "")}">
+    const figOpts = q.options.some(o => o && o.fig);
+    root.innerHTML = `<section class="game fit quiz qz-play n${n} ${q.fig ? "has-fig" : ""} ${figOpts ? "figopts" : ""}" data-k="${k}" data-qid="${esc(q.id || "")}">
       <div class="qz-bar">
         <div class="qz-where"><span class="qz-num mono">${Q.i + 1}<small> / ${Q.list.length}</small></span><span class="qz-skill">${esc(q.topic || "")} · ${fmt(q.skill || "")}</span><span class="qz-diff" title="Difficulty ${q.difficulty || 1}">${dots}</span></div>
         <div class="controls"><span class="qz-count" id="qzCount"><b class="mono" id="qzIn">0</b> of <b class="mono" id="qzOf">0</b> answered</span><button type="button" class="btn primary" id="qzNext"></button>${endBtn()}</div>
       </div>
-      <div class="qz-q"><div class="qz-text">${fmt(q.q)}</div><p class="qz-why">${q.explain ? fmt(q.explain) : ""}</p></div>
+      <div class="qz-q"><div class="qz-qmain"><div class="qz-text">${fmt(q.q)}</div><p class="qz-why">${q.explain ? fmt(q.explain) : ""}</p></div>${q.fig ? figHTML(q.fig, "qz-qfig") : ""}</div>
       <div class="qz-mid">
         <div class="qz-clock"><span class="mono" id="qzSecs">${T()}</span><small>s</small></div>
         <div class="qz-timer"><i></i><span class="qz-tlabel" id="qzTL"></span></div>
         <div class="qz-chart">${order.map((_, p) => `<div class="qz-col p${p}"><span class="qz-cn mono">0</span><div class="qz-cb"><i></i></div>${shape(p)}</div>`).join("")}</div>
         <div class="qz-side"><div class="qz-dots" id="qzDots"></div><p class="qz-wait" id="qzWait"></p></div>
       </div>
-      <div class="qz-ans">${order.map((oi, p) => `<div class="qz-tile p${p}" data-o="${oi}" style="--d:${p * 70}ms"><span class="qz-badge">${shape(p)}</span><span class="qz-opt">${fmt(q.options[oi])}</span>${TICK}</div>`).join("")}</div>
+      <div class="qz-ans">${order.map((oi, p) => `<div class="qz-tile p${p}" data-o="${oi}" style="--d:${p * 70}ms"><span class="qz-badge">${shape(p)}</span>${optHTML(q.options[oi])}${TICK}</div>`).join("")}</div>
     </section>`;
     wireEnd(root);
     root.querySelector("#qzNext").onclick = next;
@@ -543,7 +557,7 @@
       <div class="qz-sum-grid">
         <div class="panel"><h2>Questions</h2><div class="qz-qlist">${hard.map(x => `
           <div class="qz-qi"><span class="no mono">Q${x.n + 1}</span>
-            <div class="qt"><div class="tx">${fmt(x.r.q.q)}</div><div class="meta"><span class="qz-skilltag">${fmt(x.r.q.skill)}</span> Answer: ${shape(x.r.rightPos, "qz-mini p" + x.r.rightPos)} ${fmt(x.r.q.options[x.r.q.answer])}</div>
+            <div class="qt"><div class="tx">${fmt(x.r.q.q)}</div><div class="meta"><span class="qz-skilltag">${fmt(x.r.q.skill)}</span> Answer: ${shape(x.r.rightPos, "qz-mini p" + x.r.rightPos)} ${(o => typeof o === "string" ? fmt(o) : o.fig ? figHTML(o.fig, "qz-afig") : fmt(o.text || ""))(x.r.q.options[x.r.q.answer])}</div>
               ${x.missed.length ? `<div class="miss">Missed by ${x.missed.map(id => esc(pname(id))).join(", ")}</div>` : x.of ? `<div class="miss ok">Everyone got this</div>` : ""}</div>
             <div class="pc"><span class="mono">${x.pc}%</span><div class="qz-pbar ${x.pc < 50 ? "low" : ""}"><i style="width:${x.pc}%"></i></div><small>${x.right} of ${x.of}</small></div></div>`).join("")}</div></div>
         <div class="qz-side">

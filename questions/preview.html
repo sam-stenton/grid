@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Question preview · The Grid</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/maths.css?v=2026-11-30d">
+<link rel="stylesheet" href="../css/neon.css?v=2026-11-23a">
+<style>
+/* Question preview: every question in a topic, for checking before it's used in class. */
+body{margin:0;padding:24px clamp(16px,3vw,40px) 60px;font-family:var(--body);background:var(--paper);color:var(--ink);font-size:17px;line-height:1.45}
+.wrap{max-width:1200px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+h1{font-family:var(--display);font-weight:300;font-size:36px;margin:0}
+.sub{color:var(--muted);margin:4px 0 0;font-size:15px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+select,button{font:inherit;font-size:15px;color:var(--ink);background:var(--raised);border:1px solid var(--line);border-radius:9px;padding:7px 10px}
+button{cursor:pointer}
+.sec{margin:30px 0 10px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:8px}
+.sec h2{font-family:var(--display);font-weight:400;font-size:24px;margin:0}
+.sec .n{color:var(--muted);font-size:14px}
+.sec .yr{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0;display:grid;gap:12px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);align-items:center}
+.meta .id{font-family:var(--num)}
+.dots{display:inline-flex;gap:3px}.dots i{width:7px;height:7px;border-radius:50%;border:1px solid var(--edge)}.dots i.on{background:var(--muted);border-color:var(--muted)}
+.tag{border:1px solid var(--line);border-radius:999px;padding:0 8px}
+.qrow{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+.qtext{font-family:var(--display);font-weight:300;font-size:24px;line-height:1.3;flex:1 1 340px}
+.qfig.qimg{flex:0 0 auto;width:min(360px,100%);aspect-ratio:var(--ar,1.55)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{border:1px solid var(--line);border-radius:11px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;position:relative}
+.opt .l{position:absolute;top:8px;left:10px;font-family:var(--num);font-size:12px;color:var(--muted)}
+.opt .t{font-size:20px;padding-left:22px}
+.opt .qfig{width:100%;aspect-ratio:var(--ar,1.6);margin-top:14px}
+.opt .why{font-size:13px;color:var(--muted);padding-left:22px}
+.opt.right{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.opt.right .why{color:var(--accent)}
+.explain{font-size:15px;color:var(--muted)}
+.explain b{color:var(--ink);font-weight:500}
+.empty{color:var(--muted)}
+@media (max-width:700px){.opts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1>Question preview</h1><p class="sub" id="sub">Loading…</p></div>
+    <div class="bar">
+      <select id="topic" aria-label="Topic"></select>
+      <select id="section" aria-label="Section"></select>
+      <button type="button" id="theme">Light</button>
+    </div>
+  </header>
+  <main id="list"></main>
+</div>
+<script src="../js/mathfmt.js?v=2026-11-30d"></script>
+<script>
+(() => {
+  "use strict";
+  const {fmt, esc} = window.GridFmt;
+  const $ = s => document.querySelector(s);
+  const params = new URLSearchParams(location.search);
+  const svgCache = {};
+  const getSvg = p => svgCache[p] || (svgCache[p] = fetch(p).then(r => r.ok ? r.text() : "").catch(() => ""));
+  const figHTML = (path, cls) => `<div class="qfig ${cls}" data-fig="${esc(path)}"></div>`;
+  async function fillFigs(root) {
+    await Promise.all([...root.querySelectorAll("[data-fig]")].map(async el => {
+      const svg = await getSvg(el.dataset.fig);
+      el.innerHTML = svg;
+      const vb = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(svg); if (vb) el.style.setProperty("--ar", (vb[1] / vb[2]).toFixed(3));
+    }));
+  }
+  let cat = null, topics = [];
+  async function start() {
+    cat = await (await fetch("index.json?" + Date.now())).json();
+    cat.subjects.forEach(s => (s.levels || []).forEach(l => (l.sections || []).forEach(sec => sec.topics.forEach(t => { if (t.count) topics.push({...t, level: l.title}); }))));
+    $("#topic").innerHTML = topics.map(t => `<option value="${esc(t.id)}">${esc(t.title)} (${t.count})</option>`).join("");
+    if (params.get("topic")) $("#topic").value = params.get("topic");
+    $("#topic").onchange = () => { params.set("topic", $("#topic").value); params.delete("section"); history.replaceState(null, "", "?" + params); load(); };
+    $("#section").onchange = () => { params.set("section", $("#section").value); history.replaceState(null, "", "?" + params); load(); };
+    $("#theme").onclick = () => { const r = document.documentElement; const light = r.dataset.theme !== "light"; r.dataset.theme = light ? "light" : "dark"; $("#theme").textContent = light ? "Dark" : "Light"; };
+    if (params.get("theme") === "light") $("#theme").click();
+    load();
+  }
+  async function load() {
+    const t = topics.find(x => x.id === $("#topic").value) || topics[0]; if (!t) return;
+    const data = await (await fetch(t.file + "?" + Date.now())).json();
+    const skills = data.skills.map(k => typeof k === "string" ? {id: k, year: 0} : k);
+    const counts = id => data.questions.filter(x => x.skill === id).length;
+    $("#section").innerHTML = `<option value="">All sections</option>` + skills.map(k => `<option value="${esc(k.id.split(" ")[0])}">${esc(k.id)} (${counts(k.id)})</option>`).join("");
+    $("#section").value = params.get("section") || "";
+    const only = $("#section").value;
+    $("#sub").textContent = `${data.title} · ${data.questions.length} questions · ${data.spec || ""}`;
+    const dots = n => `<span class="dots" title="Difficulty ${n}">${[1, 2, 3].map(k => `<i class="${k <= n ? "on" : ""}"></i>`).join("")}</span>`;
+    const opt = (o, k, q) => {
+      const right = k === q.answer, why = q.mis && q.mis[k];
+      const body = typeof o === "string" ? `<span class="t">${fmt(o)}</span>` : `${o.text ? `<span class="t">${fmt(o.text)}</span>` : ""}${figHTML(o.fig, "")}`;
+      return `<div class="opt ${right ? "right" : ""}"><span class="l">${"ABCD"[k]}${right ? " ✓" : ""}</span>${body}<span class="why">${right ? "Right answer" : why ? "Misconception: " + esc(why) : ""}</span></div>`;
+    };
+    $("#list").innerHTML = skills.filter(k => !only || k.id.split(" ")[0] === only).map(k => {
+      const qs = data.questions.filter(x => x.skill === k.id), diff = [1, 2, 3].map(n => qs.filter(x => x.difficulty === n).length);
+      return `<div class="sec"><h2>${fmt(k.id)}</h2>${k.year ? `<span class="yr">Year ${k.year}</span>` : ""}<span class="n">${qs.length} questions · difficulty 1/2/3: ${diff.join(" / ")}</span></div>` +
+        (qs.map(q => `<div class="card">
+          <div class="meta"><span class="id">${esc(q.id)}</span>${dots(q.difficulty || 1)}${q.style ? `<span class="tag">${esc(q.style)}</span>` : ""}<span>${esc(q.source || "")}</span></div>
+          <div class="qrow"><div class="qtext">${fmt(q.q)}</div>${q.fig ? figHTML(q.fig, "qimg") : ""}</div>
+          <div class="opts">${q.options.map((o, i) => opt(o, i, q)).join("")}</div>
+          ${q.explain ? `<div class="explain"><b>Explanation:</b> ${fmt(q.explain)}</div>` : ""}
+        </div>`).join("") || `<p class="empty">No questions yet.</p>`);
+    }).join("");
+    fillFigs($("#list"));
+  }
+  start().catch(e => { $("#sub").textContent = "Couldn't load the questions: " + e.message; });
+})();
+</script>
+</body>
+</html>

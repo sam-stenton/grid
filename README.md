@@ -18,7 +18,8 @@ Students join at `https://YOUR-USERNAME.github.io/grid/join`.
 | `js/settings.js` | The **Settings** gear in the top bar: appearance (dark, light, or match this computer), volume, lobby music, game music, sound effects, glow and reduce motion. Saved on each computer. |
 | `js/quiz.js` and `css/quiz.css` | The **Quiz** on the projector: setup, each question with its reveal, the racing leaderboard, the podium and the summary. Listed in `GAMES` as `quiz`, behind all three doors. |
 | `js/quiz-phone.js` and `css/quiz-phone.css` | The Quiz on phones (loaded by `join.html`): four shape buttons, "Locked in", then right or wrong with points, rank and streak. |
-| `questions/` | The question banks the Quiz reads: `index.json` (the catalogue) and one file per topic. See `questions/README.md`. |
+| `questions/` | The question banks the Quiz reads: `index.json` (the catalogue) and one file per topic, with diagrams in `fig/`. Built from `questions/src/` by `questions/tools/build.py`; check a topic at `questions/preview.html`. See `questions/README.md`. |
+| `js/mathfmt.js` and `css/maths.css` | The maths typesetting (stacked fractions, roots, italic variables) and diagram styles, shared by the projector and the question preview. |
 | `js/sound.js` and `audio/` | Background music (a lobby loop and a quieter game loop) and two short sounds: a player joining and a prize being won. Volume and on/off switches for each are in Settings. The music is original and free to use. |
 
 ## How live play works

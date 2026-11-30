@@ -42,6 +42,8 @@
 .qz-tcard.open .qz-chev{transform:rotate(180deg)}
 .qz-tbody{border-top:1px solid var(--line);padding:6px 16px 14px 46px;display:flex;flex-direction:column;gap:6px;background:color-mix(in srgb,var(--raised) 45%,var(--surface))}
 .qz-yr{display:flex;flex-direction:column}
+.qz-prev{align-self:flex-end;font-size:14px;color:var(--accent);text-decoration:none;margin-top:6px}
+.qz-prev:hover{text-decoration:underline}
 .qz-yrh{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0 4px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .qz-yrbtns{display:flex;gap:14px;text-transform:none;letter-spacing:0;font-size:14px}
 .qz-yrbtns .linkbtn{text-decoration:none;font-weight:500}
@@ -91,6 +93,23 @@
 @keyframes qzbump{40%{transform:scale(1.35);color:var(--accent)}}
 .qz-q{flex:0 0 auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;padding:clamp(4px,1vh,12px) 2vw 0}
 .qz-text{font-family:var(--display);font-weight:300;font-size:clamp(30px,5.4vh,64px);line-height:1.18;max-width:28em;text-wrap:balance}
+.qz-qmain{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+/* a question with a diagram: text on the left, the diagram on the right */
+.qz-play.has-fig .qz-q{flex-direction:row;justify-content:center;align-items:center;gap:clamp(16px,3vw,48px);text-align:left}
+.qz-play.has-fig .qz-qmain{align-items:flex-start;flex:0 1 auto}
+.qz-play.has-fig .qz-text{font-size:clamp(26px,4.4vh,52px)}
+.qz-qfig{flex:0 0 auto;height:clamp(130px,25vh,300px);aspect-ratio:var(--ar,1.55)}
+.qz-play.has-fig.figopts .qz-qfig{height:clamp(110px,19vh,230px)}
+/* four graphs as the answers: the graph fills the tile, drawn in ink (no colour hints); the right one lights at the reveal */
+.qz-optfig{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:100%;min-height:0}
+.qz-ofig{flex:1;min-height:0;height:100%;max-width:100%;aspect-ratio:var(--ar,1.6)}
+.qz-play.figopts .qz-tile{padding:clamp(6px,1vh,12px) clamp(10px,1.2vw,18px)}
+.qz-play.figopts .qz-badge{width:clamp(38px,6vh,64px);height:clamp(38px,6vh,64px)}
+.qz-play.figopts .qz-mid{height:clamp(84px,13vh,150px)}
+.qz-play.figopts .qz-text{font-size:clamp(24px,4vh,46px)}
+.qz-tile .qfig .g-main{stroke:var(--ink)}
+.qz-play.rev .qz-tile.right .qfig .g-main{stroke:var(--accent)}
+.qz-afig{display:inline-block;height:70px;aspect-ratio:var(--ar,1.6);vertical-align:middle}
 .qz-why{margin:0;min-height:1.45em;font-size:clamp(17px,2.5vh,24px);color:var(--muted);opacity:0;transform:translateY(8px)}
 .qz-mid{flex:0 0 auto;height:clamp(108px,19vh,210px);display:grid;grid-template-columns:clamp(90px,12vw,150px) minmax(0,1fr) clamp(150px,20vw,280px);grid-template-rows:30px minmax(0,1fr);gap:4px 18px}
 .qz-timer{grid-column:1/-1;grid-row:1;position:relative;display:flex;align-items:center;justify-content:center}

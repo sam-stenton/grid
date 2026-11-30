@@ -1,5 +1,19 @@
 # Question banks
 
+**How a topic is built (since 30 Nov 2026):** questions are written as small Python files, one per textbook section, in `src/<topic>/` (for example `src/differentiation/s12_03.py`), using the toolkit in `tools/`. Every answer is computed and checked in code, and every diagram is drawn from the maths. Then:
+
+```
+python3 questions/tools/build.py differentiation              # check everything, write the topic JSON + figures, rebuild index.json
+python3 questions/tools/build.py differentiation --only 12.3  # check one section
+python3 questions/tools/look.py differentiation 12.10 /tmp/x  # screenshots of one section as it will look
+```
+- `tools/WRITING.md`: the rules for writing questions (fluency only, varied styles, 15–20 per section, real misconceptions). Writing agents get this file.
+- `tools/bank.py` (checks), `tools/svgplot.py` (diagrams), `tools/examples/` (a text and a graph-options example).
+- `src/<topic>/topic.py`: the topic's title and its sections (the textbook sections, with Year 1 / Year 2).
+- `preview.html?topic=differentiation`: every question with its answer, the misconception behind each wrong option, and the diagrams. Use it to review a topic before class.
+- Don't edit the built JSON by hand; change the section file and rebuild.
+
+
 The Quiz (`js/quiz.js`) reads its questions from here.
 
 - `index.json` is the catalogue: subjects → levels → sections → topics → sub-skills, with question counts and file paths. The setup screen lists every topic in it; topics with no questions show as "soon". **Don't edit the counts by hand:** run `python3 questions/build_index.py questions` from the repo root after adding or changing a topic file.

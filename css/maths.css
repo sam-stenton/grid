@@ -1,0 +1,21 @@
+/* The Grid · maths typesetting (js/mathfmt.js): stacked fractions, root bars, italic variables, upright ln, matrices, sigma. */
+.fr{display:inline-flex;flex-direction:column;align-items:stretch;vertical-align:middle;line-height:1.08;margin:0 .1em;font-size:.88em;text-align:center}
+.fr>span{padding:0 .14em;white-space:nowrap}
+.fr>span:first-child{border-bottom:max(1.5px,.07em) solid currentColor;padding-bottom:.05em}
+.fr>span:last-child{padding-top:.06em}
+.sqrt{white-space:nowrap}
+.sqrt .rad{border-top:max(1.5px,.07em) solid currentColor;padding:.05em .06em 0 .04em}
+.fn{font-family:'STIX Two Text','Cambria Math','Cambria','Times New Roman',serif;font-style:normal;font-weight:500;font-size:1.08em;padding:0 .04em}
+.mv{font-family:'STIX Two Text','Cambria Math','Cambria','Times New Roman',serif;font-style:italic;font-weight:500;font-size:1.1em;line-height:1;padding-right:.05em}
+.mat{display:inline-grid;grid-template-columns:auto auto;column-gap:.55em;row-gap:.05em;padding:.05em .4em;border-left:2.5px solid currentColor;border-right:2.5px solid currentColor;border-radius:.45em;font-size:.82em;vertical-align:middle;text-align:center}
+.sig{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin-right:.1em}
+.sig small{font-size:.5em}
+.sig span{font-size:1.15em}
+/* Diagrams (questions/tools/svgplot.py): inline SVG whose lines and text follow the theme. */
+.qfig svg{display:block;width:100%;height:100%;overflow:visible}
+.qfig .g-ax{stroke:var(--muted,#8B95A5)} .qfig .g-arrow{fill:var(--muted,#8B95A5);stroke:none}
+.qfig .g-txt{fill:var(--ink,#E8ECF2)} .qfig .g-tick{fill:var(--muted,#8B95A5)}
+.qfig .g-it{font-family:'STIX Two Text','Cambria Math','Times New Roman',serif;font-size:1.15em}
+.qfig .g-main{stroke:var(--accent,#76CFDB)} .qfig .g-alt{stroke:var(--hi,#EDA45E)} .qfig .g-dash{stroke:var(--l-iris,#A79BFF)}
+.qfig .g-tan{stroke:var(--hi,#EDA45E)} .qfig .g-guide{stroke:var(--muted,#8B95A5)} .qfig .g-grid{stroke:var(--edge,#2E3848)}
+.qfig .g-pt{fill:var(--ink,#E8ECF2);stroke:var(--ink,#E8ECF2)} .qfig .g-hpt{stroke:var(--ink,#E8ECF2)} .qfig .g-fill{fill:var(--accent,#76CFDB)}

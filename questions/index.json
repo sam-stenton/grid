@@ -67,82 +67,112 @@
          "code": "Pure 7",
          "title": "Differentiation",
          "file": "maths/a-level/differentiation.json",
-         "count": 13,
+         "count": 371,
          "skills": [
           {
-           "id": "first principles",
+           "id": "12.1 Gradients of curves",
            "year": 1,
-           "count": 0
+           "count": 18
           },
           {
-           "id": "powers of x",
+           "id": "12.2 Finding the derivative",
            "year": 1,
-           "count": 2
+           "count": 17
           },
           {
-           "id": "e^{kx}",
+           "id": "12.3 Differentiating x^n",
            "year": 1,
-           "count": 1
+           "count": 17
           },
           {
-           "id": "tangents and normals",
+           "id": "12.4 Differentiating quadratics",
            "year": 1,
-           "count": 1
+           "count": 17
           },
           {
-           "id": "increasing and decreasing",
+           "id": "12.5 Differentiating functions with two or more terms",
            "year": 1,
-           "count": 0
+           "count": 17
           },
           {
-           "id": "stationary points",
+           "id": "12.6 Gradients, tangents and normals",
            "year": 1,
-           "count": 2
+           "count": 17
           },
           {
-           "id": "ln x and a^x",
-           "year": 2,
-           "count": 1
+           "id": "12.7 Increasing and decreasing functions",
+           "year": 1,
+           "count": 17
           },
           {
-           "id": "trig functions",
-           "year": 2,
-           "count": 1
+           "id": "12.8 Second order derivatives",
+           "year": 1,
+           "count": 17
           },
           {
-           "id": "chain rule",
-           "year": 2,
-           "count": 1
+           "id": "12.9 Stationary points",
+           "year": 1,
+           "count": 17
           },
           {
-           "id": "product rule",
-           "year": 2,
-           "count": 1
+           "id": "12.10 Sketching gradient functions",
+           "year": 1,
+           "count": 18
           },
           {
-           "id": "quotient rule",
-           "year": 2,
-           "count": 1
+           "id": "12.11 Modelling with differentiation",
+           "year": 1,
+           "count": 17
           },
           {
-           "id": "concavity and inflection",
+           "id": "9.1 Differentiating sin x and cos x",
            "year": 2,
-           "count": 0
+           "count": 19
           },
           {
-           "id": "implicit",
+           "id": "9.2 Differentiating exponentials and logarithms",
            "year": 2,
-           "count": 1
+           "count": 18
           },
           {
-           "id": "parametric",
+           "id": "9.3 The chain rule",
            "year": 2,
-           "count": 1
+           "count": 18
           },
           {
-           "id": "connected rates of change",
+           "id": "9.4 The product rule",
            "year": 2,
-           "count": 0
+           "count": 18
+          },
+          {
+           "id": "9.5 The quotient rule",
+           "year": 2,
+           "count": 18
+          },
+          {
+           "id": "9.6 Differentiating trigonometric functions",
+           "year": 2,
+           "count": 19
+          },
+          {
+           "id": "9.7 Parametric differentiation",
+           "year": 2,
+           "count": 18
+          },
+          {
+           "id": "9.8 Implicit differentiation",
+           "year": 2,
+           "count": 18
+          },
+          {
+           "id": "9.9 Using second derivatives",
+           "year": 2,
+           "count": 18
+          },
+          {
+           "id": "9.10 Rates of change",
+           "year": 2,
+           "count": 18
           }
          ]
         },

@@ -9,7 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@200;300;400;600&family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#0A0E15">
 <script src="js/settings.js?v=2026-11-23a"></script>
-<script src="js/quiz.js?v=2026-11-30c"></script>
+<script src="js/mathfmt.js?v=2026-11-30d"></script>
+<script src="js/quiz.js?v=2026-11-30d"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 120 120%27%3E%3Crect width=%27120%27 height=%27120%27 rx=%2724%27 fill=%27%23171D28%27/%3E%3Cpath d=%27M40 8V112M80 8V112M8 40H112M8 80H112%27 stroke=%27%234A566A%27 stroke-width=%276%27/%3E%3Crect x=%2784%27 y=%2710%27 width=%2726%27 height=%2726%27 rx=%276%27 fill=%27%2376CFDB%27/%3E%3C/svg%3E">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
@@ -181,14 +182,6 @@ main{overflow:auto;padding:clamp(16px,2.5vw,32px)}
 .pface .pu{stroke:var(--ink);stroke-width:2.5;stroke-linecap:round}
 .setbar{flex-direction:row;flex-wrap:wrap;align-items:center;gap:14px 24px;padding:14px 18px}
 .setbar .set-row{justify-content:flex-start}
-.fr{display:inline-flex;flex-direction:column;align-items:stretch;vertical-align:middle;line-height:1.08;margin:0 .1em;font-size:.88em;text-align:center}
-.fr>span{padding:0 .14em;white-space:nowrap}
-.fr>span:first-child{border-bottom:max(1.5px,.07em) solid currentColor;padding-bottom:.05em}
-.fr>span:last-child{padding-top:.06em}
-.sqrt{white-space:nowrap}
-.sqrt .rad{border-top:max(1.5px,.07em) solid currentColor;padding:.05em .06em 0 .04em}
-.fn{font-family:'STIX Two Text','Cambria Math','Cambria','Times New Roman',serif;font-style:normal;font-weight:500;font-size:1.08em;padding:0 .04em}
-.mv{font-family:'STIX Two Text','Cambria Math','Cambria','Times New Roman',serif;font-style:italic;font-weight:500;font-size:1.1em;line-height:1;padding-right:.05em}
 .ss-info .fr{font-size:1em;font-family:var(--display);font-weight:800}
 .two-col.bingo-cols{align-items:stretch}
 /* app-style screens: the game fills the window between the top bar and the scoreboard, with no page scrolling */
@@ -389,10 +382,6 @@ button.tile:hover{transform:translateY(-2px)}
 .tile.blank{color:var(--line);font-family:var(--display);font-size:48px}
 .wall.shake{animation:shake .35s}
 @keyframes shake{20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
-.mat{display:inline-grid;grid-template-columns:auto auto;column-gap:.55em;row-gap:.05em;padding:.05em .4em;border-left:2.5px solid currentColor;border-right:2.5px solid currentColor;border-radius:.45em;font-size:.82em;vertical-align:middle;text-align:center}
-.sig{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin-right:.1em}
-.sig small{font-size:.5em}
-.sig span{font-size:1.15em}
 .status{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
 .clock{font-family:var(--display);font-weight:900;font-size:56px;font-variant-numeric:tabular-nums;line-height:1}
 .clock.low{color:var(--bad)}
@@ -663,8 +652,9 @@ svg.argand .preview{stroke-dasharray:8 6;fill-opacity:.45}
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
 </style>
+<link rel="stylesheet" href="css/maths.css?v=2026-11-30d">
 <link rel="stylesheet" href="css/neon.css?v=2026-11-23a">
-<link rel="stylesheet" href="css/quiz.css?v=2026-11-30c">
+<link rel="stylesheet" href="css/quiz.css?v=2026-11-30d">
 </head>
 <body>
 <header class="topbar">
@@ -706,34 +696,8 @@ function avatarOf(p, id) {
 const AV = (p, id, size = 22) => { const a = avatarOf(p, id); return `<svg class="av" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><path d="${AV_SHAPES[a.shape]}" fill="none" style="stroke:${a.light}" stroke-width="1.9" stroke-linejoin="round"/></svg>`; };
 const PHONE = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>`;
 
-/* Maths-lite markup: x^2, x^{-1}, log_2, log_{10}, Σ_{r=1}^{n}, M(a,b,c,d) for a 2×2 matrix */
-function fmt(s) {
-  let t = esc(s);
-  t = t.replace(/Σ_\{([^}]*)\}\^\{([^}]*)\}/g, '<span class="sig"><small>$2</small><span>Σ</span><small>$1</small></span>');
-  t = t.replace(/M\(([^,()]+),([^,()]+),([^,()]+),([^,()]+)\)/g, (m, a, b, c, d) =>
-    `<span class="mat" role="img" aria-label="matrix ${a} ${b} ${c} ${d}"><span>${a}</span><span>${b}</span><span>${c}</span><span>${d}</span></span>`);
-  t = t.replace(/\^\{([^}]*)\}/g, "<sup>$1</sup>").replace(/\^([\w.]+)/g, "<sup>$1</sup>");
-  t = t.replace(/_\{([^}]*)\}/g, "<sub>$1</sub>").replace(/_([\w.]+)/g, "<sub>$1</sub>");
-  // keep slashes inside powers and subscripts inline, as LaTeX would
-  const keep = [];
-  t = t.replace(/<(sup|sub)>[\s\S]*?<\/\1>/g, m => { keep.push(m); return `\u0001${keep.length - 1}\u0001`; });
-  t = t.replace(FRAC_RE, (m, a, b) => mfrac(unparen(a), unparen(b)));
-  t = t.replace(/\u0001(\d+)\u0001/g, (m, i) => keep[+i]);
-  t = t.replace(/√\(((?:[^()]|\([^()]*\))*)\)/g, '<span class="sqrt">√<span class="rad">$1</span></span>');
-  t = t.replace(/√([\wπθ.²³]+)/g, '<span class="sqrt">√<span class="rad">$1</span></span>');
-  t = t.replace(/(^|[^A-Za-z&#])ln(?![A-Za-z])/g, '$1<span class="fn">ln</span>');   // upright, so "ln" can't be read as "In"
-  return t.split(/(<[^>]+>)/).map(seg => seg.startsWith("<") ? seg : italicise(seg)).join("");
-}
-const FRAC_ATOM = String.raw`(\((?:[^()]|\([^()]*\))*\)|(?:[\wπθλ√²³⁴\u0001]|\.(?=\d))+)`;
-const FRAC_RE = new RegExp(FRAC_ATOM + "/" + FRAC_ATOM, "g");
-const unparen = x => /^\((?:[^()]|\([^()]*\))*\)$/.test(x) ? x.slice(1, -1) : x;
-const mfrac = (a, b) => `<span class="fr"><span>${a}</span><span>${b}</span></span>`;
-const fracHTML = (n, d) => { const g = gcd(n, d) || 1; return d / g === 1 ? String(n / g) : mfrac(n / g, d / g); };
-const MATH_WORDS = /^(sinh|cosh|tanh|sech|cosec|arsinh|artanh|arcosh)$/;
-function italicise(seg) {
-  const prose = (seg.match(/[A-Za-z]{4,}/g) || []).some(w => !MATH_WORDS.test(w));
-  return seg.replace(/(^|[^A-Za-z&#])(?<!&#39;)([A-Za-z])(?![A-Za-z;])/g, (m, pre, ch) => prose && /[aAI]/.test(ch) ? m : `${pre}<i class="mv">${ch}</i>`);
-}
+/* Maths typesetting lives in js/mathfmt.js (shared with questions/preview.html). */
+const {fmt, mfrac, fracHTML} = window.GridFmt;
 const store = {
   get(k, d) { try { const v = localStorage.getItem("mgr:" + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem("mgr:" + k, JSON.stringify(v)); } catch (e) {} }
