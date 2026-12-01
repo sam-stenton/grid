@@ -4,10 +4,10 @@
 (function () {
   "use strict";
   const SHAPES = [
-    {name: "Triangle", hex: "#EDA45E", d: "M12 3.2L21.6 19.8H2.4Z"},
-    {name: "Diamond", hex: "#76CFDB", d: "M12 2.2L21.8 12L12 21.8L2.2 12Z"},
-    {name: "Circle", hex: "#A79BFF", d: "M12 2.8a9.2 9.2 0 1 0 .01 0Z"},
-    {name: "Square", hex: "#6EDBA5", d: "M3.8 3.8H20.2V20.2H3.8Z"},
+    {name: "Triangle", hex: "#FF6B5B", d: "M12 3.2L21.6 19.8H2.4Z"},
+    {name: "Diamond", hex: "#2E9BF0", d: "M12 2.2L21.8 12L12 21.8L2.2 12Z"},
+    {name: "Circle", hex: "#F5A524", d: "M12 2.8a9.2 9.2 0 1 0 .01 0Z"},
+    {name: "Square", hex: "#1FB57F", d: "M3.8 3.8H20.2V20.2H3.8Z"},
   ];
   const P = {pending: {}, shown: {}, here: {}, flash: null};
   const glyph = (i, cls = "qp-g") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${SHAPES[i].d}"/></svg>`;

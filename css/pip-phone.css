@@ -1,0 +1,75 @@
+/* Pip · phone page (join.html, js/quiz-phone.js). Loads after the page's own styles and css/quiz-phone.css.
+   Light stone page, white cards, violet for what to press, full-colour answer buttons with white shapes. */
+:root:root{
+  --paper:#F6F5F1; --surface:#FFFFFF; --raised:#EFEDE8; --fill:#FFFFFF; --ink:#1D1D27; --muted:#6E6C78; --line:#E7E4DD; --edge:#D9D5CC; --grid:transparent;
+  --accent:#5B5BF0; --accent-ink:#FFFFFF; --accent-soft:#ECECFE; --hi:#F5A524; --good:#1FB57F; --bad:#E5484D; --on-light:#FFFFFF; --me:#5B5BF0;
+  --glow:none; --shadow:0 1px 2px rgba(29,27,20,.05),0 6px 20px rgba(29,27,20,.06);
+  --display:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --body:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --num:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:light;
+}
+body{background-image:none;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.brand{gap:8px;font-weight:800;font-size:22px;letter-spacing:-.03em}
+.brand .pipmark{width:28px;height:28px}
+.pipmark .t{fill:var(--accent)} .pipmark .d1{fill:#FFFFFF} .pipmark .d2{fill:var(--hi)}
+h1,h2,.big,.qp-big,.qp-verdict,.sk-big,.call .num,.cell,.qp-place,.qp-pts{font-weight:800;letter-spacing:-.03em}
+h1{font-size:30px}
+label,.label,.flabel{font-weight:700}
+.card{border:0;box-shadow:var(--shadow);border-radius:20px}
+input{background:var(--surface);border:1px solid var(--line);font-weight:600}
+.go{font-weight:700;border-radius:14px}
+.link{color:var(--muted);text-decoration:none;font-weight:700;align-self:center}
+.pts{background:var(--surface);box-shadow:var(--shadow);color:var(--ink);font-weight:800}
+.me{width:34px;height:34px;flex:0 0 auto}
+.you .av{width:150px;height:150px;filter:none}
+.you .big{font-size:28px}
+.dot{box-shadow:none}
+.wait i{box-shadow:none}
+/* join: code boxes, style switch, eight characters */
+.codebox span{background:var(--surface);border:1px solid var(--line);font-weight:800}
+.codebox span.cur{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.codebox span.ph{color:var(--edge)}
+.pstyle{display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--raised)}
+.pstyle button{flex:1;height:38px;border:0;border-radius:9px;background:transparent;font-size:15px;font-weight:700;color:var(--muted)}
+.pstyle button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(29,27,20,.13)}
+.pchars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pchars button{aspect-ratio:1;border-radius:16px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;padding:0;-webkit-tap-highlight-color:transparent}
+.pchars button svg{width:72%;height:72%}
+.pchars button[aria-checked="true"]{border:2px solid var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+/* bingo and skunk */
+.cell{border:0;box-shadow:var(--shadow);background:var(--surface)}
+.cell.empty{border:1.5px dashed var(--edge);box-shadow:none;background:transparent}
+.cell.sel{box-shadow:0 0 0 3px var(--accent)}
+.cell.hit{background:var(--accent);color:#FFFFFF;box-shadow:none}
+.cell.hit::after{border-color:rgba(255,255,255,.45)}
+.cell.pending{background:color-mix(in srgb,var(--accent) 55%,var(--surface))}
+.cell.miss{border:2px dashed var(--bad);box-shadow:none}
+.keys button{border:0;box-shadow:var(--shadow);background:var(--surface);font-weight:800}
+.call .num{color:var(--accent);text-shadow:none}
+.results{background:var(--hi-soft,rgba(245,165,36,.14));border:0}
+.win div{background:var(--hi);color:var(--ink);border:0;box-shadow:0 20px 60px rgba(29,27,20,.25);text-shadow:none;font-weight:800}
+.win small{color:var(--ink)}
+.team{border:0;background:var(--surface);box-shadow:var(--shadow)}
+.team::before{box-shadow:none}
+.sk-track span{border:0;box-shadow:var(--shadow);background:var(--surface)}
+.sk-track span.cur{background:var(--accent);color:#FFFFFF;box-shadow:none}
+.sk-box{border:0;box-shadow:var(--shadow)}
+.sk-box.sat .sk-big{text-shadow:none}
+.sk-box.win{box-shadow:0 0 0 2px var(--hi),var(--shadow)}
+.sit{background:var(--good);color:#FFFFFF;box-shadow:0 10px 26px rgba(31,181,127,.35)}
+.sit small{color:#FFFFFF;opacity:.9}
+.sit[disabled]{background:var(--raised);color:var(--muted);box-shadow:none}
+/* quiz on the phone: colour buttons with white shapes; a full-colour result screen */
+.qp-g path{fill:#FFFFFF;stroke:#FFFFFF}
+.qp-btn{border-radius:22px}
+.qp-box{border:0;box-shadow:var(--shadow);background:var(--surface)}
+.qp-locked{box-shadow:0 0 0 3px var(--qc),var(--shadow)}
+.qp-locked .qp-g.big{filter:none}
+.qp-box.top{box-shadow:0 0 0 2px var(--hi),var(--shadow)}
+.qp-box.top .qp-place{text-shadow:none}
+.qp-res.ok,body.qp-ok{background:#1FB57F;color:#FFFFFF}
+.qp-res.no,body.qp-no{background:#E5484D;color:#FFFFFF}
+.qp-res .qp-mark path{stroke:#FFFFFF!important}
+.qp-rank b{color:#FFFFFF;font-weight:800}
+.qp-was .qp-g.inline path{fill:#FFFFFF;stroke:#FFFFFF}

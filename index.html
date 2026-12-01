@@ -3,21 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Grid</title>
+<title>Pip</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@200;300;400;600&family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
-<meta name="theme-color" content="#0A0E15">
-<script src="js/settings.js?v=2026-11-23a"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#F6F5F1">
+<script src="js/settings.js?v=2026-12-01a"></script>
+<script src="js/chars.js?v=2026-12-01a"></script>
 <script src="js/mathfmt.js?v=2026-11-30d"></script>
-<script src="js/quiz.js?v=2026-11-30d"></script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 120 120%27%3E%3Crect width=%27120%27 height=%27120%27 rx=%2724%27 fill=%27%23171D28%27/%3E%3Cpath d=%27M40 8V112M80 8V112M8 40H112M8 80H112%27 stroke=%27%234A566A%27 stroke-width=%276%27/%3E%3Crect x=%2784%27 y=%2710%27 width=%2726%27 height=%2726%27 rx=%276%27 fill=%27%2376CFDB%27/%3E%3C/svg%3E">
+<script src="js/quiz.js?v=2026-12-01a"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect x=%272%27 y=%272%27 width=%2760%27 height=%2760%27 rx=%2718%27 fill=%27%235B5BF0%27/%3E%3Ccircle cx=%2722%27 cy=%2722%27 r=%276.5%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2742%27 cy=%2742%27 r=%276.5%27 fill=%27%23F5A524%27/%3E%3C/svg%3E">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js" defer></script>
 <script src="js/firebase-config.js?v=2026-11-23a" defer></script>
-<script src="js/live.js?v=2026-11-30a" defer></script>
-<script src="js/sound.js?v=2026-11-30a" defer></script>
+<script src="js/live.js?v=2026-12-01a" defer></script>
+<script src="js/sound.js?v=2026-12-01a" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <style>
 /* Layout idea: an exercise-book grid as the stage, scoreboard docked along the bottom like a sports ticker; built to be read from the back of a classroom. */
@@ -653,17 +654,18 @@ svg.argand .preview{stroke-dasharray:8 6;fill-opacity:.45}
 }
 </style>
 <link rel="stylesheet" href="css/maths.css?v=2026-11-30d">
-<link rel="stylesheet" href="css/neon.css?v=2026-11-23a">
-<link rel="stylesheet" href="css/quiz.css?v=2026-11-30d">
+<link rel="stylesheet" href="css/quiz.css?v=2026-12-01a">
+<link rel="stylesheet" href="css/pip.css?v=2026-12-01a">
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="#" aria-label="The Grid: home"><svg class="gmark" viewBox="0 0 120 120" aria-hidden="true"><rect class="gl" x="2" y="2" width="116" height="116" rx="20" fill="none" stroke-width="5"/><path class="gl" d="M40.3 2V118M79.7 2V118M2 40.3H118M2 79.7H118" stroke-width="5"/><rect class="lit" x="84" y="6" width="30" height="30" rx="6"/></svg><span class="the" aria-hidden="true">THE</span><span class="bar" aria-hidden="true"></span><span class="word" aria-hidden="true">GRID</span></a>
+  <a class="brand" href="#" aria-label="Pip: home"><svg class="pipmark" viewBox="0 0 64 64" aria-hidden="true"><rect class="t" x="2" y="2" width="60" height="60" rx="18"/><circle class="d1" cx="22" cy="22" r="6.5"/><circle class="d2" cx="42" cy="42" r="6.5"/></svg>pip</a>
+  <span class="sep" aria-hidden="true"></span>
+  <a class="btn ghost" id="homeBtn" href="#"></a>
   <span class="crumb" id="crumb"></span>
   <span class="spacer"></span>
   <div class="mode" role="group" aria-label="Play mode"><button class="btn ghost" id="offBtn" type="button" aria-pressed="true">Offline</button><button class="btn ghost live-btn" id="liveBtn" type="button" aria-haspopup="dialog" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg> Online</button></div>
   
-  <a class="btn ghost" id="homeBtn" href="#">← Home</a>
   <button class="btn ghost iconbtn" id="fsBtn" type="button" aria-label="Full screen" title="Full screen"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   <button class="btn ghost iconbtn" id="setBtn" type="button" aria-label="Settings" title="Settings: appearance, music and sound" aria-haspopup="dialog"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
@@ -693,7 +695,7 @@ function avatarOf(p, id) {
   const h = hashStr(id || (p && p.name) || "");
   return {shape: AV_SHAPES[sh] ? sh : Object.keys(AV_SHAPES)[h % 5], light: "var(--l-" + (AV_LIGHTS[li] ? li : Object.keys(AV_LIGHTS)[(h >> 3) % 6]) + ")"};
 }
-const AV = (p, id, size = 22) => { const a = avatarOf(p, id); return `<svg class="av" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><path d="${AV_SHAPES[a.shape]}" fill="none" style="stroke:${a.light}" stroke-width="1.9" stroke-linejoin="round"/></svg>`; };
+const AV = (p, id, size = 22) => window.Pip ? Pip.avatar(p && p.avatar, id || (p && p.name), size) : "";   // the character the player picked (js/chars.js)
 const PHONE = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>`;
 
 /* Maths typesetting lives in js/mathfmt.js (shared with questions/preview.html). */
@@ -859,7 +861,7 @@ function bindMotion(id, rerun) { const b = $("#" + id); if (b) b.onclick = () =>
 
 /* ================= teams & scoreboard ================= */
 const TC = ["var(--t0)", "var(--t1)", "var(--t2)", "var(--t3)", "var(--t4)", "var(--t5)"];   // team lights follow the theme (css/neon.css)
-const TC_HEX = ["#76CFDB", "#EDA45E", "#A79BFF", "#6EDBA5", "#FF7EA8", "#F2D46B"];   // the same lights for phones, which are always dark
+const TC_HEX = ["#5B5BF0", "#E2734F", "#3E9A6C", "#D9A441", "#D97092", "#3A93A6"];   // the same lights for phones, which are always dark
 const defaultTeams = n => Array.from({length: n}, (_, i) => ({name: "Team " + (i + 1), score: 0}));
 let teams = store.get("teams", null);
 if (!Array.isArray(teams) || !teams.length) teams = defaultTeams(4);
@@ -1142,25 +1144,23 @@ function renderBingo(root) {
   <section class="game fit">
     <div class="game-head">
       <div><p class="eyebrow">Any level · GCSE content · whole class</p><h1>Probability Bingo</h1></div>
-      <div class="controls">${pbButton()}<button type="button" class="btn" id="bSet" aria-expanded="${bingo.setOpen}">⚙ ${bingo.n} × d${bingo.sides}${bingo.n > 1 ? " · " + opName(bingo.op, bingo.n) : ""}</button><button type="button" class="btn ghost" id="bNew">New game</button></div>
+      <div class="controls">${pbButton()}<button type="button" class="btn" id="bSet" aria-expanded="${bingo.setOpen}">Options · ${bingo.n} × d${bingo.sides}${bingo.n > 1 ? " · " + opName(bingo.op, bingo.n) : ""}</button><button type="button" class="btn ghost" id="bNew">New game</button></div>
     </div>
     ${bingo.setOpen ? `<div class="panel setbar">
       <div class="set-row"><span class="label">Number of dice</span><div class="seg sm" role="group" aria-label="Number of dice">${[1, 2, 3].map(k => `<button type="button" data-n="${k}" class="${bingo.n === k ? "on" : ""}">${k}</button>`).join("")}</div></div>
       <div class="set-row"><span class="label">Type</span><div class="seg sm" role="group" aria-label="Type of dice">${DICE_TYPES.map(k => `<button type="button" data-sides="${k}" class="${bingo.sides === k ? "on" : ""}">d${k}</button>`).join("")}</div></div>
       ${bingo.n > 1 ? `<div class="set-row"><span class="label">Call the</span><div class="seg sm" role="group" aria-label="What gets called">${Object.keys(OPS).map(k => `<button type="button" data-op="${k}" class="${bingo.op === k ? "on" : ""}">${opName(k, bingo.n)}</button>`).join("")}</div></div>` : ""}
+      ${pb.on ? "" : `<div class="set-row"><span class="label">Auto-roll</span><button type="button" class="btn ${bingo.auto ? "rigged" : ""}" id="bAuto">${bingo.auto ? "■ Stop" : "▶ Start"}</button>
+        <div class="seg sm" role="group" aria-label="Auto-roll speed">${[[5, "5/s"], [50, "50/s"], [500, "500/s"]].map(([r, l]) => `<button type="button" data-rate="${r}" class="${bingo.rate === r ? "on" : ""}">${l}</button>`).join("")}</div></div>`}
       <div class="set-row">${motionBtn("bMotion")}<button type="button" class="btn primary" id="bDone">Done</button></div>
-      <p class="hint" style="flex-basis:100%">Changing the dice starts a new game.</p>
+      <p class="hint" style="flex-basis:100%">Changing the dice starts a new game. Hold Space for fast rolls.</p>
     </div>` : ""}
     <div class="two-col bingo-cols">
       <div class="panel caller">
         ${diceTray(bingo.pose, "bDice", "", bingo.sides)}
         <div class="callout"><span class="label">${esc(bingoTitle())}</span><span class="big ${bingo.pop ? "pop" : ""}" id="bVal">${last === null ? "–" : last}</span></div>
-        <button type="button" class="btn primary xl" id="bRoll" ${bingo.auto ? "disabled" : ""}>Roll<kbd>Space</kbd></button>
-        ${pb.on ? `<p class="hint" id="pbHint">${pbHint()}</p>` : `<div class="fast">
-          <button type="button" class="btn ${bingo.auto ? "rigged" : ""}" id="bAuto">${bingo.auto ? "■ Stop" : "▶ Auto-roll"}</button>
-          <div class="seg sm" role="group" aria-label="Auto-roll speed">${[[5, "5/s"], [50, "50/s"], [500, "500/s"]].map(([r, l]) => `<button type="button" data-rate="${r}" class="${bingo.rate === r ? "on" : ""}">${l}</button>`).join("")}</div>
-        </div>
-        <p class="hint">Students write <b>${pick} numbers</b> from <b>${lo} to ${hi}</b> (repeats allowed) and cross one off each time it's called. Hold Space for fast rolls.</p>`}
+        <button type="button" class="btn primary xl" id="bRoll">${bingo.auto ? "Stop" : "Roll<kbd>Space</kbd>"}</button>
+        ${pb.on ? `<p class="hint" id="pbHint">${pbHint()}</p>` : `<p class="hint">Students pick <b>${pick} numbers</b> from <b>${lo} to ${hi}</b>.</p>`}
       </div>
       <div class="panel">
         <div class="seg" role="group" aria-label="View" style="align-self:flex-start">${[...(pb.on ? [["phones", PHONE + " Phones"]] : []), ["tally", "Tally chart"], ["space", "Sample space"]].map(([k, l]) => `<button type="button" data-view="${k}" class="${bingo.view === k ? "on" : ""}">${l}</button>`).join("")}</div>
@@ -1399,7 +1399,6 @@ function renderSkunk(root) {
       <div class="controls">
         ${pkButton()}
         <button type="button" class="btn" id="sMaths" aria-pressed="${S.showMaths}">The maths</button>
-        ${motionBtn("sMotion")}
         <button type="button" class="btn ghost" id="sNew">New game</button>
       </div>
     </div>
@@ -2794,83 +2793,131 @@ const HOWTO = `
       <div><b class="n">3</b><p>When a team earns points, click its name in the game to add them. Undo is always there if you click the wrong team.</p></div>
     </div>`;
 
-function renderHome(root) {
-  const doors = ["party", "classroom"].concat(inChristmasSeason() ? ["christmas"] : []);
-  const href = {party: "#party", classroom: skipSubject() ? "#classroom/" + lastSubject() : "#classroom", christmas: "#christmas"};
-  const text = {
-    party: "Games for any group, no lesson content needed. Skunk and the Quiz are ready now (general knowledge questions are on the way), with Grid Blast, Sketch It and Picture Phrase to follow.",
-    classroom: "Pick a subject, then a game. Maths is ready now, with Sport next.",
-    christmas: "Festive games and the Christmas quiz night builder. This door is here from November to early January.",
-  };
-  const go = {party: "Open", classroom: skipSubject() ? SUBJECTS[lastSubject()].title + " games" : "Choose a subject", christmas: "Open"};
-  root.innerHTML = `
-  <section class="doors-page">
-    <h1 class="doors-title">What are we playing?</h1>
-    <div class="doors">${doors.map(d => `
-      <a class="door${d === "christmas" ? " season" : ""}" href="${href[d]}">${DOOR_ICON[d]}
-        <h2>${DOOR_NAME[d]}</h2><p>${text[d]}</p><span class="go">${go[d]} →</span></a>`).join("")}</div>
-  </section>`;
-  keyHandler = null;
+/* Each game's look on the shelves: an icon and a colour, plus a one-line description. */
+const GLOOK = {
+  bingo: ["die", "#5B5BF0", "Roll, call and cross off."], skunk: ["pig", "#E2734F", "Push your luck before a 1."],
+  rigged: ["die2", "#3A93A6", "Fair or loaded? Test it."], auction: ["coin", "#D9A441", "Bid on games of chance."],
+  rule: ["graph", "#3E9A6C", "Probe the hidden function."], argand: ["target", "#8A67C0", "Sink ships with loci."],
+  wall: ["wall", "#D97092", "Sixteen tiles, four groups."], hex: ["hex", "#D9A441", "Race across the board."],
+  pointless: ["zero", "#3A93A6", "The rarer the answer, the better."], hilo: ["updown", "#3E9A6C", "Estimate against the clock."],
+  quiz: ["quiz", "#5B5BF0", "Questions on every phone."], clues: ["clue", "#E2734F", "Guess early for more points."],
+};
+const SOON_ICON = {"Grid Blast": "blast", "Sketch It": "pen", "Picture Phrase": "quote", "Christmas quiz night": "star", "The Great Elf Game": "coin"};
+const GICON = {
+  die: '<rect x="7" y="7" width="18" height="18" rx="4" fill="none" stroke="#fff" stroke-width="2.4"/><circle cx="12" cy="12" r="1.8" fill="#fff"/><circle cx="16" cy="16" r="1.8" fill="#fff"/><circle cx="20" cy="20" r="1.8" fill="#fff"/>',
+  die2: '<rect x="7" y="7" width="18" height="18" rx="4" fill="none" stroke="#fff" stroke-width="2.4"/><circle cx="12" cy="12" r="1.8" fill="#fff"/><circle cx="20" cy="12" r="1.8" fill="#fff"/><circle cx="12" cy="20" r="1.8" fill="#fff"/><circle cx="20" cy="20" r="1.8" fill="#fff"/>',
+  pig: '<path d="M9 22L16 8L23 22Z" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><circle cx="16" cy="18" r="1.8" fill="#fff"/>',
+  coin: '<ellipse cx="16" cy="11" rx="8" ry="3.5" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M8 11V21C8 23 12 24.5 16 24.5S24 23 24 21V11M8 16C8 18 12 19.5 16 19.5S24 18 24 16" fill="none" stroke="#fff" stroke-width="2.4"/>',
+  graph: '<path d="M7 25H25M7 25V7" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M10 21L15 14L19 17L24 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+  target: '<circle cx="16" cy="16" r="9" fill="none" stroke="#fff" stroke-width="2.4"/><circle cx="16" cy="16" r="3" fill="#fff"/>',
+  quiz: '<rect x="6" y="6" width="9" height="9" rx="2" fill="#fff"/><rect x="17" y="6" width="9" height="9" rx="2" fill="#fff" opacity=".7"/><rect x="6" y="17" width="9" height="9" rx="2" fill="#fff" opacity=".7"/><rect x="17" y="17" width="9" height="9" rx="2" fill="#fff"/>',
+  wall: '<path d="M6 11H26M6 16H26M6 21H26M11 6V26M16 6V26M21 6V26" stroke="#fff" stroke-width="2"/>',
+  hex: '<path d="M16 6L24.5 11V21L16 26L7.5 21V11Z" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/>',
+  zero: '<ellipse cx="16" cy="16" rx="7" ry="9" fill="none" stroke="#fff" stroke-width="2.6"/>',
+  updown: '<path d="M11 13L16 8L21 13M11 19L16 24L21 19" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
+  clue: '<circle cx="14" cy="14" r="6.5" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M19 19L25 25" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>',
+  blast: '<circle cx="15" cy="18" r="7" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M19 12L23 8M24 12H27M20 6V9" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>',
+  pen: '<path d="M8 24L9.5 18.5L20 8L24 12L13.5 22.5Z" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/>',
+  quote: '<path d="M8 20C8 14 11 11 14 10M18 20C18 14 21 11 24 10" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="10" cy="21" r="2.6" fill="#fff"/><circle cx="20" cy="21" r="2.6" fill="#fff"/>',
+  star: '<path d="M16 6L19 13L26 13.5L20.5 18L22.5 25L16 21L9.5 25L11.5 18L6 13.5L13 13Z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>',
+};
+const gicon = k => `<span class="ic"><svg viewBox="0 0 32 32" aria-hidden="true">${GICON[k] || GICON.quiz}</svg></span>`;
+const LEVEL_NAME = {g: "GCSE", a: "A level", f: "Further"};
+const ARR_L = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
+const ARR_R = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+const CHEV_L = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
+
+function gameCard(k, g) {
+  const [icon, col, line] = GLOOK[k] || ["quiz", "#5B5BF0", ""];
+  const phones = ["bingo", "skunk", "quiz"].includes(k) ? " · Phones" : "";
+  const lv = g.levels.length === 3 ? "Every level" : g.levels.map(l => LEVEL_NAME[l]).join(", ");
+  return `<a class="gcard" href="#${k}" style="--gc:${col}"><div class="art">${gicon(icon)}</div>
+    <div class="bd"><h3>${g.title}</h3><p>${line}</p><span class="meta">${g.time}${phones} · ${lv}</span></div></a>`;
+}
+function soonCard(s) {
+  return `<div class="gcard soon" aria-disabled="true"><div class="art"><span class="tag">Coming soon</span>${gicon(SOON_ICON[s.title] || "star")}</div>
+    <div class="bd"><h3>${s.title}</h3><p>${s.blurb}</p></div></div>`;
+}
+/* A row of cards that scrolls sideways and loops back to the start, like a streaming service. */
+function railSection(title, cards) {
+  if (!cards.length) return "";
+  return `<section class="rowsec" data-rail><div class="rowhead"><h2>${title}</h2><span class="n">${cards.length}</span>
+    <span class="arrows" hidden><button type="button" class="arr" data-dir="-1" aria-label="Scroll ${title} left">${ARR_L}</button><button type="button" class="arr" data-dir="1" aria-label="Scroll ${title} right">${ARR_R}</button></span></div>
+    <div class="railwrap"><div class="rail">${cards.join("")}</div></div></section>`;
+}
+function initRails(root) {
+  root.querySelectorAll("[data-rail]").forEach(sec => {
+    const rail = sec.querySelector(".rail"), wrap = sec.querySelector(".railwrap"), arrows = sec.querySelector(".arrows");
+    if (rail.scrollWidth <= rail.clientWidth + 4) return;                 // everything fits: no arrows, no loop
+    const orig = rail.innerHTML;
+    const clone = orig.replace(/<a class="gcard"/g, '<a class="gcard" tabindex="-1" aria-hidden="true"').replace(/<div class="gcard/g, '<div aria-hidden="true" class="gcard');
+    rail.innerHTML = clone + orig + clone;                                // three copies: scroll past either end and it jumps back to the middle one
+    wrap.classList.add("loop"); arrows.hidden = false;
+    const setW = () => rail.scrollWidth / 3;
+    const jump = dx => { rail.style.scrollSnapType = "none"; rail.scrollLeft += dx; void rail.offsetWidth; rail.style.scrollSnapType = ""; };
+    rail.scrollLeft = setW();
+    const wrapAround = () => { const w = setW(); if (rail.scrollLeft < w * 0.5) jump(w); else if (rail.scrollLeft > w * 1.5) jump(-w); };
+    if ("onscrollend" in window) rail.addEventListener("scrollend", wrapAround);
+    else { let t = 0; rail.addEventListener("scroll", () => { clearTimeout(t); t = setTimeout(wrapAround, 160); }); }
+    arrows.querySelectorAll("[data-dir]").forEach(b => b.onclick = () => {
+      const card = rail.querySelector(".gcard"), step = card ? card.getBoundingClientRect().width + 18 : 300;
+      const n = Math.max(1, Math.floor(rail.clientWidth / step) - 1);
+      const quick = reduced || (window.GridSettings && GridSettings.reduceMotion());
+      rail.scrollBy({left: +b.dataset.dir * step * n, behavior: quick ? "auto" : "smooth"});
+    });
+  });
 }
 
-function gameCard(k, g, door) {
-  const also = g.doors.filter(d => d !== door).map(d => DOOR_NAME[d]);
-  return `<a class="card" href="#${k}"><span class="glyph" aria-hidden="true">${g.glyph}</span>
-    <div class="chips">${g.levels.map(l => CHIP[l]).join("")}</div>
-    <h2>${g.title}</h2><p>${g.blurb}</p>
-    ${also.length ? `<span class="also">Also in ${also.join(", ")}</span>` : ""}
-    <span class="go">Play · ${g.time}</span></a>`;
+const DOOR_ART = {
+  party: () => `<div style="display:flex;align-items:flex-end;gap:12px">${window.Pip ? [["symbols", 1, -6, 6], ["animals", 0, 0, -8], ["shapes", 2, 7, 4]].map(([st, n, r, y]) => `<span style="display:block;transform:translateY(${y}px) rotate(${r}deg)">${Pip.char(st, n, 84)}</span>`).join("") : ""}</div>`,
+  classroom: () => '<svg width="220" height="130" viewBox="0 0 220 130" aria-hidden="true"><path d="M20 110H200M20 110V12" stroke="#9A97A3" stroke-width="2.5" stroke-linecap="round"/><path d="M28 100C60 100 70 30 110 30C150 30 160 90 196 92" fill="none" stroke="#5B5BF0" stroke-width="5" stroke-linecap="round"/><circle cx="110" cy="30" r="8" fill="#F5A524"/><path d="M80 30H140" stroke="#F5A524" stroke-width="2.5" stroke-dasharray="4 5"/></svg>',
+  christmas: () => '<svg width="140" height="140" viewBox="0 0 140 140" aria-hidden="true"><path d="M70 22L106 74H34Z" fill="#3E9A6C"/><path d="M70 46L114 106H26Z" fill="#3E9A6C" opacity=".85"/><rect x="62" y="106" width="16" height="16" rx="3" fill="#D9A441"/><path d="M70 6L73.5 14L82 15L75.5 20.5L77.5 29L70 24.5L62.5 29L64.5 20.5L58 15L66.5 14Z" fill="#F5A524"/><circle cx="52" cy="64" r="4" fill="#fff"/><circle cx="86" cy="84" r="4" fill="#fff"/><circle cx="60" cy="96" r="4" fill="#fff"/></svg>',
+  maths: () => '<svg width="180" height="120" viewBox="0 0 180 120" aria-hidden="true"><text x="20" y="80" font-family="STIX Two Text,serif" font-style="italic" font-size="64" fill="#5B5BF0">f</text><text x="52" y="80" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="56" fill="#1D1D27">(x)</text><circle cx="160" cy="34" r="9" fill="#F5A524"/></svg>',
+  sport: () => '<svg width="130" height="130" viewBox="0 0 130 130" aria-hidden="true"><circle cx="65" cy="65" r="44" fill="none" stroke="#9A97A3" stroke-width="5"/><path d="M21 65H109M65 21C48 40 48 90 65 109M65 21C82 40 82 90 65 109" fill="none" stroke="#9A97A3" stroke-width="4"/></svg>',
+};
+const DOOR_TINT = {party: "#FBEDE8", classroom: "#EDEDFB", christmas: "#E8F3EC", maths: "#EDEDFB", sport: "#EFEDE8"};
+function doorCard(k, href, title, text, meta, soon, chips) {
+  const inner = `<div class="art" style="--tint:${DOOR_TINT[k]}">${DOOR_ART[k]()}</div>
+    <div class="bd"><h2>${title}${soon ? "" : `<span class="arrow" aria-hidden="true">${ARR_R}</span>`}</h2><p>${text}</p>
+    ${chips ? `<div class="chips">${chips.map(c => `<span>${c}</span>`).join("")}</div>` : ""}<span class="meta">${meta}</span></div>`;
+  return soon ? `<div class="pdoor soon" aria-disabled="true">${inner}</div>` : `<a class="pdoor" href="${href}">${inner}</a>`;
 }
-function soonCard(s, door) {
-  const also = s.doors.filter(d => d !== door).map(d => DOOR_NAME[d]);
-  return `<div class="card soon" aria-disabled="true"><span class="glyph" aria-hidden="true">${s.glyph}</span>
-    <div class="chips"><span class="chip soon">Coming soon</span></div>
-    <h2>${s.title}</h2><p>${s.blurb}</p>
-    ${also.length ? `<span class="also">Also in ${also.join(", ")}</span>` : ""}</div>`;
-}
-function shelfSection(title, note, cards) {
-  return cards.length ? `<div class="shelf-sec"><div class="shelf-sec-head"><h2>${title}</h2>${note ? `<p class="note">${note}</p>` : ""}</div><div class="cards">${cards.join("")}</div></div>` : "";
+
+function renderHome(root) {
+  const doors = ["party", "classroom"].concat(inChristmasSeason() ? ["christmas"] : []);
+  const count = d => Object.values(GAMES).filter(g => g.doors.includes(d)).length;
+  const cards = {
+    party: doorCard("party", "#party", "Party", "Quick games for any group. No lesson content needed.", `${count("party")} ready · more on the way`),
+    classroom: doorCard("classroom", skipSubject() ? "#classroom/" + lastSubject() : "#classroom", "Classroom", "Maths games and quiz shows, by subject and level.", skipSubject() ? SUBJECTS[lastSubject()].title + " games" : `${count("classroom")} games`),
+    christmas: doorCard("christmas", "#christmas", "Christmas", "Festive games and the quiz night.", "Until 6 January"),
+  };
+  root.innerHTML = `<section class="pip-home"><div><h1>What are we playing?</h1><p class="pip-lead">Pick a door. Scores carry over from game to game.</p></div>
+    <div class="pdoors">${doors.map(d => cards[d]).join("")}</div></section>`;
+  keyHandler = null;
 }
 
 function renderParty(root) {
-  const games = Object.entries(GAMES).filter(([, g]) => g.doors.includes("party")).map(([k, g]) => gameCard(k, g, "party"));
-  const soon = SOON.filter(s => s.doors.includes("party")).map(s => soonCard(s, "party"));
-  root.innerHTML = `
-  <section class="shelf">
-    <div class="shelf-head"><div><h1>Party</h1><p class="hint">Games for any group. No lesson content needed.</p></div></div>
-    ${shelfSection("Ready to play", "", games)}
-    ${shelfSection("On the way", "", soon)}
-    ${HOWTO}
-  </section>`;
-  keyHandler = null;
+  const games = Object.entries(GAMES).filter(([, g]) => g.doors.includes("party")).map(([k, g]) => gameCard(k, g));
+  const soon = SOON.filter(s => s.doors.includes("party")).map(soonCard);
+  root.innerHTML = `<section class="pip-shelf"><div class="shelf-top"><div><h1>Party</h1><p class="pip-lead">Games for any group.</p></div></div>
+    ${railSection("Ready to play", games)}${railSection("Coming soon", soon)}</section>`;
+  initRails(root); keyHandler = null;
 }
 
 function renderChristmas(root) {
-  const games = Object.entries(GAMES).filter(([, g]) => g.doors.includes("christmas")).map(([k, g]) => gameCard(k, g, "christmas"));
-  const soon = SOON.filter(s => s.doors.includes("christmas")).map(s => soonCard(s, "christmas"));
-  root.innerHTML = `
-  <section class="shelf">
-    <div class="shelf-head"><div><h1>Christmas</h1><p class="hint">Festive games and the quiz night builder. This door shows on the home screen from November to early January.</p></div></div>
-    ${shelfSection("Ready to play", "", games)}
-    ${shelfSection("On the way", "", soon)}
-  </section>`;
-  keyHandler = null;
+  const games = Object.entries(GAMES).filter(([, g]) => g.doors.includes("christmas")).map(([k, g]) => gameCard(k, g));
+  const soon = SOON.filter(s => s.doors.includes("christmas")).map(soonCard);
+  root.innerHTML = `<section class="pip-shelf"><div class="shelf-top"><div><h1>Christmas</h1><p class="pip-lead">Festive games and the quiz night.</p></div></div>
+    ${railSection("Ready to play", games)}${railSection("Coming soon", soon)}</section>`;
+  initRails(root); keyHandler = null;
 }
 
 function renderSubjects(root) {
-  root.innerHTML = `
-  <section class="shelf">
-    <div class="shelf-head"><div><h1>Choose a subject</h1><p class="hint">Level and topics are chosen inside each game.</p></div></div>
-    <div class="subjects">${Object.entries(SUBJECTS).map(([k, s]) => {
-      const inner = `<h2>${s.title}</h2>
-        <div class="chips">${s.levels.map(l => `<span class="chip">${l}</span>`).join("")}${s.soon ? '<span class="chip soon">Coming soon</span>' : ""}</div>
-        <p>${s.blurb}</p>`;
-      if (s.soon) return `<div class="subj soon" aria-disabled="true">${inner}</div>`;
-      const n = Object.values(GAMES).filter(g => g.doors.includes("classroom")).length;
-      return `<a class="subj" href="#classroom/${k}">${inner}<span class="go">${n} games →</span></a>`;
-    }).join("")}</div>
-    <label class="skip"><input type="checkbox" id="skipSubj" ${skipSubject() ? "checked" : ""}> Skip this step on this computer and go straight to my last subject <span class="muted">Untick it here any time</span></label>
-  </section>`;
+  const n = Object.values(GAMES).filter(g => g.doors.includes("classroom")).length;
+  root.innerHTML = `<section class="pip-home"><div><h1>Choose a subject</h1><p class="pip-lead">Level and topics are chosen inside each game.</p></div>
+    <div class="pdoors" style="grid-template-columns:repeat(2,minmax(0,1fr));max-width:900px">${Object.entries(SUBJECTS).map(([k, s]) =>
+      doorCard(k, "#classroom/" + k, s.title, s.soon ? "Quiz shows with sport questions, once the question bank is written." : "Bingo, Skunk, Argand Battleships, the quiz shows and more.", s.soon ? "Coming soon" : `${n} games`, !!s.soon, s.levels)).join("")}</div>
+    <label class="pip-skip"><input type="checkbox" id="skipSubj" ${skipSubject() ? "checked" : ""}> Skip this step on this computer and go straight to my last subject</label></section>`;
   $("#skipSubj").onchange = e => store.set("skipSubject", e.target.checked);
   keyHandler = null;
 }
@@ -2879,45 +2926,34 @@ function renderSubject(root, subj) {
   store.set("subject", subj);
   const inLevel = g => homeFilter === "all" || g.levels.includes(homeFilter);
   const list = Object.entries(GAMES).filter(([, g]) => g.doors.includes("classroom") && inLevel(g));
-  const own = list.filter(([, g]) => g.kind === "maths").map(([k, g]) => gameCard(k, g, "classroom"));
-  const shows = list.filter(([, g]) => g.kind === "show").map(([k, g]) => gameCard(k, g, "classroom"));
-  const soon = homeFilter === "all" ? SOON.filter(s => s.doors.includes("classroom")) : [];
-  root.innerHTML = `
-  <section class="shelf">
-    <div class="shelf-head">
-      <div><h1>${SUBJECTS[subj].title}</h1><p class="hint">Classroom games for GCSE, A level and Further Maths, played on the board and on phones. Scores carry over from game to game.</p></div>
-      <div class="seg" role="group" aria-label="Subject">${Object.entries(SUBJECTS).map(([k, s]) => s.soon
-        ? `<button type="button" disabled title="Coming soon">${s.title}</button>`
-        : `<button type="button" data-subj="${k}" class="${k === subj ? "on" : ""}">${s.title}</button>`).join("")}</div>
-    </div>
-    <div class="filters"><span class="label">Show games for</span>
-      <div class="seg" role="group" aria-label="Filter by level">${[["all", "Every level"], ["g", "GCSE"], ["a", "A level"], ["f", "Further Maths"]].map(([k, l]) => `<button type="button" data-filter="${k}" class="${homeFilter === k ? "on" : ""}">${l}</button>`).join("")}</div>
-      <span class="muted">${own.length + shows.length} games</span></div>
-    ${shelfSection("Made for maths", "", own.concat(soon.filter(s => s.kind === "maths").map(s => soonCard(s, "classroom"))))}
-    ${shelfSection("Quiz shows", "Maths questions for now. Other subjects plug in once their question banks are written.", shows.concat(soon.filter(s => s.kind === "show").map(s => soonCard(s, "classroom"))))}
-    ${HOWTO}
+  const own = list.filter(([, g]) => g.kind === "maths").map(([k, g]) => gameCard(k, g));
+  const shows = list.filter(([, g]) => g.kind === "show").map(([k, g]) => gameCard(k, g));
+  const soon = homeFilter === "all" ? SOON.filter(s => s.doors.includes("classroom")).map(soonCard) : [];
+  root.innerHTML = `<section class="pip-shelf">
+    <div class="shelf-top"><h1>${SUBJECTS[subj].title}</h1>
+      <div class="seg" role="group" aria-label="Filter by level">${[["all", "All levels"], ["g", "GCSE"], ["a", "A level"], ["f", "Further"]].map(([k, l]) => `<button type="button" data-filter="${k}" class="${homeFilter === k ? "on" : ""}">${l}</button>`).join("")}</div></div>
+    ${railSection("Made for maths", own)}${railSection("Quiz shows", shows)}${railSection("Coming soon", soon)}
   </section>`;
   root.querySelectorAll("[data-filter]").forEach(b => b.onclick = () => { homeFilter = b.dataset.filter; renderSubject(root, subj); });
-  root.querySelectorAll("[data-subj]").forEach(b => b.onclick = () => { location.hash = "classroom/" + b.dataset.subj; });
-  keyHandler = null;
+  initRails(root); keyHandler = null;
 }
 
 /* Screens that aren't games: the hash after # picks one. */
 const VIEWS = {
   "": {render: renderHome, crumb: "", back: null},
-  party: {render: renderParty, crumb: "/ Party", back: ["#", "Home"]},
-  christmas: {render: renderChristmas, crumb: "/ Christmas", back: ["#", "Home"]},
-  classroom: {render: renderSubjects, crumb: "/ Classroom", back: ["#", "Home"]},
-  "classroom/maths": {render: root => renderSubject(root, "maths"), crumb: "/ Classroom / Maths", back: ["#classroom", "Classroom"]},
+  party: {render: renderParty, crumb: "Party", back: ["#", "Home"]},
+  christmas: {render: renderChristmas, crumb: "Christmas", back: ["#", "Home"]},
+  classroom: {render: renderSubjects, crumb: "Classroom", back: ["#", "Home"]},
+  "classroom/maths": {render: root => renderSubject(root, "maths"), crumb: "Maths", back: ["#classroom", "Classroom"]},
 };
-const SHELF_NAME = {"#party": "Party", "#christmas": "Christmas", "#classroom/maths": "Maths games"};
+const SHELF_NAME = {"#party": "Party", "#christmas": "Christmas", "#classroom/maths": "Maths"};
 
 /* ================= Live session: students join on their phones =================
    The projector starts a session, shows a 4-letter code and a QR code, and lists who has joined.
    Games read `liveSess` to find out who's playing; js/live.js does the Firebase work. */
 const liveSess = {code: null, players: {}, points: {}, status: "idle", err: "", endArmed: false};
 const LIVE_ERR = {
-  "not-configured": "Live play needs the online version of the Grid with Firebase set up. This copy can't connect to it.",
+  "not-configured": "Live play needs the online version of Pip with Firebase set up. This copy can't connect to it.",
   "sdk-blocked": "Couldn't load Google's Firebase code. Either this copy can't connect (the claude.ai preview can't), or the network is blocking www.gstatic.com.",
   "timeout": "Firebase didn't answer. Check the internet connection, then try again.",
   "no-code": "Couldn't create a game code. Try again.",
@@ -2956,7 +2992,7 @@ function liveRenderPlayers() {
   const box = $("#ldPlayers"); if (!box) return;
   const list = Object.entries(liveSess.players).sort((a, b) => (a[1].joined || 0) - (b[1].joined || 0));
   const now = Date.now();
-  box.innerHTML = list.map(([id, p]) => `<span class="ld-p ${p.online === false ? "off" : ""} ${now - (lobbySeen.at[id] || 0) < 6000 ? "new" : ""}">${AV(p, id, 24)}<span class="nm">${esc(p.name || "?")}</span><button type="button" data-kick="${esc(id)}" aria-label="Remove ${esc(p.name || "player")}" title="Remove"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></span>`).join("")
+  box.innerHTML = list.map(([id, p]) => `<span class="ld-p ${p.online === false ? "off" : ""} ${now - (lobbySeen.at[id] || 0) < 6000 ? "new" : ""}">${AV(p, id, 34)}<span class="nm">${esc(p.name || "?")}</span><button type="button" data-kick="${esc(id)}" aria-label="Remove ${esc(p.name || "player")}" title="Remove"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></span>`).join("")
     || `<p class="muted">Nobody yet. Students scan the code, or go to the link and type the code.</p>`;
   const c = $("#ldCount"); if (c) c.textContent = list.length;
   const f = $("#lbFloor");
@@ -2973,7 +3009,7 @@ function liveRenderDlg() {
       <div class="controls"><button type="button" class="btn primary xl" id="ldStart" ${S.status === "starting" ? "disabled" : ""}>${S.status === "starting" ? "Starting…" : "Start a live session"}</button></div>`;
   } else {
     const url = joinURL(S.code);
-    box.innerHTML = `<div class="lb-floor" aria-hidden="true"></div><div class="lb-lights" id="lbFloor" aria-hidden="true"></div>` + head("Get on the Grid") + `
+    box.innerHTML = `<div class="lb-floor" aria-hidden="true"></div><div class="lb-lights" id="lbFloor" aria-hidden="true"></div>` + head("Join the game") + `
       <div class="lb-grid">
         <div class="lb-join">
           <div class="lb-go"><span class="label">Go to</span><span class="lb-url">${esc(url.replace(/^https?:\/\//, "").replace(/\?code=.*/, ""))}</span></div>
@@ -2981,7 +3017,7 @@ function liveRenderDlg() {
           <div class="lb-qr"><div class="ld-qr" id="ldQR" aria-label="QR code for the join link"></div><p>Or scan this. One phone each, and a name your teacher will recognise.</p></div>
         </div>
         <div>
-          <div class="lb-count"><span class="ld-count" id="ldCount">0</span><span>on the Grid</span></div>
+          <div class="lb-count"><span class="ld-count" id="ldCount">0</span><span>players</span></div>
           <div class="ld-players" id="ldPlayers"></div>
           <p class="hint" style="margin-top:10px">A faded name has lost connection; they rejoin when they reopen the page. The cross removes someone.</p>
         </div>
@@ -3060,7 +3096,7 @@ function pbNewGame() {
   pb.winners = {}; pb.gameId = uid(); pb.cards = {}; pb.marks = {}; pb.stopArmed = false;
   if (window.Live && liveSess.code) Live.host.clearGame().then(pbWriteState);
 }
-const GRID_VERSION = "2026-11-30c";   // phones on an older copy of join.html reload when this changes
+const GRID_VERSION = "2026-12-01a";   // phones on an older copy of join.html reload when this changes
 function pbWriteState() {
   if (!pb.on || !window.Live || !liveSess.code) return;
   const D = bingoDist(), n = bingo.rolls.length;
@@ -3187,10 +3223,10 @@ function route() {
     const from = SHELF_NAME[lastShelf] && (lastShelf !== "#party" || GAMES[current].doors.includes("party")) && (lastShelf !== "#christmas" || GAMES[current].doors.includes("christmas")) ? lastShelf : fallback;
     back = [from, SHELF_NAME[from]];
   } else back = VIEWS[currentView].back;
-  $("#crumb").textContent = current ? "/ " + GAMES[current].title : VIEWS[currentView].crumb;
+  $("#crumb").textContent = current ? GAMES[current].title : VIEWS[currentView].crumb;
   const hb = $("#homeBtn");
-  hb.style.display = back ? "" : "none";
-  if (back) { hb.href = back[0]; hb.textContent = "← " + back[1]; }
+  hb.style.display = back ? "" : "none"; document.querySelector(".topbar .sep").style.display = back || current ? "" : "none";
+  if (back) { hb.href = back[0]; hb.innerHTML = CHEV_L + esc(back[1]); }
   $("#app").scrollTop = 0;
   rerender();
   if (window.Sound && $("#liveDlg").hidden) Sound.scene(current ? "focus" : "lobby");

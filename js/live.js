@@ -5,7 +5,7 @@
    Data layout (one branch per game room, keyed by a 4-letter code):
      rooms/ABCD/meta     { host, created }          who runs the room; only the host can change it
      rooms/ABCD/state    { phase, locked, ... }     what the board is showing; only the host writes it
-     rooms/ABCD/players/<id> { name, joined, online, score, avatar }   each phone writes only its own entry (avatar = "shape:light")
+     rooms/ABCD/players/<id> { name, joined, online, score, avatar }   each phone writes only its own entry (avatar = "style:n", see js/chars.js)
      rooms/ABCD/cards/<id>   [ ... ]                a player's card; refused once the host sets state.locked
      rooms/ABCD/marks/<id>/<cell>  "c12"            a mark: only for the number just called, only before the next call
    The rules in database.rules.json enforce all of this on Google's servers, so a phone can't cheat by
@@ -99,7 +99,7 @@
     code: null, name: null, _offs: [],
     async join(code, name, avatar) {
       await start();
-      avatar = /^(hex|tri|circle|square|diamond):(ice|ember|iris|jade|rose|sun)$/.test(avatar || "") ? avatar : null;   // shape:light, chosen on the join page
+      avatar = /^(shapes|animals|symbols):[0-7]$/.test(avatar || "") ? avatar : null;   // "style:n", the character picked on the join page (js/chars.js)
       code = cleanCode(code); name = cleanName(name);
       if (code.length !== 4) throw new Error("bad-code");
       if (!name) throw new Error("no-name");

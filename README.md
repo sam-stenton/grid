@@ -1,4 +1,6 @@
-# The Grid
+# Pip
+
+Classroom and party games played on the projector and on students' phones. (Formerly "The Grid"; the web address still uses `/grid/`.)
 
 Classroom games for GCSE, A level and Further Maths, played on the projector and on students' phones.
 
@@ -8,13 +10,15 @@ Students join at `https://YOUR-USERNAME.github.io/grid/join`.
 
 | File | What it does |
 |---|---|
-| `index.html` | The Grid on the projector: the home screen's three doors (**Party**, **Classroom** and, from November to early January, **Christmas**), the subject screen, all the games, the scoreboard and the **Offline | 📱 Online** switch. Each game is listed once in `GAMES` with the doors it appears behind; planned games are in `SOON`. |
+| `index.html` | Pip on the projector: the home screen's three doors (**Party**, **Classroom** and, from November to early January, **Christmas**), the subject screen, all the games, the scoreboard and the **Offline | 📱 Online** switch. Each game is listed once in `GAMES` with the doors it appears behind; planned games are in `SOON`. |
 | `join.html` | The page students open on their phones. The short link is `/join`. |
 | `test.html` | A connection check. Open it on a student phone on the college Wi-Fi to confirm live play works there. |
 | `js/firebase-config.js` | Your Firebase settings. Paste them in once. These values aren't secret. |
 | `js/live.js` | The live connection layer. All games talk to Firebase through this file. |
 | `database.rules.json` | The security rules. Paste them into Firebase → Realtime Database → Rules. |
-| `css/neon.css` | The "Quiet Neon" look in dark and light: solid buttons, thin lines, and glow only on what's live. Remove its `<link>` in `index.html` to get the old look back. |
+| `css/pip.css` | The Pip look: a light stone page with white cards and one violet action per screen, plus a quiet dark option in Settings. Game lists are rows that scroll sideways and loop. |
+| `css/pip-phone.css` | The same look on the phone page. |
+| `js/chars.js` | The characters students pick when they join: three styles (Shapes, Animals, Symbols) of eight. Saved as `players/<id>/avatar` = `"style:n"`. |
 | `js/settings.js` | The **Settings** gear in the top bar: appearance (dark, light, or match this computer), volume, lobby music, game music, sound effects, glow and reduce motion. Saved on each computer. |
 | `js/quiz.js` and `css/quiz.css` | The **Quiz** on the projector: setup, each question with its reveal, the racing leaderboard, the podium and the summary. Listed in `GAMES` as `quiz`, behind all three doors. |
 | `js/quiz-phone.js` and `css/quiz-phone.css` | The Quiz on phones (loaded by `join.html`): four shape buttons, "Locked in", then right or wrong with points, rank and streak. |

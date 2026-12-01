@@ -5,11 +5,11 @@
 (function () {
   "use strict";
   const KEY = "mgr:settings";
-  const DEF = {theme: "dark", volume: 60, lobby: true, game: true, fx: true, glow: true, motion: "auto"};
+  const DEF = {theme: "light", volume: 60, lobby: true, game: true, fx: true, glow: true, motion: "auto", v: 2};
   const s = Object.assign({}, DEF);
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
-  if (saved) Object.assign(s, saved);
+  if (saved) { Object.assign(s, saved); if (saved.v !== 2) { s.theme = "light"; s.v = 2; } }   // Pip (Dec 2026) starts everyone on the new light look once
   else { try { if (localStorage.getItem("mgr:music") === "0") s.lobby = s.game = s.fx = false; } catch (e) {} }   // the old Music button was off
 
   const mm = q => (window.matchMedia ? matchMedia(q) : {matches: false, addEventListener() {}});
@@ -23,7 +23,7 @@
     d.dataset.theme = theme;
     if (s.glow) delete d.dataset.glow; else d.dataset.glow = "off";
     if (reduceMotion()) d.dataset.motion = "reduce"; else delete d.dataset.motion;
-    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = theme === "light" ? "#F5F6F8" : "#0A0E15";
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = theme === "light" ? "#F6F5F1" : "#13152A";
   }
   const onSys = () => { apply(); subs.forEach(f => f("system")); };
   try { mqDark.addEventListener("change", onSys); mqMotion.addEventListener("change", onSys); } catch (e) {}
@@ -46,8 +46,8 @@
     box.innerHTML = `<div class="ldlg-head"><h2 id="setTitle">Settings</h2><button type="button" class="btn primary" id="setDone">Done</button></div>
       <section class="set-sec"><h3 id="setApp">Appearance</h3>
         <div class="set-looks" role="radiogroup" aria-labelledby="setApp">
-          ${look("dark", "Dark", "Quiet Neon. Best with the lights down.", mini("dark"))}
-          ${look("light", "Light", "Crisp and clear in bright rooms and on older projectors.", mini("light"))}
+          ${look("light", "Light", "Clean and calm. Best for most rooms and projectors.", mini("light"))}
+          ${look("dark", "Dark", "Easier on the eyes with the lights down.", mini("dark"))}
           ${look("auto", "Match this computer", "Follows the computer's own light or dark setting.", `<div class="set-auto">${mini("dark")}${mini("light")}</div>`)}
         </div></section>
       <section class="set-sec"><h3>Music and sound</h3>
@@ -57,7 +57,7 @@
         ${sw("fx", "Sound effects", "A chime when someone joins, a sting when a prize is won.", "prize")}
       </section>
       <section class="set-sec"><h3>Display</h3>
-        ${sw("glow", "Glow", "Soft light on the number just called, the newest player and winners.")}
+        ${sw("glow", "Highlights", "A soft lift on the number just called, the newest player and winners.")}
         ${sw("motion", "Reduce motion", "Dice land without rolling and nothing pulses.")}
       </section>
       <p class="set-foot">Saved on this computer. Music starts after your first click on the page, as browsers require.</p>`;

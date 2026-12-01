@@ -18,10 +18,10 @@
   const READY_MS = 2200;                          // the question shows on its own for this long before the answers appear
   /* Answer shapes: shape + colour, so they work for colour-blind players. Hexes are for the phones (always dark). */
   const SHAPES = [
-    {k: "tri", name: "Triangle", hex: "#EDA45E", d: "M12 3.2L21.6 19.8H2.4Z"},
-    {k: "dia", name: "Diamond", hex: "#76CFDB", d: "M12 2.2L21.8 12L12 21.8L2.2 12Z"},
-    {k: "cir", name: "Circle", hex: "#A79BFF", d: "M12 2.8a9.2 9.2 0 1 0 .01 0Z"},
-    {k: "sq", name: "Square", hex: "#6EDBA5", d: "M3.8 3.8H20.2V20.2H3.8Z"},
+    {k: "tri", name: "Triangle", hex: "#FF6B5B", d: "M12 3.2L21.6 19.8H2.4Z"},
+    {k: "dia", name: "Diamond", hex: "#2E9BF0", d: "M12 2.2L21.8 12L12 21.8L2.2 12Z"},
+    {k: "cir", name: "Circle", hex: "#F5A524", d: "M12 2.8a9.2 9.2 0 1 0 .01 0Z"},
+    {k: "sq", name: "Square", hex: "#1FB57F", d: "M3.8 3.8H20.2V20.2H3.8Z"},
   ];
   const shape = (p, cls = "qz-sh") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${SHAPES[p].d}"/></svg>`;
   const TICK = `<svg class="qz-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
@@ -79,7 +79,7 @@
       Q.cat = await r.json();
       const lvl = level(); const files = lvl ? topicsOf(lvl).filter(t => t.count > 0) : [];
       await Promise.all(files.map(t => fetch("questions/" + t.file + "?v=" + VER).then(r => r.json()).then(d => { Q.banks[t.id] = d; })));
-    } catch (e) { Q.catErr = "Couldn't load the question bank. This copy of the Grid may not have the questions folder, or it can't reach it."; }
+    } catch (e) { Q.catErr = "Couldn't load the question bank. This copy of Pip may not have the questions folder, or it can't reach it."; }
     Q.loading = false;
     if (G.isCurrent() && Q.phase === "setup") G.rerender();
   }
@@ -347,7 +347,7 @@
     const who = ids.length ? `<div class="qz-who">${ids.slice(0, 30).map(id => `<span title="${esc(P[id].name || "")}" class="${P[id].online === false ? "off" : ""}">${G.AV(P[id], id, 22)}</span>`).join("")}${ids.length > 30 ? `<span class="muted">+${ids.length - 30}</span>` : ""}</div>` : "";
     const players_ = !G.live.code
       ? `<div class="qz-live warn"><p><b>Phones needed.</b> Start a live session so students can join.</p><button type="button" class="btn primary" id="qzGoLive">${G.PHONE} Go online</button></div>`
-      : `<div class="qz-live"><p>${ids.length ? `<b class="mono">${ids.length}</b> on the Grid` : "Nobody's joined yet"} · code <b class="mono">${esc(G.live.code)}</b></p><button type="button" class="linkbtn" id="qzGoLive">Show the code</button>${who}</div>`;
+      : `<div class="qz-live"><p>${ids.length ? `<b class="mono">${ids.length}</b> ${ids.length === 1 ? "player" : "players"}` : "Nobody's joined yet"} · code <b class="mono">${esc(G.live.code)}</b></p><button type="button" class="linkbtn" id="qzGoLive">Show the code</button>${who}</div>`;
     const why = !G.live.code ? "Go online first" : !ids.length ? "Waiting for players" : !avail ? "No questions match" : "";
     const row = (label, ctl) => `<div class="qz-set"><span>${label}</span>${ctl}</div>`;
     const sw = (k, label) => `<button type="button" class="switchbtn" role="switch" aria-checked="${S[k]}" data-sw="${k}" aria-label="${label}"><i></i></button>`;
