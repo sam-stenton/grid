@@ -67,7 +67,7 @@
   function picURL(w) {
     const k = slug(w);
     if (PIC.mine.has(k)) { if (!PIC.urls.has(k)) PIC.urls.set(k, URL.createObjectURL(PIC.mine.get(k))); return PIC.urls.get(k); }
-    return PIC.built.has(k) ? "img/hotseat/" + k + ".png" : "";
+    return PIC.built.has(k) ? "img/hotseat/" + k + ".webp" : "";
   }
   /* A small zip reader (stored and deflate entries), so a whole folder of pictures can be added as one .zip. */
   async function unzip(file) {
