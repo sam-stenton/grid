@@ -28,7 +28,7 @@
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const slug = w => String(w).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const teams = () => G.teams();
-  const tcol = i => `var(--t${i % 6})`;
+  const tcol = i => `var(--t${i % 6});--tci:${i % 6 === 3 ? "#1D1D27" : "#FFFFFF"}`;   // gold (Team 4) fails with white text, so it gets ink
   const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
   function loadCfg() { const s = G.store.get("hotseat", null) || {}; H.cfg = {...DEF, ...s, banks: {...DEF.banks, ...(s.banks || {})}}; }
   const saveCfg = () => G.store.set("hotseat", H.cfg);
@@ -205,7 +205,8 @@
         <div class="hs-field"><span>Passes per turn</span>${seg("passes", PASSES, C.passes)}</div>
         <div class="hs-field"><span>After a warning, a rule break means</span>${seg("penalty", PENALTY, C.penalty)}</div>
         <div class="hs-field"><span>Points per correct answer</span>${seg("points", POINTS.map(p => [p, p]), C.points)}</div>
-        <button type="button" class="btn primary xl hs-startbtn" id="hsStart" ${tm && n ? "" : "disabled"}>${tm ? `Start · ${esc(teams()[0].name)} first` : "Needs teams"}</button>
+        <div class="hs-foot"><span>${tm ? `<b>${plural(teams().length, "team")}</b> · ${esc(teams()[0].name)} ${/s$/i.test(teams()[0].name) ? "go" : "goes"} first` : "Hot Seat needs teams"}</span>
+          <button type="button" class="btn primary hs-startbtn" id="hsStart" ${tm && n ? "" : "disabled"}>Start game</button></div>
       </div>
     </section>`;
   }

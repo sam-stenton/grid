@@ -14,8 +14,8 @@
 <script src="js/quiz.js?v=2026-12-01a"></script>
 <script src="js/hotseat-words.js?v=2026-12-04a"></script>
 <script src="js/hotseat-pics.js?v=2026-12-04c"></script>
-<script src="js/hotseat.js?v=2026-12-04c"></script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect x=%272%27 y=%272%27 width=%2760%27 height=%2760%27 rx=%2718%27 fill=%27%235B5BF0%27/%3E%3Ccircle cx=%2722%27 cy=%2722%27 r=%276.5%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2742%27 cy=%2742%27 r=%276.5%27 fill=%27%23F5A524%27/%3E%3C/svg%3E">
+<script src="js/hotseat.js?v=2026-12-04d"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect x=%272%27 y=%272%27 width=%2760%27 height=%2760%27 rx=%2718%27 fill=%27%234547C2%27/%3E%3Ccircle cx=%2722%27 cy=%2722%27 r=%276.5%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2742%27 cy=%2742%27 r=%276.5%27 fill=%27%23F5A524%27/%3E%3C/svg%3E">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js" defer></script>
@@ -658,8 +658,8 @@ svg.argand .preview{stroke-dasharray:8 6;fill-opacity:.45}
 </style>
 <link rel="stylesheet" href="css/maths.css?v=2026-11-30d">
 <link rel="stylesheet" href="css/quiz.css?v=2026-12-01a">
-<link rel="stylesheet" href="css/pip.css?v=2026-12-01a">
-<link rel="stylesheet" href="css/hotseat.css?v=2026-12-04c">
+<link rel="stylesheet" href="css/pip.css?v=2026-12-04d">
+<link rel="stylesheet" href="css/hotseat.css?v=2026-12-04d">
 </head>
 <body>
 <header class="topbar">
@@ -865,7 +865,7 @@ function bindMotion(id, rerun) { const b = $("#" + id); if (b) b.onclick = () =>
 
 /* ================= teams & scoreboard ================= */
 const TC = ["var(--t0)", "var(--t1)", "var(--t2)", "var(--t3)", "var(--t4)", "var(--t5)"];   // team lights follow the theme (css/neon.css)
-const TC_HEX = ["#5B5BF0", "#E2734F", "#3E9A6C", "#D9A441", "#D97092", "#3A93A6"];   // the same lights for phones, which are always dark
+const TC_HEX = ["#4547C2", "#E2734F", "#3E9A6C", "#D9A441", "#D97092", "#3A93A6"];   // the same lights for phones, which are always dark
 const defaultTeams = n => Array.from({length: n}, (_, i) => ({name: "Team " + (i + 1), score: 0}));
 let teams = store.get("teams", null);
 if (!Array.isArray(teams) || !teams.length) teams = defaultTeams(4);
@@ -2807,12 +2807,12 @@ const HOWTO = `
 
 /* Each game's look on the shelves: an icon and a colour, plus a one-line description. */
 const GLOOK = {
-  bingo: ["die", "#5B5BF0", "Roll, call and cross off."], skunk: ["pig", "#E2734F", "Push your luck before a 1."],
+  bingo: ["die", "#4547C2", "Roll, call and cross off."], skunk: ["pig", "#E2734F", "Push your luck before a 1."],
   rigged: ["die2", "#3A93A6", "Fair or loaded? Test it."], auction: ["coin", "#D9A441", "Bid on games of chance."],
   rule: ["graph", "#3E9A6C", "Probe the hidden function."], argand: ["target", "#8A67C0", "Sink ships with loci."],
   wall: ["wall", "#D97092", "Sixteen tiles, four groups."], hex: ["hex", "#D9A441", "Race across the board."],
   pointless: ["zero", "#3A93A6", "The rarer the answer, the better."], hilo: ["updown", "#3E9A6C", "Estimate against the clock."],
-  quiz: ["quiz", "#5B5BF0", "Questions on every phone."], hotseat: ["seat", "#D97092", "Describe it, don't say it."], clues: ["clue", "#E2734F", "Guess early for more points."],
+  quiz: ["quiz", "#4547C2", "Questions on every phone."], hotseat: ["seat", "#D97092", "Describe it, don't say it."], clues: ["clue", "#E2734F", "Guess early for more points."],
 };
 const SOON_ICON = {"Grid Blast": "blast", "Sketch It": "pen", "Picture Phrase": "quote", "Christmas quiz night": "star", "The Great Elf Game": "coin"};
 const GICON = {
@@ -2841,7 +2841,7 @@ const ARR_R = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const CHEV_L = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
 
 function gameCard(k, g) {
-  const [icon, col, line] = GLOOK[k] || ["quiz", "#5B5BF0", ""];
+  const [icon, col, line] = GLOOK[k] || ["quiz", "#4547C2", ""];
   const phones = ["bingo", "skunk", "quiz"].includes(k) ? " · Phones" : "";
   const lv = g.levels.length === 3 ? "Every level" : g.levels.map(l => LEVEL_NAME[l]).join(", ");
   return `<a class="gcard" href="#${k}" style="--gc:${col}"><div class="art">${gicon(icon)}</div>
@@ -2883,9 +2883,9 @@ function initRails(root) {
 
 const DOOR_ART = {
   party: () => `<div style="display:flex;align-items:flex-end;gap:12px">${window.Pip ? [["symbols", 1, -6, 6], ["animals", 0, 0, -8], ["shapes", 2, 7, 4]].map(([st, n, r, y]) => `<span style="display:block;transform:translateY(${y}px) rotate(${r}deg)">${Pip.char(st, n, 84)}</span>`).join("") : ""}</div>`,
-  classroom: () => '<svg width="220" height="130" viewBox="0 0 220 130" aria-hidden="true"><path d="M20 110H200M20 110V12" stroke="#9A97A3" stroke-width="2.5" stroke-linecap="round"/><path d="M28 100C60 100 70 30 110 30C150 30 160 90 196 92" fill="none" stroke="#5B5BF0" stroke-width="5" stroke-linecap="round"/><circle cx="110" cy="30" r="8" fill="#F5A524"/><path d="M80 30H140" stroke="#F5A524" stroke-width="2.5" stroke-dasharray="4 5"/></svg>',
+  classroom: () => '<svg width="220" height="130" viewBox="0 0 220 130" aria-hidden="true"><path d="M20 110H200M20 110V12" stroke="#9A97A3" stroke-width="2.5" stroke-linecap="round"/><path d="M28 100C60 100 70 30 110 30C150 30 160 90 196 92" fill="none" stroke="#4547C2" stroke-width="5" stroke-linecap="round"/><circle cx="110" cy="30" r="8" fill="#F5A524"/><path d="M80 30H140" stroke="#F5A524" stroke-width="2.5" stroke-dasharray="4 5"/></svg>',
   christmas: () => '<svg width="140" height="140" viewBox="0 0 140 140" aria-hidden="true"><path d="M70 22L106 74H34Z" fill="#3E9A6C"/><path d="M70 46L114 106H26Z" fill="#3E9A6C" opacity=".85"/><rect x="62" y="106" width="16" height="16" rx="3" fill="#D9A441"/><path d="M70 6L73.5 14L82 15L75.5 20.5L77.5 29L70 24.5L62.5 29L64.5 20.5L58 15L66.5 14Z" fill="#F5A524"/><circle cx="52" cy="64" r="4" fill="#fff"/><circle cx="86" cy="84" r="4" fill="#fff"/><circle cx="60" cy="96" r="4" fill="#fff"/></svg>',
-  maths: () => '<svg width="180" height="120" viewBox="0 0 180 120" aria-hidden="true"><text x="20" y="80" font-family="STIX Two Text,serif" font-style="italic" font-size="64" fill="#5B5BF0">f</text><text x="52" y="80" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="56" fill="#1D1D27">(x)</text><circle cx="160" cy="34" r="9" fill="#F5A524"/></svg>',
+  maths: () => '<svg width="180" height="120" viewBox="0 0 180 120" aria-hidden="true"><text x="20" y="80" font-family="STIX Two Text,serif" font-style="italic" font-size="64" fill="#4547C2">f</text><text x="52" y="80" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="56" fill="#1D1D27">(x)</text><circle cx="160" cy="34" r="9" fill="#F5A524"/></svg>',
   sport: () => '<svg width="130" height="130" viewBox="0 0 130 130" aria-hidden="true"><circle cx="65" cy="65" r="44" fill="none" stroke="#9A97A3" stroke-width="5"/><path d="M21 65H109M65 21C48 40 48 90 65 109M65 21C82 40 82 90 65 109" fill="none" stroke="#9A97A3" stroke-width="4"/></svg>',
 };
 const DOOR_TINT = {party: "#FBEDE8", classroom: "#EDEDFB", christmas: "#E8F3EC", maths: "#EDEDFB", sport: "#EFEDE8"};
