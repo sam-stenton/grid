@@ -32,8 +32,10 @@
   const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
   function loadCfg() { const s = G.store.get("hotseat", null) || {}; H.cfg = {...DEF, ...s, banks: {...DEF.banks, ...(s.banks || {})}}; }
   const saveCfg = () => G.store.set("hotseat", H.cfg);
-  const allWords = () => { const W = window.HotSeatWords || {}; return Object.keys(W).filter(k => H.cfg.banks[k]).flatMap(k => W[k].words); };
-  const pool = () => allWords().filter(x => TIER[H.cfg.diff].includes(x.tier) && !(H.cfg.family && x.tags.includes("drink")) && !H.used.has(x.w));
+  const bankKey = () => { const k = G.bank ? G.bank() : "christmas"; return (window.HotSeatWords || {})[k] ? k : "christmas"; };
+  const bank = () => (window.HotSeatWords || {})[bankKey()] || {title: "", words: []};
+  const allWords = () => bank().words;
+  const pool = () => allWords().filter(x => !H.used.has(x.w));
   const left = () => H.phase === "setup" ? pool().length : H.deck.length + (H.word ? 1 : 0);
   const passesLeft = () => H.cfg.passes < 0 ? Infinity : Math.max(0, H.cfg.passes - H.turn.passes);
   const turnPts = t => t.got.length * t.points - t.minus;
@@ -63,7 +65,6 @@
     PIC.urls.forEach(u => URL.revokeObjectURL(u)); PIC.urls.clear(); PIC.mine.clear();
   }
   function picURL(w) {
-    if (!H.cfg.pics) return "";
     const k = slug(w);
     if (PIC.mine.has(k)) { if (!PIC.urls.has(k)) PIC.urls.set(k, URL.createObjectURL(PIC.mine.get(k))); return PIC.urls.get(k); }
     return PIC.built.has(k) ? "img/hotseat/" + k + ".png" : "";
@@ -193,34 +194,18 @@
   const seg = (name, opts, cur) => `<div class="seg hs-seg" role="group">${opts.map(([v, l]) => `<button type="button" data-set="${name}" data-v="${v}" class="${String(cur) === String(v) ? "on" : ""}">${l}</button>`).join("")}</div>`;
   const keyHint = k => `<kbd>${k}</kbd>`;
   function vSetup() {
-    const C = H.cfg, W = window.HotSeatWords || {}, n = pool().length, tm = G.teamMode() && teams().length >= 2;
-    const nMine = PIC.mine.size;
+    const C = H.cfg, n = pool().length, tm = G.teamMode() && teams().length >= 2;
     return `<section class="game fit hotseat hs-setup">
-      <div class="game-head"><div><h1>Hot Seat</h1><p class="hs-lead">One player sits with their back to the screen. Their team describes the words.</p></div>
-        <div class="controls"><button type="button" class="btn" id="hsRules">Show the rules</button>
-          <button type="button" class="btn primary" id="hsStart" ${tm && n ? "" : "disabled"}>${tm ? `Start · ${esc(teams()[0].name)} first` : "Needs teams"}${tm && n ? keyHint("Space") : ""}</button></div></div>
+      <div class="hs-shead"><div><h1>Hot Seat</h1><p class="hs-lead">${esc(bank().title)} edition</p></div>
+        <button type="button" class="linkbtn" id="hsRules">How to play</button></div>
       ${H.msg ? `<p class="hs-msg">${esc(H.msg)}</p>` : ""}
       ${tm ? "" : `<p class="hs-msg warn">Hot Seat is a team game. ${G.onlineOn() ? "Switch the bottom bar to <b>Teams</b>." : "Press <b>Show teams</b> in the bottom bar."}</p>`}
-      <div class="hs-grid">
-        <div class="panel">
-          <h2>Words</h2>
-          <div class="hs-banks">${Object.entries(W).map(([k, b]) => `<label class="hs-bank ${C.banks[k] ? "on" : ""}"><input type="checkbox" data-bank="${k}" ${C.banks[k] ? "checked" : ""}><b>${esc(b.title)}</b><span>${plural(b.words.length, "word")}</span></label>`).join("")}
-            <div class="hs-bank pics"><span><b>Your pictures</b> · ${PIC.loaded ? `${nMine} on this computer` : "…"}</span>
-              <label class="linkbtn hs-add">Add pictures<input type="file" id="hsFiles" accept="image/*,.zip" multiple hidden></label>${nMine ? `<button type="button" class="linkbtn" id="hsClear">Remove</button>` : ""}</div></div>
-          ${PIC.busy ? `<p class="hs-note">${esc(PIC.busy)}</p>` : ""}
-          <div class="hs-field"><span>Difficulty</span>${seg("diff", DIFF, C.diff)}</div>
-          <label class="hs-switch"><span>Family mode <em>· leave out drinks like mulled wine</em></span><input type="checkbox" data-flag="family" ${C.family ? "checked" : ""}></label>
-          <label class="hs-switch"><span>Show pictures <em>· when a word has one</em></span><input type="checkbox" data-flag="pics" ${C.pics ? "checked" : ""}></label>
-          <p class="hs-note">${n ? `${plural(n, "word")} ready${H.used.size ? `, not counting ${H.used.size} already played` : ""}.` : "No words match. Tick a bank or change the difficulty."}</p>
-        </div>
-        <div class="panel">
-          <h2>Game</h2>
-          <div class="hs-field"><span>Time per turn</span>${seg("time", TIMES, C.time)}</div>
-          <div class="hs-field"><span>Passes per turn</span>${seg("passes", PASSES, C.passes)}</div>
-          <div class="hs-field"><span>Rule breaks · the first is a warning, then</span>${seg("penalty", PENALTY, C.penalty)}</div>
-          <div class="hs-field"><span>Points per correct answer</span>${seg("points", POINTS.map(p => [p, p]), C.points)}</div>
-          <p class="hs-note">Each team has one turn a round, in the order of the bottom bar. After every round you can play another, with no repeated words.<br>Keys: ${keyHint("→")} got it · ${keyHint("←")} pass · ${keyHint("W")} rule break · ${keyHint("P")} pause. A clicker's forward and back buttons work too.</p>
-        </div>
+      <div class="panel hs-setcard">
+        <div class="hs-field"><span>Time per turn</span>${seg("time", TIMES, C.time)}</div>
+        <div class="hs-field"><span>Passes per turn</span>${seg("passes", PASSES, C.passes)}</div>
+        <div class="hs-field"><span>After a warning, a rule break means</span>${seg("penalty", PENALTY, C.penalty)}</div>
+        <div class="hs-field"><span>Points per correct answer</span>${seg("points", POINTS.map(p => [p, p]), C.points)}</div>
+        <button type="button" class="btn primary xl hs-startbtn" id="hsStart" ${tm && n ? "" : "disabled"}>${tm ? `Start · ${esc(teams()[0].name)} first` : "Needs teams"}</button>
       </div>
     </section>`;
   }
