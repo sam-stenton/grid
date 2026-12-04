@@ -2,6 +2,11 @@
 
 Pip should look and feel like a finished product people would pay for: calm, clean and obvious. **Every new or changed screen follows these rules.** If a screen breaks one, simplify the screen rather than the rule.
 
+**Mock it up first.**
+- The design system **Pip** (https://claude.ai/artifact/2TvhsKhswsuwFzGdtu7YGX) is the reference for colours, type, spacing and components.
+- Every new game or screen is mocked up in Claude Design with that system, and the teacher approves the mockup before any code is written.
+- Hot Seat's mockups: https://claude.ai/artifact/WW8DojMKKLAY7ujvGdpvHN.
+
 ## 1. One job per screen
 - Each screen has **one main action**, the only violet (primary) button. Everything else is quiet: a secondary button or a text link.
 - If a screen needs a paragraph to explain it, the screen is wrong. Redesign it instead of adding text.
@@ -19,7 +24,9 @@ Pip should look and feel like a finished product people would pay for: calm, cle
 - Keyboard shortcuts work but aren't advertised. At most, a small key cap sits inside the button it belongs to.
 
 ## 4. Layout
-- **Setup screens:** title and edition top-left, "How to play" top-right, then **one centred card**, max 760 px, with the settings and the start button at the bottom of the card.
+- **Setup screens:** title and edition top-left, "How to play" top-right, then **one centred card**, max 760 px, with the settings.
+  - The card ends with a footer: a one-line summary on the left ("**4 teams** · Team 1 goes first") and a normal-size primary button on the right, labelled with a plain verb ("Start game").
+  - Never use a full-width button, and never put data in a button's label.
 - **Game screens:** fit 1366×768 and 1920×1080 with no scrolling. The thing people must read (the word, the question, the timer) is the biggest thing on screen.
 - **One card, or two at most, side by side.** No cards inside cards.
 - **Generous space:** 16–24 px between items and about 32 px of padding inside cards.
