@@ -8,7 +8,7 @@ Pip should look and feel like a finished product people would pay for: calm, cle
 - Hot Seat's mockups: https://claude.ai/artifact/WW8DojMKKLAY7ujvGdpvHN.
 
 ## 1. One job per screen
-- Each screen has **one main action**, the only violet (primary) button. Everything else is quiet: a secondary button or a text link.
+- Each screen has **one main action**, the only indigo (primary) button. Everything else is quiet: a secondary button or a text link.
 - If a screen needs a paragraph to explain it, the screen is wrong. Redesign it instead of adding text.
 
 ## 2. Ask as little as possible
@@ -34,7 +34,7 @@ Pip should look and feel like a finished product people would pay for: calm, cle
 ## 5. Look
 - **Colours and fonts:**
   - Stone page #F6F5F1 with white cards and soft shadows; no borders.
-  - Violet #5B5BF0 only for the main action and the selected state.
+  - Pip indigo #4547C2 (dark theme #5E61D4) only for the main action and the selected state. Keep big areas of it rare: full-width bars and filled headers make it look cheap. (Changed from the brighter violet #5B5BF0 on 4 Dec 2026.)
   - Plus Jakarta Sans throughout. Headings are 800 weight and sentence case; labels are 14 px muted grey.
 - **Team colour** (the --t0…--t5 lights) marks whose turn it is: a coloured panel, timer bar or button. It's never decoration.
 - **Feedback colours:** amber for warnings, red (--bad) for penalties and the last 10 seconds, green (--good) for correct. Use them only for those meanings.
