@@ -12,13 +12,15 @@
 <script src="js/chars.js?v=2026-12-01a"></script>
 <script src="js/mathfmt.js?v=2026-11-30d"></script>
 <script src="js/quiz.js?v=2026-12-01a"></script>
+<script src="js/hotseat-words.js?v=2026-12-04a"></script>
+<script src="js/hotseat.js?v=2026-12-04a"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect x=%272%27 y=%272%27 width=%2760%27 height=%2760%27 rx=%2718%27 fill=%27%235B5BF0%27/%3E%3Ccircle cx=%2722%27 cy=%2722%27 r=%276.5%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2742%27 cy=%2742%27 r=%276.5%27 fill=%27%23F5A524%27/%3E%3C/svg%3E">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js" defer></script>
 <script src="js/firebase-config.js?v=2026-11-23a" defer></script>
 <script src="js/live.js?v=2026-12-01a" defer></script>
-<script src="js/sound.js?v=2026-12-01a" defer></script>
+<script src="js/sound.js?v=2026-12-04a" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <style>
 /* Layout idea: an exercise-book grid as the stage, scoreboard docked along the bottom like a sports ticker; built to be read from the back of a classroom. */
@@ -656,6 +658,7 @@ svg.argand .preview{stroke-dasharray:8 6;fill-opacity:.45}
 <link rel="stylesheet" href="css/maths.css?v=2026-11-30d">
 <link rel="stylesheet" href="css/quiz.css?v=2026-12-01a">
 <link rel="stylesheet" href="css/pip.css?v=2026-12-01a">
+<link rel="stylesheet" href="css/hotseat.css?v=2026-12-04a">
 </head>
 <body>
 <header class="topbar">
@@ -2749,6 +2752,7 @@ const GAMES = {
   pointless: {title: "Pointless", render: renderPointless, glyph: "0", levels: ["g", "a", "f"], doors: ["classroom"], kind: "show", blurb: "Questions with lots of right answers. Teams score most for a correct answer nobody else thought of, then see every answer they missed.", time: "5 min a question"},
   hilo:      {title: "Higher or Lower", render: renderHiLo, glyph: "↕", levels: ["g", "a", "f"], doors: ["classroom"], kind: "show", blurb: "Is the next card higher or lower? Estimate √200, e^π or sinh 3 against the clock, with no calculators. Keep the streak going.", time: "10 min"},
   quiz:      {title: "Quiz", render: root => window.GridQuiz ? GridQuiz.render(root) : (root.innerHTML = '<p class="hint">The quiz didn\'t load. Refresh the page.</p>'), glyph: "◆", levels: ["a"], doors: ["classroom", "party", "christmas"], kind: "show", blurb: "Multiple choice on phones. The question goes on the board, phones show four coloured shapes, and the fastest right answers score most. Leaderboard, podium and a summary of who missed what.", time: "10–15 min"},
+  hotseat:   {title: "Hot Seat", render: root => window.HotSeat ? HotSeat.render(root) : (root.innerHTML = '<p class="hint">Hot Seat didn\'t load. Refresh the page.</p>'), glyph: "★", levels: ["g", "a", "f"], doors: ["party", "christmas"], kind: "show", blurb: "One player sits with their back to the screen while their team describes the words. Christmas and general word banks, passes, a rule-break warning and as many rounds as you like.", time: "5 min a round"},
   clues:     {title: "Clue Countdown", render: renderClues, glyph: "5", levels: ["g", "a", "f"], doors: ["classroom"], kind: "show", blurb: "A mystery number, shape or idea with five clues, from hardest to easiest. Buzz in early for five points, but a wrong guess puts you out.", time: "3 min a mystery"},
 };
 const SOON = [
@@ -2758,6 +2762,12 @@ const SOON = [
   {title: "Christmas quiz night", glyph: "★", doors: ["christmas"], blurb: "Line up rounds from any game and keep one scoreboard running all night, with a leaderboard at the interval."},
   {title: "The Great Elf Game", glyph: "£", doors: ["christmas", "classroom"], kind: "maths", blurb: "Money, percentages and probability, with event cards like the Tax Man and the Strike."},
 ];
+/* js/hotseat.js runs Hot Seat (projector only); it reaches the rest of Pip only through this. */
+if (window.HotSeat) HotSeat.init({
+  $, esc, store, award: (i, pts) => award(i, pts),
+  teams: () => teams, teamMode: () => teamMode, onlineOn: () => onlineOn,
+  setKey: fn => { keyHandler = fn; }, isCurrent: () => current === "hotseat", rerender: () => rerender(),
+});
 /* js/quiz.js runs the Quiz; it reaches the rest of the Grid only through this. */
 if (window.GridQuiz) GridQuiz.init({
   $, esc, fmt, store, ordinal, AV, PHONE, TC,
@@ -2800,7 +2810,7 @@ const GLOOK = {
   rule: ["graph", "#3E9A6C", "Probe the hidden function."], argand: ["target", "#8A67C0", "Sink ships with loci."],
   wall: ["wall", "#D97092", "Sixteen tiles, four groups."], hex: ["hex", "#D9A441", "Race across the board."],
   pointless: ["zero", "#3A93A6", "The rarer the answer, the better."], hilo: ["updown", "#3E9A6C", "Estimate against the clock."],
-  quiz: ["quiz", "#5B5BF0", "Questions on every phone."], clues: ["clue", "#E2734F", "Guess early for more points."],
+  quiz: ["quiz", "#5B5BF0", "Questions on every phone."], hotseat: ["seat", "#D97092", "Describe it, don't say it."], clues: ["clue", "#E2734F", "Guess early for more points."],
 };
 const SOON_ICON = {"Grid Blast": "blast", "Sketch It": "pen", "Picture Phrase": "quote", "Christmas quiz night": "star", "The Great Elf Game": "coin"};
 const GICON = {
@@ -2819,6 +2829,7 @@ const GICON = {
   blast: '<circle cx="15" cy="18" r="7" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M19 12L23 8M24 12H27M20 6V9" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>',
   pen: '<path d="M8 24L9.5 18.5L20 8L24 12L13.5 22.5Z" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/>',
   quote: '<path d="M8 20C8 14 11 11 14 10M18 20C18 14 21 11 24 10" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="10" cy="21" r="2.6" fill="#fff"/><circle cx="20" cy="21" r="2.6" fill="#fff"/>',
+  seat: '<path d="M10 7V17H22V7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 17H24M11 17V25M21 17V25" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>',
   star: '<path d="M16 6L19 13L26 13.5L20.5 18L22.5 25L16 21L9.5 25L11.5 18L6 13.5L13 13Z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>',
 };
 const gicon = k => `<span class="ic"><svg viewBox="0 0 32 32" aria-hidden="true">${GICON[k] || GICON.quiz}</svg></span>`;
@@ -3214,6 +3225,7 @@ function route() {
   const id = location.hash.slice(1);
   clearTimers(); keyHandler = null; onAwarded = null; $("#app").onclick = null; $("#app").onkeydown = null; bingo.busy = false; bingo.skip = null; bingoStop(); skunk.busy = false;
   if (id === "wall" && wall.phase === "playing") wall.phase = "ready";
+  if (window.HotSeat && current === "hotseat" && id !== "hotseat") HotSeat.leave();   // leaving starts Hot Seat fresh next time
   current = GAMES[id] ? id : "";
   currentView = current ? "" : (VIEWS[id] ? id : (id.startsWith("classroom") ? "classroom" : ""));
   if (!current && currentView) lastShelf = "#" + currentView;

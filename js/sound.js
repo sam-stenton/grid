@@ -87,6 +87,11 @@
   const SYNTH = {
     reveal: [[880, 0, 0.55], [1174.66, 0.08, 0.8]],
     allin: [[587.33, 0, 0.3], [698.46, 0.07, 0.3], [880, 0.14, 0.32], [1174.66, 0.21, 0.9]],
+    hsGot: [[880, 0, 0.18], [1318.51, 0.06, 0.35]],                 // Hot Seat: got it (a bright rising fifth)
+    hsPass: [[440, 0, 0.22]],                                       // pass (one soft low note)
+    hsTick: [[1567.98, 0, 0.06]],                                   // each of the last ten seconds
+    hsWarn: [[349.23, 0, 0.25], [329.63, 0.14, 0.45]],              // rule break (a falling half step)
+    hsTime: [[587.33, 0, 0.25], [440, 0.13, 0.25], [293.66, 0.26, 0.7]],   // time's up (D–A–D falling)
   };
   function synth(notes) {
     const t0 = ctx.currentTime + 0.01;
