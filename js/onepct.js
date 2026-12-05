@@ -395,8 +395,8 @@
           ${clubPanel(ctl)}</aside>
         <section class="of-board ${q.stim ? "has-stim" : "no-stim"} k-${q.kind} ${q.opts && q.opts.some(o => o.pic || o.svg) ? "picopts" : ""}">
           <h2 class="of-q">${esc(q.q)}</h2>
-          ${stim ? `<div class="of-stimbox">${window.OnePctArt.stim(stim, rv && !O.rvAnim)}</div>` : ""}
-          ${optsHTML(q)}${hint}${answer}
+          <div class="of-body">${stim ? `<div class="of-stimbox">${window.OnePctArt.stim(stim, rv && !O.rvAnim)}</div>` : ""}${optsHTML(q)}${hint}</div>
+          ${answer}
         </section>
       </div></div>`;
   }
@@ -442,15 +442,37 @@
     document.body.classList.toggle("of-on", O.phase !== "setup");
     if (html === O.lastHTML && root.querySelector(".of-stage, .of-setup")) return;
     O.lastHTML = html;
+    const flip = O.phase === "reveal" && O.rvAnim && O.shown === "locked" ? measure(root) : null;
     root.innerHTML = html;
+    O.shown = O.phase;
     wire(root);
     if (O.phase === "question") updClock(O.endsAt - performance.now());
-    fitStim(); requestAnimationFrame(fitStim);
+    fitStim(); if (!flip) requestAnimationFrame(fitStim);
+    if (flip) makeRoom(root, flip);
     if (O.phase === "reveal" && O.rvAnim) {
       countDown();
       const rise = Math.max(0, O.revealAt + RISE * 1000 - performance.now());
       later(rise, () => { const s = root.querySelector(".of-stimw"); if (s) s.classList.add("rv"); });
     }
+  }
+  /* While answering, a question spreads across the board. When the answer comes in, the picture eases smaller and
+     the options glide up to make room for it (measured before and after the redraw, then animated between). */
+  function measure(root) {
+    const box = root.querySelector(".of-stimbox"), el = box && box.querySelector(".of-stimw>*"), opts = root.querySelector(".of-opts");
+    return {h: box ? box.offsetHeight : 0, fit: el ? el.style.getPropertyValue("--fit") || "1" : "1", top: opts ? opts.getBoundingClientRect().top : null};
+  }
+  function makeRoom(root, was) {
+    const box = root.querySelector(".of-stimbox"), el = box && box.querySelector(".of-stimw>*"), opts = root.querySelector(".of-opts");
+    const h1 = box ? box.offsetHeight : 0, fit1 = el ? el.style.getPropertyValue("--fit") || "1" : "1";
+    if (box && was.h) { box.style.flex = "none"; box.style.height = was.h + "px"; if (el) el.style.setProperty("--fit", was.fit); }
+    let dy = 0;
+    if (opts && was.top != null) { dy = was.top - opts.getBoundingClientRect().top; opts.style.transform = `translateY(${dy}px)`; }
+    const at = Math.max(0, (O.tl ? O.tl.ta : 3) * 1000 - 350), ease = "cubic-bezier(.45,0,.2,1)";
+    later(at, () => {
+      if (box && was.h) { box.style.transition = `height .9s ${ease}`; box.style.height = h1 + "px"; if (el) { el.style.transition = `transform .9s ${ease}`; el.style.setProperty("--fit", fit1); } }
+      if (opts && dy) { opts.style.transition = `transform .9s ${ease}`; opts.style.transform = "none"; }
+    });
+    later(at + 1000, () => { if (box) { box.style.flex = ""; box.style.height = ""; box.style.transition = ""; } if (el) el.style.transition = ""; if (opts) { opts.style.transition = ""; opts.style.transform = ""; } fitStim(); });
   }
   function fitStim() {
     const box = O.root && O.root.querySelector(".of-stimbox"), el = box && box.querySelector(".of-stimw>*");
