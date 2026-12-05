@@ -1,5 +1,5 @@
 /* Pip · Only the Few: the game's own music, synthesised live with Web Audio (no audio files, all original).
-   A tense game-show style in E minor at 120 bpm, so every second is two beats and the ticking lines up with the
+   An upbeat game-show style (D minor, driving i–VI–III–VII, bright hits) at 120 bpm, so every second is two beats and the ticking lines up with the
    fairy-light clock. Cues: intro (title sting), level (the lights fill between rounds), bed (thinking time; it
    intensifies level by level and in the last five seconds), timeUp, reveal (riser and hit), outcome (a drop when
    players leave the club, a shimmer when nobody does), finale. Plays through Pip's own volume (js/sound.js);
@@ -7,7 +7,7 @@
 (function () {
   "use strict";
   const S = () => window.GridSettings || {get: k => ({volume: 60, game: true, fx: true})[k]};
-  let A = null, bus = null, wet = null, bed = null;
+  let A = null, bus = null, wet = null, bed = null, AHEAD = 0.25;   // AHEAD: how far ahead the beat is scheduled (raised to render a preview offline)
   const E = {E1: 41.2, E2: 82.41, B1: 61.74, G2: 98, C2: 65.41, D2: 73.42, A1: 55, E3: 164.81, G3: 196, A3: 220, B3: 246.94, C4: 261.63, D4: 293.66, E4: 329.63, F4s: 369.99, G4: 392, A4: 440, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, F5s: 739.99, G5: 783.99, B5: 987.77, E6: 1318.5};
 
   function ctx() {
@@ -65,43 +65,58 @@
       if (!fxOn() || !ready()) return; const t = A.currentTime + 0.05;
       noise(t, 1.6, {vol: 0.09, type: "bandpass", f: 300, f2: 5000, q: 1.2, att: 1.4, send: 0.5});
       tone(E.E2, t, 1.6, {vol: 0.12, att: 1.4, glide: E.E3, send: 0.3});
-      boom(t + 1.6); stab([E.E3, E.B3, E.E4, E.G4, E.B4], t + 1.6, 0.06, 2.6); bell(E.E5, t + 1.62, 0.06, 2.4); bell(E.B5, t + 1.75, 0.04, 2);
+      [[146.83, 185, 220], [116.54, 146.83, 174.61], [130.81, 164.81, 196]].forEach((ch, k) => { stab(ch, t + 1.1 + k * 0.17, 0.04, 0.18, 3200); kick(t + 1.1 + k * 0.17, 0.4); });
+      boom(t + 1.6); stab([146.83, 220, 293.66, 369.99, 440], t + 1.6, 0.06, 2.6, 3400); bell(587.33, t + 1.62, 0.06, 2.4); bell(880, t + 1.75, 0.04, 2);
     },
     level(i) {                                                  // between rounds: 30 lights fill, then the level lands
       if (!fxOn() || !ready()) return; const t = A.currentTime + 0.05;
-      const scale = [E.E4, E.G4, E.A4, E.B4, E.D5, E.E5, E.G5, E.B5];
+      const scale = [293.66, 329.63, 369.99, 440, 493.88, 587.33, 659.25, 739.99];
       for (let k = 0; k < 30; k++) { const f = scale[k % 8] * (k >= 16 ? 2 : 1) / (k >= 24 ? 1 : 1); bell(f, t + k * 0.05, 0.022, 0.5); }
       const hit = t + 1.65, big = i >= 14;
       boom(hit, big ? 0.95 : 0.7);
-      stab(big ? [E.E3, E.B3, E.E4, E.G4, E.B4, E.E5] : [E.E3, E.B3, E.E4, E.G4], hit, big ? 0.07 : 0.05, 2.4, big ? 3400 : 2200);
+      stab(big ? [146.83, 220, 293.66, 369.99, 440, 587.33] : [146.83, 220, 293.66, 349.23], hit, big ? 0.07 : 0.05, 2.4, big ? 3600 : 2800);
       bell(E.E5, hit + 0.02, 0.05, 2.2);
     },
-    bedStart(i, secs) {                                         // thinking time, two beats a second, until timeUp/bedStop
+    bedStart(i, secs) {                                         // thinking time: upbeat, and tighter as the clock runs down
       API.bedStop(true);
       if (!musicOn() || !ready()) return;
-      const heat = Math.min(1, i / 14), beat = 0.5, t0 = A.currentTime + 0.08, end = t0 + secs;
+      const heat = Math.min(1, i / 14), six = 0.125, t0 = A.currentTime + 0.08, end = t0 + secs;
       const g = A.createGain(); g.gain.value = 1; g.connect(bus);
-      const keep = bus; bus = g;                                // everything the bed plays goes through g, so it can fade out
-      const prog = [[E.E2, [E.E3, E.B3, E.G4]], [E.C2, [E.E3, E.G3, E.C4]], [E.A1 * 2, [E.E3, E.A3, E.C4]], [E.B1 * 2, [E.D4, E.F4s, E.B3]]];
-      const arp = [E.E4, E.B4, E.G4, E.B4, E.E5, E.B4, E.G4, E.F4s];
-      let n = 0, next = t0;
+      const keep = bus;
+      const D = {D2: 73.42, A1: 55, Bb1: 58.27, F2: 87.31, C2: 65.41, D3: 146.83, F3: 174.61, A3: 220, Bb2: 116.54, C3: 130.81, E3: 164.81, G3: 196, C4: 261.63,
+        Bb4: 466.16, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880, C6: 1046.5};
+      // D minor, i–VI–III–VII: bright and driving rather than gloomy
+      const prog = [[D.D2, [D.D3, D.F3, D.A3], [D.D5, D.F5, D.A5, D.F5]], [D.Bb1 * 2, [D.Bb2, D.D3, D.F3], [D.D5, D.F5, D.Bb4 * 2, D.F5]],
+        [D.F2, [D.F3, D.A3, D.C4], [D.C6 / 2 * 2, D.A5, D.F5, D.A5]], [D.C2 * 2, [D.C3, D.E3, D.G3], [D.E5, D.G5, D.C6, D.G5]]];
+      let n = 0, next = t0, rose = false;
+      const clap = t => { noise(t, 0.12, {vol: 0.09, type: "bandpass", f: 1400, q: 1.2, send: 0.25}); noise(t + 0.012, 0.1, {vol: 0.06, type: "bandpass", f: 1800, q: 1.2, send: 0.2}); };
+      const hat = (t, open, vol) => noise(t, open ? 0.13 : 0.035, {vol, type: "highpass", f: open ? 7000 : 9000, send: 0.05});
+      const snare = (t, vol) => { noise(t, 0.09, {vol, type: "bandpass", f: 2400, q: 0.7, send: 0.15}); tone(190, t, 0.06, {vol: vol * 0.6, att: 0.001, send: 0.05}); };
       const schedule = () => {
         const prev = bus; bus = g;
-        while (next < A.currentTime + 0.25 && next < end - 0.01) {
-          const left = end - next, bar = Math.floor(n / 8) % 4, [root, chord] = prog[bar];
-          if (n % 8 === 0) { pad(chord, next, beat * 8, 0.022 + 0.02 * heat, 700 + 1600 * heat); tone(root, next, beat * 8, {vol: 0.12, att: 0.05, send: 0.05, cutoff: 300}); }
-          if (n % 2 === 0) kick(next, left < 5 ? 0.75 : 0.5 + 0.15 * heat);
-          if (i >= 4 && n % 4 === 3) kick(next + beat * 0.5, 0.25 + 0.15 * heat);
-          tick(next, n % 2 ? 0.025 : (left < 5.5 ? 0.12 : 0.06), n % 2 ? 9000 : 6500);
-          if (heat > 0.3) tick(next + beat / 2, 0.018 * heat, 10000);
-          tone(arp[n % 8] * (bar === 1 && n % 8 === 4 ? 1.0595 : 1), next, 0.22, {type: "triangle", vol: 0.02 + 0.025 * heat, att: 0.005, cutoff: 1500 + 2500 * heat, send: 0.35});
-          if (left < 5.5 && n % 2 === 0) tone(E.E5 * Math.pow(2, (5.5 - left) / 12), next, 0.18, {type: "square", vol: 0.018, cutoff: 3000, send: 0.2});
-          n++; next = t0 + n * beat;
+        while (next < A.currentTime + AHEAD && next < end - 0.02) {
+          const st = n % 16, bar = Math.floor(n / 16) % 4, [root, chord, arp] = prog[bar];
+          const left = end - next, p = 1 - left / secs, drive = Math.min(1, heat * 0.6 + p * 0.7);
+          if (st === 0) { pad(chord, next, 2, 0.012 + 0.02 * drive, 900 + 2200 * drive, 0.45); }
+          if (st % 4 === 0) kick(next, 0.55 + 0.25 * drive);
+          if (st % 8 === 4) clap(next);
+          if (st % 4 === 2) hat(next, true, 0.035 + 0.02 * drive);
+          if ((p > 0.45 || heat > 0.5) && st % 2 === 1) hat(next, false, 0.012 + 0.018 * drive);
+          if (st % 2 === 0) tone(root * (st % 4 === 2 ? 2 : 1), next, 0.11, {type: "sawtooth", vol: 0.07, att: 0.004, cutoff: 500 + 700 * drive, send: 0.02});
+          if (st % 2 === 0 || p > 0.6) tone(arp[(n >> (p > 0.6 ? 0 : 1)) % 4], next, 0.12, {type: "square", vol: 0.012 + 0.014 * drive, att: 0.003, cutoff: 1800 + 3500 * drive, send: 0.3});
+          if (st % 8 === 0) tone(st === 0 ? 1567.98 : 1174.66, next, 0.05, {type: "triangle", vol: left < 5.5 ? 0.09 : 0.045, att: 0.001, send: 0.1});   // tick… tock, once a second
+          if (left < 5.5) { const every = left < 2.5 ? 1 : 2; if (n % every === 0) snare(next, 0.05 + 0.12 * (1 - left / 5.5)); }
+          if (!rose && left < 10.2) {                           // the last ten seconds: a rising sweep up to zero
+            rose = true; const d = Math.max(1, left);
+            noise(next, d, {vol: 0.07, type: "bandpass", f: 500, f2: 8000, q: 1.4, att: d * 0.95, send: 0.35});
+            tone(D.D3, next, d, {type: "sawtooth", vol: 0.025, att: d * 0.9, glide: D.D5, cutoff: 3000, send: 0.25});
+          }
+          n++; next = t0 + n * six;
         }
         bus = prev;
       };
       schedule();
-      bed = {g, timer: setInterval(schedule, 60), end};
+      bed = {g, timer: setInterval(schedule, 50), end};
       bus = keep;
     },
     bedStop(quick) {
@@ -119,7 +134,7 @@
       noise(t, d, {vol: 0.1, type: "bandpass", f: 400, f2: 7000, q: 1.5, att: d * 0.9, send: 0.4});
       tone(E.E3, t, d, {type: "sawtooth", vol: 0.04, att: d * 0.9, glide: E.E5, cutoff: 2500, send: 0.3});
       for (let k = 0; k < 8; k++) tick(t + d * (1 - Math.pow(0.72, k + 1)), 0.05 + k * 0.008, 6000);
-      boom(t + d, 0.7); stab([E.E3, E.G3, E.B3, E.E4, E.G4], t + d, 0.05, 1.6, 2400);
+      boom(t + d, 0.7); stab([146.83, 220, 293.66, 369.99], t + d, 0.05, 1.6, 3000);
     },
     outcome(dropped) {                                          // players left the club: a falling drop; nobody: a shimmer
       if (!fxOn() || !ready()) return; const t = A.currentTime + 0.02;
@@ -135,6 +150,7 @@
       [E.E5, E.B5, E.E6].forEach((f, k) => bell(f, t + 1 + k * 0.12, 0.05, 2.6));
     },
     stopAll() { API.bedStop(true); },
+    _ahead(s) { AHEAD = s; },
   };
   window.OnePctMusic = API;
 })();
