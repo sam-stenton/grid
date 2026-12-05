@@ -16,7 +16,7 @@
   const LV = () => window.OnePctSets ? OnePctSets.LV : [];
   const VAL = [1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 10];     // a right answer in the club; the crowd always scores 1
   const TIMES = [20, 30, 45, 60];
-  const LEVEL_MS = 4800, RISE = 1.6;                                // the gap between rounds; the reveal's drum-roll
+  const LEVEL_MS = 6200, RISE = 3.2;                                // the gap between rounds; the reveal's drum-roll
   const O = {
     phase: "setup", cfg: {set: 0, mode: "phones", time: 30, passes: true},
     gameId: "", i: 0, ppl: {}, order: [], marks: {}, answers: [], acc: [], key: "", seen: {}, endsAt: 0,
@@ -284,8 +284,7 @@
     return `<ol class="of-ladder" aria-label="Levels">${lv.map((p, k) => {
       const done = k < cur || (k === cur && rv), st = done ? "past" : k === cur ? "cur" : "next";
       const tier = VAL[k] >= 10 ? "t4" : "t" + VAL[k];
-      let sub = `<em class="val">${VAL[k] >= 10 ? "+10" : "+" + VAL[k]}</em>`;
-      if (done && tracked()) { const h = levelStats(k); sub = `<span class="rem ${k === cur ? "now" : ""}" title="${h.stay} still in the club">${h.stay}${h.left ? `<small>−${h.left}</small>` : ""}</span>`; }
+      const sub = "";
       return `<li class="${st} ${tier}"><b>${p}<small>%</small></b>${sub}</li>`;
     }).join("")}</ol>`;
   }

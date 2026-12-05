@@ -68,8 +68,8 @@
     return String(v);
   }
   function input(st, me, esc) {
-    const k = st.askKey, canPass = me && me.s === "in" && !me.p && st.passOK;
-    const pass = canPass ? `<button type="button" class="op-pass ${P.passArm === k ? "arm" : ""}" data-pass="1">${P.passArm === k ? "Tap again to use your pass" : "Use my pass"}</button>` : "";
+    const k = st.askKey, canPass = me && me.c && !me.p && st.passOK;
+    const pass = canPass ? `<button type="button" class="op-pass ${P.passArm === k ? "arm" : ""}" data-pass="1"><span class="pi" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 3l7 3v6c0 4.2-2.9 7.7-7 9-4.1-1.3-7-4.8-7-9V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 12.2l2.3 2.3 4.7-4.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pt"><b>${P.passArm === k ? "Tap again to pass" : "Use my pass"}</b><small>${P.passArm === k ? "You'll stay in the club, scoring 0" : "Skip this one and stay in the club"}</small></span></button>` : "";
     const flash = P.flash ? `<p class="op-flash">${esc(P.flash)}</p>` : "";
     if (st.kind === "mc") {
       const n = (st.opts || []).length;

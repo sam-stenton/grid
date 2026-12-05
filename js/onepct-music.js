@@ -70,28 +70,39 @@
       [[174.61, 220, 261.63], [196, 246.94, 293.66], [164.81, 207.65, 246.94]].forEach((ch, k) => { stab(ch, t + 1.1 + k * 0.165, 0.04, 0.16, 3200); kick(t + 1.1 + k * 0.165, 0.45); });
       boom(t + 1.6); stab([110, 220, 261.63, 329.63, 440], t + 1.6, 0.06, 2.6, 3400); bell(659.25, t + 1.62, 0.06, 2.4); bell(880, t + 1.75, 0.04, 2);
     },
-    level(i) {                                                  // between rounds: 30 lights fill, then the level lands
-      if (!fxOn() || !ready()) return; const t = A.currentTime + 0.05;
+    level(i) {                                                  // between rounds: a groove builds under the lights, then the level lands
+      if (!fxOn() || !ready()) return; const t = A.currentTime + 0.05, beat = 60 / BPM, six = beat / 4, hit = t + 2.5, big = i >= 14;
       const scale = [220, 261.63, 293.66, 329.63, 392, 440, 523.25, 659.25];
-      for (let k = 0; k < 30; k++) { const f = scale[k % 8] * (k >= 16 ? 2 : 1) / (k >= 24 ? 1 : 1); bell(f, t + k * 0.05, 0.022, 0.5); }
-      const hit = t + 1.65, big = i >= 14;
-      boom(hit, big ? 0.95 : 0.7);
+      for (let k = 0; k < 30; k++) bell(scale[k % 8] * (k >= 16 ? 2 : 1), t + k * 0.08, 0.018, 0.45);
+      for (let k = 0; t + k * six < hit - 0.02; k++) {                                     // the build: kick, pulse and hats getting busier
+        const tt = t + k * six, x = (tt - t) / 2.5;
+        if (k % 4 === 0) kick(tt, 0.35 + 0.35 * x);
+        if (k % 2 === 0) tone(55, tt, six * 1.7, {vol: 0.15 + 0.15 * x, att: 0.004, send: 0});
+        if (x > 0.4 || k % 2) noise(tt, 0.03, {vol: 0.01 + 0.03 * x, type: "highpass", f: 9000});
+        if (x > 0.7) noise(tt, 0.08, {vol: 0.03 + 0.08 * (x - 0.7) / 0.3, type: "bandpass", f: 2300, q: 0.7, send: 0.15});
+      }
+      noise(t, 2.5, {vol: 0.06, type: "bandpass", f: 300, f2: 6000, q: 1.2, att: 2.3, send: 0.4});
+      boom(hit, big ? 0.8 : 0.65); kick(hit, 0.6); noise(hit, 2.2, {vol: 0.07, type: "highpass", f: 5000, send: 0.6, att: 0.005});
       stab(big ? [110, 220, 261.63, 329.63, 440, 523.25] : [110, 220, 261.63, 329.63], hit, big ? 0.07 : 0.05, 2.4, big ? 3600 : 2800);
-      bell(E.E5, hit + 0.02, 0.05, 2.2);
+      bell(659.25, hit + 0.02, 0.05, 2.2);
+      for (let k = 0; k < 24; k++) {                                                       // the groove rolls on until the question starts
+        const tt = hit + beat + k * six * 2, x = 1 - k / 24;
+        if (k % 2 === 0) kick(tt, 0.5 * x);
+        tone(k % 8 < 4 ? 55 : 43.65, tt, six * 1.7, {vol: 0.2 * x, att: 0.004, send: 0});
+        noise(tt + six, 0.03, {vol: 0.025 * x, type: "highpass", f: 9000});
+      }
     },
-    bedStart(i, secs) {                                         // thinking time (see the header): sub-heavy, 136 bpm, A minor
+    bedStart(i, secs) {                                         // thinking time: a deep pulse that swells every two bars
       API.bedStop(true);
       if (!musicOn() || !ready()) return;
       const heat = Math.min(1, i / 14), six = 60 / BPM / 4, t0 = A.currentTime + 0.08, end = t0 + secs;
       const g = A.createGain(); g.gain.value = 0.6; g.connect(bus);
       const keep = bus;
-      // two bars of A minor, two of F, round and round; the last bars before zero sit on E to pull back home
-      const chords = [{root: 55, notes: [440, 523.25, 659.25]}, {root: 43.65, notes: [349.23, 440, 523.25]}];
-      const dom = {root: 41.2, notes: [415.3, 493.88, 659.25]};
+      const chords = [{root: 55, notes: [220, 261.63, 329.63]}, {root: 43.65, notes: [174.61, 220, 261.63]}];
+      const dom = {root: 41.2, notes: [164.81, 207.65, 246.94]};
       let n = 0, next = t0, rose = false, gap = false;
-      const sub = (f, t, len, vol) => { tone(f, t, len, {vol: vol * 1.8, att: 0.004, send: 0}); tone(f * 2, t, len * 0.6, {type: "triangle", vol: vol * 0.18, att: 0.004, cutoff: 300, send: 0}); };
-      const hat = (t, vol, open) => noise(t, open ? 0.09 : 0.03, {vol, type: "highpass", f: open ? 7500 : 9500, send: 0.03});
-      const clap = (t, vol) => { noise(t, 0.1, {vol, type: "bandpass", f: 1500, q: 1.1, send: 0.2}); noise(t + 0.011, 0.08, {vol: vol * 0.7, type: "bandpass", f: 1900, q: 1.1, send: 0.15}); };
+      const hum = () => 0.88 + Math.random() * 0.24;                                       // no two hits quite the same
+      const hat = (t, vol) => noise(t, 0.03, {vol, type: "highpass", f: 9000, send: 0.04});
       const snare = (t, vol) => { noise(t, 0.09, {vol, type: "bandpass", f: 2300, q: 0.7, send: 0.15}); tone(190, t, 0.05, {vol: vol * 0.5, att: 0.001, send: 0.03}); };
       const schedule = () => {
         const prev = bus; bus = g;
@@ -99,23 +110,25 @@
           const st = n % 16, bar = Math.floor(n / 16), left = end - next, p = 1 - left / secs;
           const drive = Math.min(1, heat * 0.5 + p * 0.7), last = left < 3.6;
           const ch = last ? dom : chords[Math.floor(bar / 2) % 2];
-          if (st % 4 === 0) kick(next, 0.6 + 0.2 * drive);                                     // four on the floor
-          if (st % 2 === 0) sub(ch.root * (st % 4 === 2 ? 1 : 1), next, six * 1.7, (st % 4 === 0 ? 0.16 : 0.12) + 0.04 * drive);   // the pulse
-          const acc = [1, 0, .6, .5, .7, 0, .6, 1, .3, 1, .8, 0, 1, .2, .6, .7][st];             // busy sixteenth hats
-          if (acc) hat(next, (0.012 + 0.03 * acc) * (0.7 + 0.5 * drive), st % 4 === 2);
-          if (st === 3 || st === 10 || st === 11) noise(next, 0.04, {vol: 0.03 + 0.02 * drive, type: "bandpass", f: 3200, q: 2, send: 0.1});   // a light rim click
-          if (st === 4 || st === 12) clap(next, 0.035 + 0.04 * drive);
-          if (st % 2 === 0) tone(st % 4 ? 1046.5 : 523.25, next, 0.07, {type: "square", vol: (st % 4 ? 0.024 : 0.032) + 0.014 * drive, att: 0.001, cutoff: 2800, send: 0.2});   // a pulsing C held over both chords, ticking
-          if (p > 0.35 && (st % 2 === 0 || p > 0.7)) {                                        // plucks join as time runs down
-            const arp = [0, 1, 2, 1, 0, 2, 1, 2][(n >> (p > 0.7 ? 0 : 1)) % 8];
-            tone(ch.notes[arp], next, 0.09, {type: "triangle", vol: 0.012 + 0.02 * drive, att: 0.002, cutoff: 2500 + 3000 * drive, send: 0.35});
+          const span = left < 8 ? 16 : 32, swell = (n % span) / span;                     // the swell resets with each chord (every bar near the end)
+          const t = next + (Math.random() - 0.5) * 0.008, v = hum();
+          if (st % 4 === 0) kick(t, (0.6 + 0.2 * drive) * v);
+          if (st % 2 === 0) {                                                                  // the pulse: sub, plus a growl you can hear on small speakers
+            const vol = (0.11 + 0.27 * swell * swell + 0.06 * drive) * v;
+            tone(ch.root, t, six * 1.8, {vol: vol * 1.6, att: 0.004, send: 0});
+            [-6, 6].forEach(dt => tone(ch.root * 2, t, six * 1.6, {type: "sawtooth", vol: vol * 0.16, att: 0.004, detune: dt, cutoff: 260 + 900 * swell + 500 * drive, send: 0.02}));
           }
-          if (st === 0 && bar % 2 === 0) pad(ch.notes.map(f => f / 2), next, 16 * six * 2, 0.006 + 0.012 * drive, 700 + 1600 * drive, 0.6);
-          if (left < 4.5) { const every = left < 2 ? 1 : 2; if (n % every === 0) snare(next, 0.04 + 0.12 * (1 - left / 4.5)); }
-          if (!rose && left < 8.5) {                                                           // a rising sweep for the last eight seconds
+          if (st % 4 === 2) hat(t, (0.012 + 0.02 * drive) * v);
+          if (st % 8 === 4 && p > 0.3) snare(t, (0.03 + 0.05 * drive) * v);
+          if (st % 4 === 0) tone(ch.notes[1] * 4, t, 0.06, {type: "triangle", vol: (left < 5.5 ? 0.05 : 0.025) * v, att: 0.001, send: 0.25});   // a quiet tick each beat
+          if (st === 0 && bar % 2 === 0) pad(ch.notes, t, 32 * six, 0.008 + 0.014 * drive, 500 + 1500 * drive, 0.55);
+          if (st === 0 && bar % 4 === 0 && bar) noise(t, 1.6, {vol: 0.03 + 0.03 * drive, type: "highpass", f: 6000, send: 0.5});   // a soft cymbal every four bars
+          if (st === 12 && bar % 4 === 3) [0, 1, 2, 3].forEach(k => tone(130 - k * 14, t + k * six, 0.25, {vol: 0.18 * v, att: 0.002, glide: 70, send: 0.2}));   // a tom fill into each phrase
+          if (left < 4.5) { const every = left < 2 ? 1 : 2; if (n % every === 0) snare(t, 0.05 + 0.13 * (1 - left / 4.5)); }
+          if (!rose && left < 8.5) {
             rose = true; const d = Math.max(1, left - 0.3);
-            noise(next, d, {vol: 0.07, type: "bandpass", f: 400, f2: 7500, q: 1.3, att: d * 0.95, send: 0.35});
-            tone(220, next, d, {type: "sawtooth", vol: 0.02, att: d * 0.9, glide: 880, cutoff: 3000, send: 0.25});
+            noise(next, d, {vol: 0.07, type: "bandpass", f: 300, f2: 7500, q: 1.3, att: d * 0.95, send: 0.35});
+            tone(110, next, d, {type: "sawtooth", vol: 0.025, att: d * 0.9, glide: 880, cutoff: 3000, send: 0.25});
           }
           n++; next = t0 + n * six;
         }
@@ -137,12 +150,19 @@
       boom(t, 0.7); kick(t, 0.6); stab([110, 220, 261.63, 329.63, 493.88], t, 0.045, 1.6, 2600);
       noise(t, 1.4, {vol: 0.1, type: "lowpass", f: 4000, f2: 300, send: 0.6}); tone(587.33, t, 1.2, {vol: 0.05, att: 0.002, glide: 293.66, send: 0.5});
     },
-    reveal(delay) {                                             // a rising sweep for `delay` seconds, then the hit
-      if (!fxOn() || !ready()) return; const t = A.currentTime + 0.02, d = delay || 1.4;
-      noise(t, d, {vol: 0.1, type: "bandpass", f: 400, f2: 7000, q: 1.5, att: d * 0.9, send: 0.4});
-      tone(E.E3, t, d, {type: "sawtooth", vol: 0.04, att: d * 0.9, glide: E.E5, cutoff: 2500, send: 0.3});
-      for (let k = 0; k < 8; k++) tick(t + d * (1 - Math.pow(0.72, k + 1)), 0.05 + k * 0.008, 6000);
-      boom(t + d, 0.7); stab([110, 220, 261.63, 329.63], t + d, 0.05, 1.6, 3000);
+    reveal(delay) {                                             // the drum-roll: a low, throbbing build for `delay` s, then a burst
+      if (!fxOn() || !ready()) return; const t = A.currentTime + 0.02, d = delay || 3.2, beat = 60 / BPM;
+      for (let k = 0; k * beat < d - 0.05; k++) {                                            // a sub heartbeat on every beat, growing
+        const x = k * beat / d; kick(t + k * beat, 0.45 + 0.45 * x);
+        tone(55, t + k * beat, beat * 0.9, {vol: 0.22 + 0.2 * x, att: 0.004, send: 0});
+        [-6, 6].forEach(dt => tone(110, t + k * beat, beat * 0.8, {type: "sawtooth", vol: 0.02 + 0.03 * x, detune: dt, att: 0.004, cutoff: 250 + 1600 * x, send: 0.05}));
+      }
+      noise(t, d, {vol: 0.09, type: "bandpass", f: 250, f2: 6500, q: 1.3, att: d * 0.95, send: 0.4});
+      tone(110, t, d, {type: "sawtooth", vol: 0.03, att: d * 0.9, glide: 440, cutoff: 2600, send: 0.3});
+      for (let k = 0, x = 0; x < 1.4; k++) { const tt = d - 1.4 + x; noise(t + tt, 0.08, {vol: 0.04 + 0.12 * (x / 1.4), type: "bandpass", f: 2300, q: 0.7, send: 0.15}); x += 0.11 - 0.06 * (x / 1.4); }
+      boom(t + d, 0.7); kick(t + d, 0.6); stab([110, 220, 261.63, 329.63, 440], t + d, 0.05, 1.8, 3400);
+      noise(t + d, 1.8, {vol: 0.07, type: "highpass", f: 5000, send: 0.6, att: 0.005});
+      for (let k = 0; k < 8; k++) { kick(t + d + 0.44 + k * beat / 2, k % 2 ? 0.35 : 0.6); if (k % 2) noise(t + d + 0.44 + k * beat / 2, 0.03, {vol: 0.04, type: "highpass", f: 9000}); }
     },
     outcome(dropped) {                                          // players left the club: a falling drop; nobody: a shimmer
       if (!fxOn() || !ready()) return; const t = A.currentTime + 0.02;

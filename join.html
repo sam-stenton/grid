@@ -143,7 +143,7 @@ h2{font-family:var(--display);font-weight:300;font-size:30px;line-height:1.05;ma
 .sk-foot b.one{color:var(--bad)} .sk-foot b.dbl{color:var(--good)}
 </style>
 <link rel="stylesheet" href="css/quiz-phone.css?v=2026-12-01a">
-<link rel="stylesheet" href="css/onepct-phone.css?v=2026-12-05d">
+<link rel="stylesheet" href="css/onepct-phone.css?v=2026-12-05g">
 <link rel="stylesheet" href="css/pip-phone.css?v=2026-12-04d">
 </head>
 <body>
@@ -156,7 +156,7 @@ h2{font-family:var(--display);font-weight:300;font-size:30px;line-height:1.05;ma
 <script src="js/chars.js?v=2026-12-01a"></script>
 <script src="js/live.js?v=2026-12-01a" defer></script>
 <script src="js/quiz-phone.js?v=2026-12-01a" defer></script>
-<script src="js/onepct-phone.js?v=2026-12-05c" defer></script>
+<script src="js/onepct-phone.js?v=2026-12-05g" defer></script>
 <script>
 document.addEventListener("DOMContentLoaded", () => {
   "use strict";
@@ -168,7 +168,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const S = {view: "form", code: (params.get("code") || store.get("code") || "").toUpperCase().slice(0, 4), name: store.get("name"), err: "", busy: false, state: null, me: null,
              card: null, marks: {}, draft: Array(9).fill(null), sel: 0, editing: false, pending: {}, flash: null, celebrated: {}, gameId: null, typed: "", shake: -1,
              style: "", ch: 0};
-  const GRID_VERSION = "2026-12-05b";
+  const GRID_VERSION = "2026-12-05g";
   const PRIZES = {line: ["a line", 1], corners: ["four corners", 2], full: ["a full house", 3]};
   const brand = `<div class="brand" aria-label="Pip"><svg class="pipmark" viewBox="0 0 64 64" aria-hidden="true"><rect class="t" x="2" y="2" width="60" height="60" rx="18"/><circle class="d1" cx="22" cy="22" r="6.5"/><circle class="d2" cx="42" cy="42" r="6.5"/></svg><span aria-hidden="true">pip</span></div>`;
   /* your character: pick a style (shapes, animals or symbols), then one of its eight (js/chars.js). Saved as "style:n". */
