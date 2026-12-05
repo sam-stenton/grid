@@ -4,7 +4,7 @@
 .op-lv{font-weight:800;font-size:17px;color:#F4D58D}
 .op-tags{display:flex;gap:6px;flex-wrap:wrap}
 .op-tag{padding:4px 10px;border-radius:999px;font-size:12.5px;font-weight:800;background:rgba(255,255,255,.08);color:#C9CBE0}
-.op-tag.in{background:rgba(95,216,154,.16);color:#8CEBB8}
+.op-tag.in{background:rgba(229,182,90,.18);color:#F4D58D}
 .op-tag.pass{border:1.5px dashed rgba(229,182,90,.7);background:none;color:#F4D58D}
 .op-tag.used{color:#8E91AE;text-decoration:line-through}
 .op-tag.out{background:rgba(255,122,132,.14);color:#FFB3BA}
@@ -36,8 +36,8 @@
 .op-pass.arm{border-style:solid;background:rgba(229,182,90,.18)}
 .op-flash{margin:0;text-align:center;color:#FFB3BA;font-size:15px}
 .op-res{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;border-radius:18px;padding:20px;animation:opPop .45s cubic-bezier(.2,1.4,.4,1)}
-.op-res.ok{background:#12422F;color:#E9FFF4}
-.op-res.pass{background:#3D3112;color:#FFF1C9}
+.op-res.ok{background:linear-gradient(180deg,#4A3A12,#2E240B);color:#FFF3D2;box-shadow:inset 0 0 0 1px rgba(242,207,127,.5)}
+.op-res.pass{background:#2C2558;color:#E9E4FF;box-shadow:inset 0 0 0 1px rgba(169,155,255,.6)}
 .op-res.no{background:#43171F;color:#FFECEE}
 .op-res p{margin:0;font-size:17px;opacity:.92}
 .op-res p.small{font-size:15px;opacity:.75}
@@ -57,6 +57,6 @@ body.op-on .top .team{color:#F4F1E8}
 .op-worth b{color:#F4D58D}
 .op-worth.top{padding:6px 0 2px}
 .op-res.miss{background:#262B4F;color:#E7E8F5}
-.op-res .plus{font-size:44px;color:#9BF0C4;font-weight:800;display:block;line-height:1.1}
+.op-res .plus{font-size:44px;color:#F4D58D;font-weight:800;display:block;line-height:1.1}
 .op-box.drum .op-kick{animation:opBlink 1s ease infinite}
 @keyframes opBlink{50%{opacity:.4}}

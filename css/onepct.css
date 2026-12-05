@@ -487,3 +487,93 @@ body.of-on{overflow:hidden}
 .of-row .tag.club{background:rgba(229,182,90,.16);color:var(--gd2)}
 .of-rules{margin:0;font-size:14px;line-height:1.5;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
 .of-rules b{color:var(--ink)}
+
+/* ================= v3 (5 Dec, evening): seats, gold, answer card, controls under the clock ================= */
+.of-stage{--ok:#E5B65A;--pass:#A99BFF;padding-bottom:clamp(14px,2.2vh,24px)}
+.of-main{grid-template-columns:clamp(230px,21vw,360px) 1fr}
+.of-side{gap:clamp(6px,1vh,10px)}
+.of-clockw{max-width:clamp(120px,19vh,210px)}
+
+/* controls under the clock */
+.of-ctlw{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:clamp(64px,9vh,92px);justify-content:center}
+.of-ctlw .of-secs{line-height:1;font-size:clamp(26px,3.6vh,40px);color:#F4F1E8}
+.of-answered{font-size:14px;color:var(--mu)}
+.of-answered b{color:#FFF6DE}
+.of-ctl{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 16px 0 20px;border-radius:999px;font:700 16px var(--body);cursor:pointer;letter-spacing:.01em;transition:background .2s,box-shadow .2s,transform .1s}
+.of-ctl:active{transform:scale(.97)}
+.of-ctl.gold{background:linear-gradient(180deg,rgba(242,207,127,.22),rgba(217,164,65,.14));border:1px solid rgba(242,207,127,.75);color:#FBE7B8;box-shadow:0 0 0 0 rgba(229,182,90,.4),0 6px 18px rgba(0,0,0,.25)}
+.of-ctl.gold:hover{background:linear-gradient(180deg,rgba(242,207,127,.34),rgba(217,164,65,.22));box-shadow:0 0 22px rgba(229,182,90,.35)}
+.of-ctl.ghost{height:30px;padding:0 12px;font-size:13px;background:transparent;border:1px solid rgba(255,255,255,.14);color:var(--mu)}
+.of-ctl.ghost:hover{color:#F4F1E8;border-color:rgba(255,255,255,.3)}
+.locked .of-ctl.gold{animation:ofBreathe 2.4s ease-in-out infinite}
+.of-stage.anim .of-ctl.next{animation:ofCtlIn .6s var(--tn) ease both}
+.of-stage.anim .of-clockw .lights circle{animation:ofLight .35s calc(var(--k) * var(--tn) / 31) ease both}
+@keyframes ofCtlIn{from{opacity:0;visibility:hidden;transform:translateY(6px)}to{opacity:1;visibility:visible;transform:none}}
+@keyframes ofBreathe{50%{box-shadow:0 0 0 6px rgba(229,182,90,.12),0 0 30px rgba(229,182,90,.35)}}
+
+/* the club: seats */
+.of-club{width:100%;flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:clamp(10px,1.6vh,16px) 12px 10px;border-radius:20px;background:linear-gradient(180deg,var(--pn2),var(--pn));border:1px solid var(--hair);overflow:hidden}
+.of-club.paper{justify-content:center;text-align:center}
+.of-club.paper p{margin:0;color:var(--mu);font-size:15px;line-height:1.5}
+.of-chead{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:end;padding:0 4px}
+.of-chead .lbl{grid-column:1/-1;font-size:13px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--gd)}
+.of-chead .of-big{font-size:clamp(54px,9vh,100px);margin:0;line-height:.9}
+.of-chead .of-of{margin:0;padding-bottom:8px;font-size:16px}
+.of-seats{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:8px 4px;align-content:start;overflow:hidden}
+.seat{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;padding:6px 2px 4px;border:0;border-radius:12px;background:transparent;color:#F4F1E8;font:600 clamp(11px,1.45vh,13.5px) var(--body);cursor:default;transition:opacity .6s,filter .6s,background .4s}
+.reveal .seat{cursor:pointer}
+.seat .av{position:relative;display:grid;place-items:center;width:var(--sz);height:var(--sz);border-radius:50%;box-shadow:0 0 0 2.5px var(--gd),0 0 14px rgba(229,182,90,.4)}
+.seat .av>:not(.tk){width:100%!important;height:100%!important;border-radius:50%}
+.seat .nm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seat.crowd{opacity:.3;filter:grayscale(1)}
+.seat.crowd .av{box-shadow:0 0 0 1.5px rgba(255,255,255,.25)}
+.seat.pass{background:rgba(169,155,255,.12)}
+.seat.pass .av{box-shadow:0 0 0 2.5px var(--pass),0 0 16px rgba(169,155,255,.65)}
+.seat em{position:absolute;top:0;right:0;font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.06em;padding:2px 5px;border-radius:999px}
+.seat .pt{background:var(--pass);color:#1A1442}
+.seat .ot{background:#FF4D5E;color:#fff}
+.seat .tk{position:absolute;right:-4px;bottom:-3px;width:17px;height:17px;border-radius:50%;background:var(--gd);box-shadow:0 0 0 2px var(--pn);opacity:0;transform:scale(.3);transition:opacity .25s,transform .35s cubic-bezier(.2,1.6,.4,1)}
+.seat .tk::after{content:"";position:absolute;left:5.5px;top:3px;width:4px;height:8px;border:solid #241A05;border-width:0 2.2px 2.2px 0;transform:rotate(45deg)}
+.seat.ans .tk{opacity:1;transform:none}
+.seat .gain{position:absolute;top:-4px;left:50%;transform:translateX(-50%);font-style:normal;font-weight:800;font-size:14px;color:var(--gd2);opacity:0;pointer-events:none;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.seat .gain.cr{color:#BFE3FF}
+.of-club .of-tap{margin:auto 0 0;text-align:center;font-size:12px;color:rgba(169,172,203,.6)}
+/* the reveal: leavers flash red then fade into the crowd; passes glow violet; points float up */
+.of-stage.anim .seat.left{animation:ofLeave 2.6s var(--tr) ease both}
+.of-stage.anim .seat.left .av{animation:ofLeaveRing 2.6s var(--tr) ease both}
+.of-stage.anim .seat.left .ot{animation:ofChip .4s calc(var(--tr) + .15s) cubic-bezier(.2,.9,.3,1.3) both}
+.of-stage.anim .seat.pass{animation:ofPassBg .8s var(--tr) ease both}
+.of-stage.anim .seat.pass .av{animation:ofPassRing .8s var(--tr) ease both}
+.of-stage.anim .seat.pass .pt{animation:ofChip .4s calc(var(--tr) + .1s) cubic-bezier(.2,.9,.3,1.3) both}
+.of-stage.anim .seat .gain{animation:ofGain 1.8s calc(var(--tr) + .5s + var(--k) * .02s) ease both}
+.of-stage.anim .seat .tk{transition:none}
+@keyframes ofLeave{0%{opacity:1;filter:none;transform:none}10%{transform:scale(1.1)}22%{transform:none;opacity:1;filter:none}70%{opacity:1;filter:none}100%{opacity:.3;filter:grayscale(1)}}
+@keyframes ofLeaveRing{0%{box-shadow:0 0 0 2.5px #E5B65A,0 0 14px rgba(229,182,90,.4)}12%,70%{box-shadow:0 0 0 3px #FF4D5E,0 0 26px rgba(255,77,94,.85)}100%{box-shadow:0 0 0 1.5px rgba(255,255,255,.25)}}
+@keyframes ofPassBg{from{background:transparent}}
+@keyframes ofPassRing{from{box-shadow:0 0 0 2.5px #E5B65A,0 0 14px rgba(229,182,90,.4)}}
+@keyframes ofGain{0%{opacity:0;transform:translate(-50%,6px)}25%{opacity:1;transform:translate(-50%,-6px)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-16px)}}
+
+/* ladder: how many are still in the club, in gold, with the drop in red */
+.of-ladder .rem{display:inline-flex;align-items:baseline;gap:4px;padding:2px 9px;border-radius:999px;background:rgba(229,182,90,.13);color:var(--gd2);font-weight:800;font-size:clamp(12px,1.6vh,15px);font-variant-numeric:tabular-nums;line-height:1.25}
+.of-ladder .rem small{color:#FF7A84;font-size:.82em}
+.of-stage.anim .of-ladder .rem.now{animation:ofUp .6s var(--tr) ease both}
+
+/* gold, not green, for the right answer */
+.of-opts.rv .of-opt.right{border-color:var(--gd);background:rgba(229,182,90,.14);box-shadow:0 0 0 4px rgba(229,182,90,.16),0 0 44px rgba(229,182,90,.3)}
+.of-opts.rv .of-opt.right .lt{background:var(--gd);color:#241A05}
+.of-stage.anim .of-opts.rv .of-opt.right{animation:ofRightIn .6s var(--ta) ease both,ofGlowG 1.8s calc(var(--ta) + .6s) ease}
+@keyframes ofGlowG{50%{box-shadow:0 0 0 8px rgba(229,182,90,.22),0 0 64px rgba(229,182,90,.45)}}
+.rv .of-t.flip,.rv .of-t.q{background:#F6E3B0}
+.of-t.flip .b{color:#3A2A05}
+
+/* the answer: big, simple */
+.of-answer{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:clamp(12px,1.8vh,20px) clamp(18px,2vw,30px);border-radius:18px;background:linear-gradient(90deg,rgba(229,182,90,.18),rgba(229,182,90,.05) 70%);border:1px solid rgba(229,182,90,.5)}
+.of-answer .lbl{font-size:13px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--gd)}
+.of-answer b{font:800 clamp(38px,6.4vh,74px)/1.05 var(--display);color:#FFF3D2;letter-spacing:-.01em}
+.of-answer p{margin:4px 0 0;font-size:clamp(19px,2.8vh,30px);line-height:1.3;color:#ECEAF6}
+.of-answer .of-others{margin-top:6px;font-size:14px}
+.of-stage.reveal .of-answer{padding:clamp(12px,1.8vh,20px) clamp(18px,2vw,30px)}
+.k-mc .of-answer b{font-size:clamp(32px,5.2vh,60px)}
+.of-answer .lbl{align-self:flex-start;grid-row:auto}
+.of-answer p{font-size:clamp(19px,2.8vh,30px)!important}
+.of-answer p.of-others{font-size:14px!important;margin-top:8px}

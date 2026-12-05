@@ -284,24 +284,35 @@
       const done = k < cur || (k === cur && rv), st = done ? "past" : k === cur ? "cur" : "next";
       const tier = VAL[k] >= 10 ? "t4" : "t" + VAL[k];
       let sub = `<em class="val">${VAL[k] >= 10 ? "+10" : "+" + VAL[k]}</em>`;
-      if (done && tracked()) { const h = levelStats(k); sub = `<span class="ct ${k === cur ? "now" : ""}"><i class="g" title="Stayed in the club">${h.stay}</i>${h.left ? `<i class="r" title="Left the club">${h.left}</i>` : ""}</span>`; }
+      if (done && tracked()) { const h = levelStats(k); sub = `<span class="rem ${k === cur ? "now" : ""}" title="${h.stay} still in the club">${h.stay}${h.left ? `<small>−${h.left}</small>` : ""}</span>`; }
       return `<li class="${st} ${tier}"><b>${p}<small>%</small></b>${sub}</li>`;
     }).join("")}</ol>`;
   }
-  function leftPanel() {
-    if (!tracked()) return `<div class="of-left paper"><span class="lbl">On paper</span><p>Write each answer down. You're in the club until your first wrong answer: 1 point a question to the 60%, 2 to the 30%, 3 to the 5%, 10 for the 1%. In the crowd, 1 point a right answer.</p></div>`;
-    const rv = O.phase === "reveal", upto = rv ? O.i : O.i - 1;
+  /* The club: a seat per player (their own avatar, name below), in a fixed order like podiums on a stage.
+     While answering, a tick lands on each seat as its answer comes in. At the reveal, players who used their pass
+     glow violet; players who left the club flash red, then fade into the crowd. */
+  function clubPanel() {
+    if (!tracked()) return `<div class="of-club paper"><span class="lbl">On paper</span><p>You're in the club until your first wrong answer: 1 point a question to the 60%, 2 to the 30%, 3 to the 5% and 10 for the 1%. In the crowd, 1 point a right answer.</p></div>`;
+    const rv = O.phase === "reveal", upto = rv ? O.i : O.i - 1, wait = O.phase === "question";
     const n = clubIds(upto).length, before = clubIds(O.i - 1).length, total = O.order.length;
-    const dots = O.order.slice(0, 60).map(id => { const now = state(id, upto).club, was = state(id, O.i - 1).club;
-      return `<span class="${now ? "in" : "gone"} ${was && !now && rv ? "fresh" : ""}" title="${esc(nameOf(id))}">${av(id, total > 30 ? 16 : 22)}</span>`; }).join("");
-    const list = (u, cls) => `<div class="of-lead ${cls}"><span class="lbl2">${teamPlay() ? "Team points" : "Top scores"}</span>${ranked(board(u)).slice(0, teamPlay() ? 8 : 6).map(r => `<div class="r">
-        <span class="rk">${r.rank}</span>${r.id ? av(r.id, 20) : `<span class="of-tdot" style="--tc:${G.TC[r.i % G.TC.length]};width:14px;height:14px"></span>`}
-        <span class="nm">${esc(r.name)}</span>${(r.id ? r.club : r.club > 0) ? `<i class="cl" title="In the club"></i>` : ""}<b class="mono">${r.pts}</b></div>`).join("")}</div>`;
-    const lead = `<div class="of-leadw">${rv && O.rvAnim ? list(O.i - 1, "old") + list(upto, "new") : list(upto, "")}</div>`;
-    return `<div class="of-left"><span class="lbl">In the club</span>
-      <span class="of-big mono" id="ofLeft" data-from="${before}" data-to="${n}">${rv && O.rvAnim ? before : n}</span><span class="of-of">of ${total}</span>
-      <div class="of-dots">${dots}</div>${lead}</div>`;
+    const cols = total <= 12 ? 4 : total <= 25 ? 5 : 6, size = total <= 12 ? 44 : total <= 25 ? 36 : 28;
+    const A = O.answers[O.i] || {};
+    const seats = O.order.map((id, k) => {
+      const now = state(id, upto), was = state(id, O.i - 1), m = (O.marks[id] || [])[O.i];
+      let cls = now.club ? "in" : "crowd", tag = "";
+      if (rv && m === "pass") { cls = "in pass"; tag = `<em class="pt">PASS</em>`; }
+      if (rv && was.club && !now.club) { cls = "crowd left"; tag = `<em class="ot">OUT</em>`; }
+      const gain = rv && now.last && now.last.got ? `<i class="gain ${was.club ? "" : "cr"}">+${now.last.got}</i>` : "";
+      const tick = (wait || O.phase === "locked") && A[id] != null ? " ans" : "";
+      return `<button type="button" class="seat ${cls}${tick}" data-id="${esc(id)}" data-tog="${esc(id)}" style="--k:${k}" ${rv ? "" : "tabindex=-1"}>
+        <span class="av">${av(id, size)}<i class="tk"></i></span><span class="nm">${esc(nameOf(id))}</span>${tag}${gain}</button>`;
+    }).join("");
+    return `<div class="of-club">
+      <div class="of-chead"><span class="lbl">In the club</span><span class="of-big mono" id="ofLeft" data-from="${before}" data-to="${n}">${rv && O.rvAnim ? before : n}</span><span class="of-of">of ${total}</span></div>
+      <div class="of-seats" style="--cols:${cols};--sz:${size}px">${seats}</div>
+      ${rv ? `<p class="of-tap">${phones() ? "Tap a seat to change a result" : "Tap the teams that got it wrong"}</p>` : ""}</div>`;
   }
+
   function optsHTML(q) {
     if (q.kind !== "mc") return "";
     const rv = O.phase === "reveal", counts = q.opts.map(() => 0), A = O.answers[O.i] || {};
@@ -322,27 +333,6 @@
     Object.values(A).forEach(a => { if (a == null || a === "~pass" || correct(q, a)) return; const k = norm(a); if (!k) return; c[k] = c[k] || {n: 0, show: showAns(q, a)}; c[k].n++; });
     const list = Object.entries(c).sort((a, b) => b[1].n - a[1].n).slice(0, 6);
     return list.length ? `<p class="of-others">Marked wrong: ${list.map(([k, v]) => `<button type="button" class="of-acc" data-acc="${esc(k)}" title="Allow this answer">${esc(v.show)}${v.n > 1 ? ` ×${v.n}` : ""}</button>`).join("")}<span>Tap one to allow it</span></p>` : "";
-  }
-  function resultsStrip() {
-    if (!tracked()) return "";
-    const k = O.i, v = VAL[k];
-    const S = id => ({s: state(id, k), b: state(id, k - 1), m: O.marks[id][k]});
-    const chip = (id, cls, n, extra = "") => `<button type="button" class="of-chip ${cls}" data-tog="${esc(id)}" style="--d:${(n * .1).toFixed(2)}s">${av(id, 22)}<span>${esc(nameOf(id))}</span>${extra}</button>`;
-    if (!phones()) {                                               // paper: every team, tap to mark
-      return `<div class="of-res paper ${O.rvAnim ? "" : "fin"}"><div class="grp all"><span class="h"><i></i>Tap the teams that got it wrong</span><div class="chips">${O.order.map((id, n) => {
-        const x = S(id), cls = x.m === "pass" ? "pass" : x.m === "ok" ? (x.b.club ? "in" : "crowd") : "out";
-        const tag = x.m === "pass" ? "pass" : x.m === "ok" ? `+${x.s.last.got}` : x.b.club ? "leaves the club" : "0";
-        return chip(id, cls, n, `<em>${tag}</em>`); }).join("")}</div></div>
-        <p class="of-tap">Tap a team: wrong${O.cfg.passes && !isLast() ? ", then its pass" : ""}, then right again.</p></div>`;
-    }
-    const stay = [], pass = [], left = [], crowd = [], crowdRight = [];
-    O.order.forEach(id => { const x = S(id); if (x.b.club) { if (x.m === "pass") pass.push(id); else if (x.s.club) stay.push(id); else left.push(id); } else { crowd.push(id); if (x.m === "ok") crowdRight.push(id); } });
-    return `<div class="of-res ${O.rvAnim ? "" : "fin"}">
-      <div class="grp stay"><span class="h"><i></i>Still in the club <b class="mono">${stay.length}</b></span><div class="mini">${stay.slice(0, 22).map(id => av(id, 20)).join("")}${stay.length > 22 ? `<em>+${stay.length - 22}</em>` : ""}</div>${stay.length ? `<span class="pv">+${v} each</span>` : ""}</div>
-      <div class="grp pass"><span class="h"><i></i>Used their pass <b class="mono">${pass.length}</b></span><div class="chips">${pass.map((id, n) => chip(id, "pass", n)).join("") || `<em class="none">Nobody</em>`}</div></div>
-      <div class="grp out"><span class="h"><i></i>Left the club <b class="mono">${left.length}</b></span><div class="chips">${left.map((id, n) => chip(id, "out", n)).join("") || `<em class="none">Nobody this time</em>`}</div></div>
-      <div class="grp crowd"><span class="h"><i></i>The crowd <b class="mono">${crowdRight.length}/${crowd.length}</b></span><div class="mini">${crowdRight.slice(0, 22).map(id => av(id, 20)).join("")}</div>${crowd.length ? `<span class="pv">${crowdRight.length ? "+1 each" : "nobody right"}</span>` : `<em class="none">Nobody yet</em>`}</div>
-      <p class="of-tap">Tap a name to change their result.</p></div>`;
   }
   function vSetup() {
     const C = O.cfg, P = players(), ids = Object.keys(P), sets = SETS();
@@ -385,30 +375,29 @@
           ${tracked() ? `<span class="of-still">${plural(clubIds(O.i - 1).length, paperTeams() ? "team" : "player")} still in the club</span>` : ""}</div></div>`;
     }
     if (O.phase === "end") return vEnd(exit);
-    const rv = O.phase === "reveal", wait = O.phase === "question";
+    const rv = O.phase === "reveal", wait = O.phase === "question", locked = O.phase === "locked";
     const stim = q.stim ? {...q.stim} : null;
     if (stim && stim.t === "seq" && q.kind === "mc") stim._ans = q.opts[q.ans].svg;
     const A = O.answers[O.i] || {}, got = Object.keys(A).length, nAll = O.order.filter(id => players()[id]).length;
-    const status = !phones() ? (wait ? "Write your answer down" : rv ? "" : "Pens down") : wait ? `<span id="ofIn"><b class="mono">${got}</b> of ${nAll} answered</span>` : rv ? "" : "Answers are in";
-    const btn = wait ? ["Lock answers", "ofLock", ""] : O.phase === "locked" ? ["Reveal the answer", "ofReveal", ""] : isLast() ? ["The final scores", "ofNext", "wait"] : [`The ${LV()[O.i + 1]}% question`, "ofNext", "wait"];
-    const waiting = rv && O.rvAnim && performance.now() < O.waitUntil;
     const answer = rv ? `<div class="of-answer ${O.rvAnim ? "" : "fin"}"><span class="lbl">The answer</span><b>${esc(answerText(q))}</b><p>${esc(q.why)}</p>${others(q)}</div>` : "";
     const hint = !rv && q.kind !== "mc" ? `<p class="of-hint">${q.kind === "num" ? "Answer with a number" : "Type your answer"}${phones() ? " on your phone" : ""}</p>` : "";
     const tl = O.tl || {ta: 3, tr: 4.5, tn: 6.3};
+    const chev = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    // the controls live under the clock: the seconds and who's answered, then Reveal, then Next once the reveal has played
+    const ctl = wait ? `<span class="of-secs mono" id="ofSecs">${O.cfg.time}</span><span class="of-answered" id="ofIn">${phones() ? `<b>${got}</b> of ${nAll} answered` : "Write it down"}</span><button type="button" class="of-ctl ghost" id="ofLock">Lock answers</button>`
+      : locked ? `<span class="of-secs done">Time</span><button type="button" class="of-ctl gold" id="ofReveal">Reveal${chev}</button>`
+      : `<button type="button" class="of-ctl gold next" id="ofNext">${isLast() ? "Final scores" : `The ${LV()[O.i + 1]}%`}${chev}</button>`;
     return `<div class="of-stage play ${O.phase} ${rv && O.rvAnim ? "anim" : ""}" style="--rise:${RISE}s;--ta:${tl.ta}s;--tr:${tl.tr}s;--tn:${tl.tn}s">${exit}${ladder()}
       <div class="of-main">
-        <aside class="of-side"><div class="of-clockw" id="ofClockLights">${clockSVG(lv, wait ? 30 : 0)}</div>
-          ${wait ? `<span class="of-secs mono" id="ofSecs">${O.cfg.time}</span>` : `<span class="of-secs done">${rv ? `Club +${VAL[O.i]} · crowd +1` : "Time"}</span>`}
-          ${leftPanel()}</aside>
+        <aside class="of-side"><div class="of-clockw" id="ofClockLights">${clockSVG(lv, wait ? 30 : rv && !O.rvAnim ? 30 : 0)}</div>
+          <div class="of-ctlw">${ctl}</div>
+          ${clubPanel()}</aside>
         <section class="of-board ${q.stim ? "has-stim" : "no-stim"} k-${q.kind}">
           <h2 class="of-q">${esc(q.q)}</h2>
           ${stim ? `<div class="of-stimbox">${window.OnePctArt.stim(stim, rv && !O.rvAnim)}</div>` : ""}
           ${optsHTML(q)}${hint}${answer}
-          ${rv ? resultsStrip() : ""}
         </section>
-      </div>
-      <footer class="of-foot2"><span class="of-status">${status}</span>
-        <button type="button" class="btn primary of-nextbtn ${waiting ? btn[2] : ""}" id="${btn[1]}" ${waiting && btn[2] ? "disabled" : ""}><span>${btn[0]}</span> <kbd>Space</kbd></button></footer></div>`;
+      </div></div>`;
   }
   function vEnd(exit) {
     const few = clubIds(14), rows = ranked(board(14)), aw = O.awarded || {};
@@ -430,7 +419,8 @@
   function liveBits() {
     const el = document.getElementById("ofIn"); if (!el) return;
     const got = Object.keys(O.answers[O.i] || {}).length, nAll = O.order.filter(id => players()[id]).length;
-    el.innerHTML = `<b class="mono">${got}</b> of ${nAll} answered`;
+    el.innerHTML = `<b>${got}</b> of ${nAll} answered`;
+    Object.keys(O.answers[O.i] || {}).forEach(id => { const seat = O.root && O.root.querySelector(`.seat[data-id="${CSS.escape(id)}"]`); if (seat) seat.classList.add("ans"); });
   }
   function countDown() {                                           // "in the club" ticks down when the results land
     const el = document.getElementById("ofLeft");
