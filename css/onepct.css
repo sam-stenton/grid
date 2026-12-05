@@ -577,3 +577,49 @@ body.of-on{overflow:hidden}
 .of-answer .lbl{align-self:flex-start;grid-row:auto}
 .of-answer p{font-size:clamp(19px,2.8vh,30px)!important}
 .of-answer p.of-others{font-size:14px!important;margin-top:8px}
+
+/* ================= v4 (5 Dec, late): a fixed rhythm for every question, clear letters, the seconds inside the clock ================= */
+/* the board: question, picture (fixed height), options, then room for the answer, always in the same places */
+.of-board{justify-content:flex-start;gap:clamp(14px,2.2vh,24px);padding:clamp(24px,3.6vh,40px) clamp(24px,2.4vw,44px) clamp(18px,2.6vh,30px)}
+.of-board .of-q,.of-board.no-stim .of-q{margin:0;font-size:clamp(26px,4vh,46px);line-height:1.2}
+.of-board .of-stimbox{flex:0 0 auto;height:clamp(220px,38vh,440px)}
+.of-board.picopts.has-stim .of-stimbox{height:clamp(200px,33vh,390px)}
+.of-board.no-stim .of-opts,.of-board.no-stim .of-hint{margin:0}
+.of-board.no-stim .of-opts{margin-top:clamp(6px,1.4vh,16px)}
+.of-hint{margin:0;text-align:center;color:var(--mu);font-size:clamp(15px,2vh,20px)}
+.of-board .of-answer{margin-top:clamp(2px,.6vh,8px)}
+/* options: the same height everywhere, with a clear gold letter */
+.of-opt{min-height:clamp(58px,8vh,84px)}
+.of-opt .lt,.of-board.no-stim .of-opt .lt{width:clamp(38px,5vh,50px);height:clamp(38px,5vh,50px);border-radius:12px;background:rgba(229,182,90,.2);border:1px solid rgba(229,182,90,.55);color:#F4D58D;font-size:clamp(17px,2.4vh,24px);font-weight:800;flex:0 0 auto}
+.of-board.no-stim .of-opt{padding:clamp(12px,1.8vh,18px) clamp(16px,1.6vw,24px);font-size:clamp(20px,3vh,32px)}
+/* picture answers: picture on top, then the letter and the word together */
+.of-opts.pics .of-opt,.of-board.has-stim .of-opts.pics .of-opt{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:clamp(8px,1.2vh,12px) 10px;padding:clamp(12px,1.6vh,16px) 12px;text-align:left;flex-direction:initial}
+.of-opts.pics .of-opt .of-tile,.of-opts.pics .of-opt .of-optsvg{grid-column:1/-1;grid-row:1;justify-self:center}
+.of-opts.pics .of-opt .lt,.of-board.has-stim .of-opts.pics .of-opt .lt{position:static;grid-row:2;width:34px;height:34px;font-size:17px}
+.of-opts.pics .of-opt .tx{grid-row:2}
+.of-board.no-stim .of-opts.pics .of-tile,.of-board.no-stim .of-optsvg{width:clamp(100px,19vh,190px);height:clamp(100px,19vh,190px)}
+.of-board.has-stim .of-opts.pics .of-tile,.of-board.has-stim .of-optsvg{width:clamp(56px,9.5vh,104px);height:clamp(56px,9.5vh,104px)}
+.of-stage.reveal .of-board.has-stim .of-opts .of-tile,.of-stage.reveal .of-board.has-stim .of-opts .of-optsvg{display:grid}
+.of-stage.reveal .of-board .of-opts .of-opt{min-height:0}
+
+/* the clock: bigger, with the seconds inside and a heartbeat on each one */
+.of-main{grid-template-columns:clamp(240px,22vw,380px) 1fr}
+.of-clockw{width:100%;max-width:clamp(170px,30vh,300px)}
+.of-clock .secs{fill:#FFF6DE;font:800 76px var(--display);letter-spacing:-.03em;transform-box:fill-box;transform-origin:center}
+.of-clock .secs.beat{animation:ofBeat .55s cubic-bezier(.2,.9,.3,1)}
+.of-clockw.low .of-clock .secs{fill:#FF9C8F}
+.of-clockw.low .of-clock .secs.beat{animation:ofBeatHard .5s cubic-bezier(.2,.9,.3,1)}
+.of-clockw.low .lights circle:not(.off){fill:#FFD39A;filter:drop-shadow(0 0 6px rgba(255,170,110,.95))}
+.of-clock .pct{dominant-baseline:central}
+@keyframes ofBeat{0%{transform:scale(1)}18%{transform:scale(1.1)}32%{transform:scale(.98)}46%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes ofBeatHard{0%{transform:scale(1)}16%{transform:scale(1.2)}30%{transform:scale(.96)}44%{transform:scale(1.09)}100%{transform:scale(1)}}
+.of-answered{font-size:clamp(14px,1.8vh,17px);color:var(--mu);min-height:1.4em}
+.of-answered b{color:#FFF6DE}
+/* Reveal and Next live at the top right of the club box */
+.of-chead{grid-template-columns:auto 1fr auto;position:relative}
+.of-chead .lbl{grid-column:1/3;grid-row:1}
+.of-ctlslot{grid-column:3;grid-row:1/3;align-self:start;justify-self:end}
+.of-chead .of-big{grid-column:1;grid-row:2}
+.of-chead .of-of{grid-column:2;grid-row:2}
+.of-ctl{height:38px;font-size:15px;padding:0 12px 0 16px}
+.of-ctlrow{display:flex;justify-content:flex-end}

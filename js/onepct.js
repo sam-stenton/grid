@@ -263,20 +263,21 @@
   function stopTimers() { clearInterval(O.tick); clearTimeout(O.autoT); O.timers.forEach(clearTimeout); O.timers = []; O.tick = O.autoT = null; }
 
   /* ---------- drawing ---------- */
-  function clockSVG(pct, lit, cls = "") {
+  function clockSVG(label, lit, cls = "", pct = true) {     // label: the level (with %) or the seconds left
     let dots = "";
     for (let k = 0; k < 30; k++) {
       const a = (-90 - k * 12) * Math.PI / 180, x = 100 + 84 * Math.cos(a), y = 100 + 84 * Math.sin(a);
       dots += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.2" class="${k < 30 - lit ? "off" : ""}" style="--k:${29 - k}"/>`;
     }
-    return `<svg viewBox="0 0 200 200" class="of-clock ${cls}"><circle cx="100" cy="100" r="84" class="track"/><g class="lights">${dots}</g>
-      <text x="100" y="112" text-anchor="middle" class="pct">${pct}<tspan class="pc" dy="-22" dx="2">%</tspan></text></svg>`;
+    const txt = label === "" ? "" : pct ? `<text x="100" y="101" text-anchor="middle" dominant-baseline="central" class="pct">${label}<tspan class="pc" dy="-0.55em" dx="1">%</tspan></text>`
+      : `<text x="100" y="101" text-anchor="middle" dominant-baseline="central" class="secs" id="ofSecT">${label}</text>`;
+    return `<svg viewBox="0 0 200 200" class="of-clock ${cls}"><circle cx="100" cy="100" r="84" class="track"/><g class="lights">${dots}</g>${txt}</svg>`;
   }
   function updClock(ms) {
-    const el = document.getElementById("ofClockLights"), s = document.getElementById("ofSecs");
+    const el = document.getElementById("ofClockLights"), t = document.getElementById("ofSecT");
     const lit = Math.max(0, Math.ceil(ms / (O.cfg.time * 1000) * 30));
-    if (el) el.querySelectorAll(".lights circle").forEach((c, k) => c.classList.toggle("off", k < 30 - lit));
-    if (s) { const v = Math.max(0, Math.ceil(ms / 1000)); if (s.textContent !== String(v)) s.textContent = v; s.classList.toggle("low", v <= 5); }
+    if (el) { el.querySelectorAll(".lights circle").forEach((c, k) => c.classList.toggle("off", k < 30 - lit)); el.classList.toggle("low", ms <= 5500); }
+    if (t) { const v = String(Math.max(0, Math.ceil(ms / 1000))); if (t.textContent !== v) { t.textContent = v; t.classList.remove("beat"); void t.getBBox(); t.classList.add("beat"); } }
   }
   function ladder() {
     const lv = LV(), cur = O.phase === "end" ? lv.length : O.i, rv = O.phase === "reveal";
@@ -291,8 +292,8 @@
   /* The club: a seat per player (their own avatar, name below), in a fixed order like podiums on a stage.
      While answering, a tick lands on each seat as its answer comes in. At the reveal, players who used their pass
      glow violet; players who left the club flash red, then fade into the crowd. */
-  function clubPanel() {
-    if (!tracked()) return `<div class="of-club paper"><span class="lbl">On paper</span><p>You're in the club until your first wrong answer: 1 point a question to the 60%, 2 to the 30%, 3 to the 5% and 10 for the 1%. In the crowd, 1 point a right answer.</p></div>`;
+  function clubPanel(ctl = "") {
+    if (!tracked()) return `<div class="of-club paper">${ctl ? `<div class="of-ctlrow">${ctl}</div>` : ""}<span class="lbl">On paper</span><p>You're in the club until your first wrong answer: 1 point a question to the 60%, 2 to the 30%, 3 to the 5% and 10 for the 1%. In the crowd, 1 point a right answer.</p></div>`;
     const rv = O.phase === "reveal", upto = rv ? O.i : O.i - 1, wait = O.phase === "question";
     const n = clubIds(upto).length, before = clubIds(O.i - 1).length, total = O.order.length;
     const cols = total <= 12 ? 4 : total <= 25 ? 5 : 6, size = total <= 12 ? 44 : total <= 25 ? 36 : 28;
@@ -308,7 +309,7 @@
         <span class="av">${av(id, size)}<i class="tk"></i></span><span class="nm">${esc(nameOf(id))}</span>${tag}${gain}</button>`;
     }).join("");
     return `<div class="of-club">
-      <div class="of-chead"><span class="lbl">In the club</span><span class="of-big mono" id="ofLeft" data-from="${before}" data-to="${n}">${rv && O.rvAnim ? before : n}</span><span class="of-of">of ${total}</span></div>
+      <div class="of-chead"><span class="lbl">In the club</span>${ctl ? `<span class="of-ctlslot">${ctl}</span>` : ""}<span class="of-big mono" id="ofLeft" data-from="${before}" data-to="${n}">${rv && O.rvAnim ? before : n}</span><span class="of-of">of ${total}</span></div>
       <div class="of-seats" style="--cols:${cols};--sz:${size}px">${seats}</div>
       ${rv ? `<p class="of-tap">${phones() ? "Tap a seat to change a result" : "Tap the teams that got it wrong"}</p>` : ""}</div>`;
   }
@@ -370,7 +371,7 @@
     if (O.phase === "level") {
       const v = VAL[O.i];
       return `<div class="of-stage level">${exit}${ladder()}
-        <div class="of-levelup">${clockSVG(lv, 30, "big fill")}<p>One that <b>${lv}%</b> of people should get right.</p>
+        <div class="of-levelup">${clockSVG(lv, 30, "big fill", true)}<p>One that <b>${lv}%</b> of people should get right.</p>
           <span class="of-worth ${v >= 10 ? "jack" : ""}">${v >= 10 ? "The jackpot: <b>10 points</b> to anyone still in the club" : `Worth <b>${ptsTxt(v)}</b> in the club · 1 in the crowd`}</span>
           ${tracked() ? `<span class="of-still">${plural(clubIds(O.i - 1).length, paperTeams() ? "team" : "player")} still in the club</span>` : ""}</div></div>`;
     }
@@ -383,16 +384,16 @@
     const hint = !rv && q.kind !== "mc" ? `<p class="of-hint">${q.kind === "num" ? "Answer with a number" : "Type your answer"}${phones() ? " on your phone" : ""}</p>` : "";
     const tl = O.tl || {ta: 3, tr: 4.5, tn: 6.3};
     const chev = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-    // the controls live under the clock: the seconds and who's answered, then Reveal, then Next once the reveal has played
-    const ctl = wait ? `<span class="of-secs mono" id="ofSecs">${O.cfg.time}</span><span class="of-answered" id="ofIn">${phones() ? `<b>${got}</b> of ${nAll} answered` : "Write it down"}</span><button type="button" class="of-ctl ghost" id="ofLock">Lock answers</button>`
-      : locked ? `<span class="of-secs done">Time</span><button type="button" class="of-ctl gold" id="ofReveal">Reveal${chev}</button>`
-      : `<button type="button" class="of-ctl gold next" id="ofNext">${isLast() ? "Final scores" : `The ${LV()[O.i + 1]}%`}${chev}</button>`;
+    const ctl = locked ? `<button type="button" class="of-ctl gold" id="ofReveal">Reveal${chev}</button>`
+      : rv ? `<button type="button" class="of-ctl gold next" id="ofNext">${isLast() ? "Final scores" : `The ${LV()[O.i + 1]}%`}${chev}</button>` : "";
+    const under = wait ? (phones() ? `<span class="of-answered" id="ofIn"><b>${got}</b> of ${nAll} answered</span>` : `<span class="of-answered">Write your answer down</span>`)
+      : locked ? `<span class="of-answered">Time's up</span>` : `<span class="of-answered">&nbsp;</span>`;
     return `<div class="of-stage play ${O.phase} ${rv && O.rvAnim ? "anim" : ""}" style="--rise:${RISE}s;--ta:${tl.ta}s;--tr:${tl.tr}s;--tn:${tl.tn}s">${exit}${ladder()}
       <div class="of-main">
-        <aside class="of-side"><div class="of-clockw" id="ofClockLights">${clockSVG(lv, wait ? 30 : rv && !O.rvAnim ? 30 : 0)}</div>
-          <div class="of-ctlw">${ctl}</div>
-          ${clubPanel()}</aside>
-        <section class="of-board ${q.stim ? "has-stim" : "no-stim"} k-${q.kind}">
+        <aside class="of-side"><div class="of-clockw" id="ofClockLights">${clockSVG(wait ? O.cfg.time : locked ? "0" : "", wait ? 30 : rv && !O.rvAnim ? 30 : 0, "", false)}</div>
+          ${under}
+          ${clubPanel(ctl)}</aside>
+        <section class="of-board ${q.stim ? "has-stim" : "no-stim"} k-${q.kind} ${q.opts && q.opts.some(o => o.pic || o.svg) ? "picopts" : ""}">
           <h2 class="of-q">${esc(q.q)}</h2>
           ${stim ? `<div class="of-stimbox">${window.OnePctArt.stim(stim, rv && !O.rvAnim)}</div>` : ""}
           ${optsHTML(q)}${hint}${answer}
@@ -485,7 +486,7 @@
     if (!["Space", "Enter", "ArrowRight", "PageDown"].includes(e.code) || e.repeat) return;
     e.preventDefault();
     if (O.phase === "intro") goLevel();
-    else if (O.phase === "question") lock();
+    else if (O.phase === "question" && !phones()) lock();         // on phones answers lock themselves when all are in, or at zero
     else if (O.phase === "locked") reveal();
     else if (O.phase === "reveal") next();                          // waits for the reveal to finish
   }
