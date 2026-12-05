@@ -66,6 +66,32 @@
     try { const d = await db(), tx = d.transaction("pics", "readwrite"); tx.objectStore("pics").clear(); await new Promise(r => tx.oncomplete = r); } catch (e) {}
     PIC.urls.forEach(u => URL.revokeObjectURL(u)); PIC.urls.clear(); PIC.mine.clear();
   }
+  /* Pictures load in the background as soon as Hot Seat opens (6 at a time), so each one is ready before its word
+     is dealt. A picture that fails is tried once more; a word is only dealt once its picture is ready (see draw). */
+  const PRE = new Map();          // slug -> {state: "loading" | "ok" | "err", img, tries}
+  let preQueue = [], preBusy = 0;
+  function preload(words) {
+    words.forEach(x => { const k = slug(x.w); if (!PRE.has(k) && picURL(x.w)) { PRE.set(k, {state: "queued", tries: 0}); preQueue.push(x.w); } });
+    pump();
+  }
+  function pump() {
+    while (preBusy < 6 && preQueue.length) {
+      const w = preQueue.shift(), k = slug(w), rec = PRE.get(k), img = new Image();
+      preBusy++; rec.state = "loading"; rec.img = img;
+      img.onload = () => { preBusy--; rec.state = "ok"; pump(); if (H.phase === "ready" && G.isCurrent() && !picsWaiting()) G.rerender(); };
+      img.onerror = () => { preBusy--; rec.tries++; if (rec.tries < 2) { rec.state = "queued"; setTimeout(() => { preQueue.push(w); pump(); }, 1500); } else rec.state = "err"; pump(); };
+      img.src = picURL(w);
+    }
+  }
+  function prioritise() {                            // load the next words in the pile first
+    const want = H.deck.slice(0, 40).map(x => x.w).filter(w => (PRE.get(slug(w)) || {}).state === "queued");
+    if (!want.length) return;
+    const set = new Set(want); preQueue = want.concat(preQueue.filter(w => !set.has(w))); pump();
+  }
+  const readyAhead = () => H.deck.slice(0, 12).filter(x => picReady(x.w)).length;
+  const picsWaiting = () => bankHasPics() && readyAhead() < Math.min(8, H.deck.length);
+  const picReady = w => { const r = PRE.get(slug(w)); return !picURL(w) || (r && r.state === "ok"); };
+  const picFailed = w => { const r = PRE.get(slug(w)); return r && r.state === "err"; };
   function picURL(w) {
     const k = slug(w);
     if (PIC.mine.has(k)) { if (!PIC.urls.has(k)) PIC.urls.set(k, URL.createObjectURL(PIC.mine.get(k))); return PIC.urls.get(k); }
@@ -111,10 +137,10 @@
   function start() {
     if (!G.teamMode() || teams().length < 2) return;
     H.used = H.used || new Set(); H.round = 1; H.ti = 0; H.scores = teams().map(() => 0);
-    H.deck = shuffle(pool()); H.phase = "ready"; H.msg = "";
+    H.deck = shuffle(pool()); prioritise(); H.phase = "ready"; H.msg = "";
     G.rerender();
   }
-  function nextRound() { H.round++; H.ti = 0; H.deck = shuffle(pool()); H.phase = "ready"; G.rerender(); }
+  function nextRound() { H.round++; H.ti = 0; H.deck = shuffle(pool()); prioritise(); H.phase = "ready"; G.rerender(); }
   function finish() { stopTimer(); H.phase = "setup"; H.msg = finalMsg(); G.rerender(); }
   function finalMsg() {
     if (!H.scores.length) return "";
@@ -122,8 +148,12 @@
     return best > 0 ? `${w.join(" and ")} won Hot Seat with ${plural(best, "point")}.` : "";
   }
   function draw() {
-    if (!H.deck.length) H.deck = shuffle(pool());     // every word used: start the pile again
-    H.word = H.deck.shift() || null;
+    H.deck = H.deck.filter(x => !picFailed(x.w));     // a picture that won't load: leave that word out
+    if (!H.deck.length) H.deck = shuffle(pool().filter(x => !picFailed(x.w)));   // every word used: start the pile again
+    let i = H.deck.findIndex(x => picReady(x.w));     // the first word whose picture is ready…
+    if (i < 0) i = 0;                                 // …or, if none is ready yet (a cold start), the top one
+    H.word = H.deck.splice(i, 1)[0] || null;
+    prioritise();
   }
   function beginTurn() {
     H.turn = {team: H.ti, got: [], missed: [], passes: 0, breaks: 0, minus: 0, points: H.cfg.points, ended: ""};
@@ -221,7 +251,7 @@
       <p class="hs-meta">${roundLine()}</p>
       <div class="hs-up" style="--tc:${tcol(i)}"><span class="eb">Next up</span><h1>${esc(T[i].name)}</h1>
         <p>Choose who goes in the hot seat. They sit with their back to the screen.</p>${chips()}</div>
-      <button type="button" class="btn primary xl hs-go" id="hsBegin">Start the clock${keyHint("Space")}</button>
+      ${picsWaiting() ? `<button type="button" class="btn primary xl hs-go" disabled>Getting pictures ready…</button>` : `<button type="button" class="btn primary xl hs-go" id="hsBegin">Start the clock${keyHint("Space")}</button>`}
       <p class="hs-order">${T.map((t, j) => `<span class="${j === i ? "cur" : j < i ? "done" : ""}" style="--tc:${tcol(j)}">${esc(t.name)}</span>`).join("<i>→</i>")}</p>
     </section>`;
   }
@@ -317,13 +347,19 @@
     <p class="hs-note">Break a rule and the host presses <b>Rule break</b>. The first is a warning; after that, ${penaltyText()}.</p>
     <button type="button" class="btn primary" id="hsRulesX">Got it</button></div></div>`;
 
+  let lastSig = "";
   function render(root) {
     if (!H.cfg) loadCfg();
+    preload(bank().words);
     if (!PIC.loaded) loadMine();
     if (H.phase !== "setup" && (!G.teamMode() || teams().length < 2)) { stopTimer(); H.phase = "setup"; }
     if (H.turn && H.turn.team >= teams().length) { stopTimer(); H.phase = "setup"; H.turn = null; }
     const v = {setup: vSetup, ready: vReady, play: vPlay, turn: vTurn, round: vRound}[H.phase] || vSetup;
-    root.innerHTML = v() + (H.rules ? RULES() : "");
+    const html = v() + (H.rules ? RULES() : "");
+    const sig = html.replace(/id="hsClock">[^<]*</, "").replace(/id="hsBar"[^>]*>/, "").replace(/hs-word[^"]*"/, "");   // the clock is painted separately
+    if (sig === lastSig && root.querySelector(".hotseat")) { G.setKey(onKey); return; }   // nothing changed: keep the screen (and its picture) as it is
+    lastSig = sig;
+    root.innerHTML = html;
     bind(root);
     G.setKey(onKey);
   }
@@ -346,7 +382,7 @@
     if (H.rules) { if (k === "Escape" || k === "Enter" || k === " ") { e.preventDefault(); H.rules = false; G.rerender(); } return; }
     const go = f => { e.preventDefault(); f(); };
     if (H.phase === "setup") { if (k === " " && G.teamMode() && pool().length) go(start); return; }
-    if (H.phase === "ready") { if (k === " " || k === "Enter" || k === "PageDown" || k === "ArrowRight") go(beginTurn); return; }
+    if (H.phase === "ready") { if ((k === " " || k === "Enter" || k === "PageDown" || k === "ArrowRight") && !picsWaiting()) go(beginTurn); return; }
     if (H.phase === "play") {
       if (k === "ArrowRight" || k === "PageDown" || k === "Enter") return go(got);
       if (k === "ArrowLeft" || k === "PageUp") return go(pass);
