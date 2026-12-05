@@ -34,7 +34,9 @@
   const saveCfg = () => G.store.set("hotseat", H.cfg);
   const bankKey = () => { const k = G.bank ? G.bank() : "christmas"; return (window.HotSeatWords || {})[k] ? k : "christmas"; };
   const bank = () => (window.HotSeatWords || {})[bankKey()] || {title: "", words: []};
-  const allWords = () => bank().words;
+  const hasPic = w => PIC.built.has(slug(w)) || PIC.mine.has(slug(w));
+  const bankHasPics = () => bank().words.some(x => hasPic(x.w));
+  const allWords = () => bankHasPics() ? bank().words.filter(x => hasPic(x.w)) : bank().words;   // never show a word without its picture
   const pool = () => allWords().filter(x => !H.used.has(x.w));
   const left = () => H.phase === "setup" ? pool().length : H.deck.length + (H.word ? 1 : 0);
   const passesLeft = () => H.cfg.passes < 0 ? Infinity : Math.max(0, H.cfg.passes - H.turn.passes);
@@ -257,7 +259,7 @@
           <div class="panel hs-word ${low ? "low" : ""}" style="--tc:${tcol(i)}">
             <div class="hs-track"><div class="hs-bar ${low ? "low" : ""}" id="hsBar" style="width:${(100 * ms / (H.cfg.time * 1000)).toFixed(2)}%"></div></div>
             <div class="hs-top"><span class="hs-clock" id="hsClock">${clock(ms)}</span></div>
-            <div class="hs-w"><div class="hs-picslot">${W && pic ? `<img src="${esc(pic)}" alt="" class="hs-pic" onerror="this.remove()">` : ""}</div><div class="hs-textbox">${W ? `<div class="hs-text ${W.w.length > 22 ? "long" : W.w.length > 14 ? "mid" : ""}">${esc(W.w)}</div>` : ""}</div></div>
+            <div class="hs-w ${bankHasPics() ? "" : "textonly"}">${bankHasPics() ? `<div class="hs-picslot">${W && pic ? `<img src="${esc(pic)}" alt="" class="hs-pic" onerror="this.remove()">` : ""}</div>` : ""}<div class="hs-textbox">${W ? `<div class="hs-text">${esc(W.w)}</div>` : ""}</div></div>
             ${over}
           </div>
           <div class="hs-btns">

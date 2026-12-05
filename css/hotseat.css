@@ -95,16 +95,16 @@
 .hs-word.low .hs-clock{color:var(--bad)}
 /* The picture and the word sit in fixed boxes, so nothing moves between words: the picture box is always
    the same size and place (empty when a word has none), and the word starts at the same height every time. */
-.hs-w{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.6vh,24px);padding:0 32px clamp(16px,3vh,28px);text-align:center;--fs:clamp(46px,9.5vh,88px)}
+.hs-w{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.6vh,24px);padding:0 40px clamp(16px,3vh,28px);text-align:center;--fs:clamp(44px,8.2vh,80px)}
+.hs-w.textonly{--fs:clamp(52px,11vh,104px)}
 .hs-picslot{flex:0 0 auto;height:clamp(140px,30vh,260px);width:clamp(140px,30vh,260px);display:grid;place-items:center}
-.hs-pic{width:100%;height:100%;object-fit:contain;border-radius:24px;animation:hsPop .35s cubic-bezier(.2,.9,.3,1.25) both, hsBob 2.8s 0.4s ease-in-out infinite}
-.hs-textbox{flex:0 0 auto;width:100%;height:calc(var(--fs) * 2.1);display:flex;align-items:flex-start;justify-content:center}
-.hs-text{font-size:var(--fs);font-weight:800;letter-spacing:-.02em;line-height:1.02;animation:hsIn .28s ease-out both;overflow-wrap:anywhere;max-width:100%}
-.hs-text.mid{font-size:calc(var(--fs) * .86)}
-.hs-text.long{font-size:calc(var(--fs) * .7)}
-@keyframes hsIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.hs-pic{width:100%;height:100%;object-fit:contain;border-radius:24px;animation:hsFade .3s ease-out both, hsBob 3.2s 0.3s ease-in-out infinite}
+@keyframes hsFade{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.hs-textbox{flex:0 0 auto;width:100%;height:calc(var(--fs) * 2.16);display:flex;align-items:flex-start;justify-content:center}
+.hs-text{font-size:var(--fs);font-weight:800;letter-spacing:-.02em;line-height:1.04;text-wrap:balance;animation:hsIn .28s ease-out both;overflow-wrap:anywhere;max-width:100%}
+@keyframes hsIn{from{opacity:0}to{opacity:1}}   /* a plain fade: the word never moves */
 @keyframes hsPop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
-@keyframes hsBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-7px) rotate(-2deg)}}
+@keyframes hsBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 .hs-btns{display:flex;gap:12px;flex:0 0 auto}
 .hs-b{height:clamp(54px,8vh,66px);border-radius:14px;font-size:clamp(17px,2.4vh,20px);font-weight:600;flex:1;display:flex;align-items:center;justify-content:center}
 .hs-b.rb{color:#B25E17;flex:0 1 220px}
