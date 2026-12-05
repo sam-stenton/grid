@@ -40,7 +40,7 @@ body.of-on{overflow:hidden}
 .of-ladder li.past b{color:rgba(244,241,232,.78);background:var(--pn2);border-color:rgba(229,182,90,.22)}
 .of-ladder li.cur b{background:linear-gradient(180deg,#F2CF7F,#D9A441);color:#241A05;border-color:#F7DC9C;box-shadow:0 0 0 3px rgba(229,182,90,.22),0 8px 28px rgba(229,182,90,.35);transform:translateY(-1px) scale(1.06)}
 .of-ladder li.past+li.cur::before,.of-ladder li.past+li.past::before{content:"";position:absolute;top:calc(clamp(34px,5.2vh,54px)/2);right:calc(100% - 2px);width:clamp(4px,.5vw,10px);height:2px;background:rgba(229,182,90,.35)}
-.of-ladder .ct{display:flex;gap:6px;font-size:clamp(12px,1.6vh,16px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1;animation:ofUp .5s ease both}
+.of-ladder .ct{display:flex;gap:6px;font-size:clamp(12px,1.6vh,16px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
 .of-ladder .ct i{font-style:normal;display:inline-flex;align-items:center;gap:3px}
 .of-ladder .ct .g{color:var(--ok)}
 .of-ladder .ct .r{color:var(--no)}
@@ -58,9 +58,9 @@ body.of-on{overflow:hidden}
 .of-go{margin-top:8px;height:64px;padding:0 34px;font-size:20px;border-radius:16px;background:linear-gradient(180deg,#F2CF7F,#D9A441)!important;border-color:#F2CF7F!important;color:#241A05!important}
 .of-go kbd,.of-nextbtn kbd{background:rgba(0,0,0,.14)!important;color:inherit;margin-left:8px}
 .of-levelup .of-clock.big{width:min(46vh,440px);height:auto;animation:ofPop .9s cubic-bezier(.2,.9,.3,1.2) both}
-.of-levelup p{margin:0;font-size:clamp(22px,3.4vh,36px);color:#F4F1E8;animation:ofUp .6s .55s ease both}
+.of-levelup p{margin:0;font-size:clamp(22px,3.4vh,36px);color:#F4F1E8;animation:ofUp .7s 2s ease both}
 .of-levelup p b{color:var(--gd2)}
-.of-still{font-size:clamp(15px,2vh,20px);color:var(--mu);animation:ofUp .6s .85s ease both}
+.of-still{font-size:clamp(15px,2vh,20px);color:var(--mu);animation:ofUp .7s 3s ease both}
 
 /* the fairy-light clock */
 .of-clock .track{fill:none;stroke:rgba(229,182,90,.16);stroke-width:2}
@@ -112,7 +112,7 @@ body.of-on{overflow:hidden}
 .of-opt{position:relative;display:flex;align-items:center;gap:14px;padding:clamp(10px,1.6vh,16px) clamp(12px,1.2vw,18px);border-radius:16px;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.1);font-size:clamp(18px,2.6vh,28px);font-weight:700;color:#F4F1E8;overflow:hidden;transition:all .5s}
 .of-opts.pics .of-opt{flex-direction:column;justify-content:flex-start;padding-top:clamp(10px,1.4vh,14px);text-align:center;gap:8px}
 .of-opt .lt{flex:0 0 auto;width:clamp(34px,4.6vh,46px);height:clamp(34px,4.6vh,46px);display:grid;place-items:center;border-radius:12px;background:rgba(229,182,90,.14);color:var(--gd2);font-size:.82em;font-weight:800}
-.of-opts.pics .of-opt .lt{position:absolute;top:10px;left:10px;width:32px;height:32px;font-size:16px;z-index:1}
+.of-opts.pics .of-opt .lt{position:absolute;top:10px;left:10px;width:32px;height:32px;font-size:16px;z-index:3}
 .of-opt .tx{min-width:0;position:relative;z-index:1}
 .of-opt mark{background:none;color:var(--gd2);border-bottom:3px solid var(--gd);padding:0 1px}
 .of-opt .of-tile{width:clamp(80px,15vh,160px);height:clamp(80px,15vh,160px)}
@@ -120,23 +120,23 @@ body.of-on{overflow:hidden}
 .of-optsvg svg,.of-optsvg .of-group,.of-optsvg .of-bsz{max-width:100%;max-height:100%}
 .of-optsvg .of-bb,.of-optsvg>.of-ic{width:78%;height:78%}
 .of-opt .bar{position:absolute;inset:auto 0 0 0;height:100%;pointer-events:none}
-.of-opt .bar i{position:absolute;left:0;top:0;bottom:0;width:calc(var(--w)*100%);background:rgba(255,255,255,.05);transform-origin:left;animation:ofBar 1s var(--d) ease both}
-.of-opt .bar b{position:absolute;right:14px;bottom:8px;font-size:15px;color:var(--mu);font-weight:800;animation:ofFade .5s calc(var(--d) + .6s) both}
-.of-opts.rv .of-opt.wrong{opacity:.38;filter:saturate(.4);transition-delay:var(--d)}
-.of-opts.rv .of-opt.right{border-color:var(--ok);background:rgba(95,216,154,.12);box-shadow:0 0 0 4px rgba(95,216,154,.16),0 0 40px rgba(95,216,154,.25);animation:ofGlow 1.2s .5s ease both}
+.of-opt .bar i{position:absolute;left:0;top:0;bottom:0;width:calc(var(--w)*100%);background:rgba(255,255,255,.05);transform-origin:left}
+.of-opt .bar b{position:absolute;right:14px;bottom:8px;font-size:15px;color:var(--mu);font-weight:800}
+.of-opts.rv .of-opt.wrong{opacity:.38;filter:saturate(.4)}
+.of-opts.rv .of-opt.right{border-color:var(--ok);background:rgba(95,216,154,.12);box-shadow:0 0 0 4px rgba(95,216,154,.16),0 0 40px rgba(95,216,154,.25)}
 .of-opts.rv .of-opt.right .lt{background:var(--ok);color:#0D2A1B}
 .of-opts.fin *,.of-opts.fin{animation:none!important;transition:none!important}
 
 /* answer + results */
-.of-answer{display:grid;grid-template-columns:auto 1fr;column-gap:18px;align-items:baseline;padding:clamp(10px,1.6vh,16px) clamp(14px,1.4vw,22px);border-radius:16px;background:rgba(95,216,154,.09);border:1px solid rgba(95,216,154,.35);animation:ofUp .6s .3s ease both}
+.of-answer{display:grid;grid-template-columns:auto 1fr;column-gap:18px;align-items:baseline;padding:clamp(10px,1.6vh,16px) clamp(14px,1.4vw,22px);border-radius:16px;background:rgba(95,216,154,.09);border:1px solid rgba(95,216,154,.35)}
 .of-answer .lbl{grid-row:span 2;font-size:13px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--ok);align-self:center}
 .of-answer b{font-size:clamp(24px,3.8vh,40px);font-weight:800;color:#fff;letter-spacing:.01em}
 .of-answer p{margin:2px 0 0;font-size:clamp(14px,1.9vh,19px);color:#D9DBEE;line-height:1.4}
 .of-answer .of-others{grid-column:2;font-size:14px;color:var(--mu);margin-top:6px}
 .of-answer .of-others b{font-size:14px;color:#E9E7F5}
 .k-mc .of-answer{grid-template-columns:auto 1fr}
-.of-res{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:12px;flex:0 0 auto}
-.of-res .grp{padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);min-width:0;animation:ofUp .5s .5s ease both}
+.of-res{display:grid;grid-template-columns:1.1fr .9fr 1.2fr 1fr;gap:10px;flex:0 0 auto}
+.of-res .grp{position:relative;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);min-width:0}
 .of-res .h{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);margin-bottom:8px}
 .of-res .h b{margin-left:auto;font-size:20px;letter-spacing:0;color:#fff}
 .of-res .h i{width:10px;height:10px;border-radius:50%}
@@ -148,7 +148,7 @@ body.of-on{overflow:hidden}
 .of-res .chips{display:flex;flex-wrap:wrap;gap:6px}
 .of-res .stay>.of-chip{margin:0 6px 6px 0}
 .of-res .none{font-style:normal;font-size:14px;color:rgba(169,172,203,.7)}
-.of-chip{display:inline-flex;align-items:center;gap:7px;padding:4px 11px 4px 4px;border-radius:999px;border:1px solid transparent;font:600 15px var(--body);cursor:pointer;animation:ofChip .5s var(--d) cubic-bezier(.2,.9,.3,1.2) both}
+.of-chip{display:inline-flex;align-items:center;gap:7px;padding:4px 11px 4px 4px;border-radius:999px;border:1px solid transparent;font:600 15px var(--body);cursor:pointer}
 .of-chip.out{background:rgba(255,122,132,.12);border-color:rgba(255,122,132,.4);color:#FFD6D9}
 .of-chip.out span{text-decoration:line-through;text-decoration-color:rgba(255,122,132,.8);text-decoration-thickness:2px}
 .of-chip.pass{background:rgba(229,182,90,.13);border-color:rgba(229,182,90,.5);color:#FBE7B8}
@@ -391,7 +391,7 @@ body.of-on{overflow:hidden}
 @keyframes ofDraw{to{stroke-dashoffset:0}}
 @keyframes ofSq{0%{opacity:0}25%{opacity:1}100%{opacity:.35}}
 @keyframes ofTri{0%{opacity:0}30%{opacity:.55}100%{opacity:.06}}
-@media (prefers-reduced-motion:reduce){.of-stage *{animation-duration:.01s!important;transition-duration:.01s!important}}
+
 /* at the reveal the answer and results need room: options and panels tighten so the picture keeps its size */
 .of-stage.reveal .of-board{gap:clamp(8px,1.2vh,12px)}
 .of-stage.reveal .of-opt{padding:clamp(6px,1vh,10px) 14px;font-size:clamp(16px,2.2vh,22px)}
@@ -413,3 +413,77 @@ body.of-on{overflow:hidden}
 .of-stage.reveal .of-board.has-stim .of-opts{grid-template-columns:repeat(var(--n),1fr)}
 .of-stage.reveal .of-board.has-stim .of-opts .of-tile,.of-stage.reveal .of-board.has-stim .of-opts .of-optsvg{display:none}
 .of-stage.reveal .of-board.has-stim .of-opt{padding:6px 12px;font-size:clamp(15px,2vh,20px)}
+
+/* ---------- show pacing (v2) ----------
+   The reveal plays to a timeline set on the stage: --rise (drum-roll, then the picture), --ta (the answer),
+   --tr (the results land), --tn (Next unlocks). Everything below only runs while the stage has "anim". */
+.of-stage.anim .of-opts.rv .of-opt.wrong{animation:ofDimIn .6s calc(var(--rise) + var(--d)) ease both}
+.of-stage.anim .of-opts.rv .of-opt.right{animation:ofRightIn .6s var(--ta) ease both,ofGlow 1.6s calc(var(--ta) + .6s) ease}
+.of-stage.anim .of-opts.rv .of-opt.right .lt{animation:ofLtIn .5s var(--ta) ease both}
+@keyframes ofDimIn{from{opacity:1;filter:none}to{opacity:.38;filter:saturate(.4)}}
+@keyframes ofRightIn{from{border-color:rgba(255,255,255,.1);background:rgba(255,255,255,.05);box-shadow:none}}
+@keyframes ofLtIn{from{background:rgba(229,182,90,.14);color:var(--gd2)}}
+.of-stage.anim .of-opt .bar i{animation:ofBar 1s calc(var(--rise) + var(--d)) ease both}
+.of-stage.anim .of-opt .bar b{animation:ofFade .5s calc(var(--rise) + var(--d) + .6s) both}
+.of-stage.anim .of-answer{animation:ofUp .7s var(--ta) cubic-bezier(.2,.9,.3,1) both}
+.of-stage.anim .of-res .grp{animation:ofUp .6s calc(var(--tr) + var(--g,0s)) ease both}
+.of-stage.anim .of-res .grp:nth-child(2){--g:.15s}.of-stage.anim .of-res .grp:nth-child(3){--g:.3s}.of-stage.anim .of-res .grp:nth-child(4){--g:.45s}
+.of-stage.anim .of-chip{animation:ofChip .5s calc(var(--tr) + .4s + var(--d)) cubic-bezier(.2,.9,.3,1.2) both}
+.of-stage.anim .of-res .of-tap{animation:ofFade .5s calc(var(--tr) + 1s) both}
+.of-stage.anim .of-ladder .ct.now{animation:ofUp .6s var(--tr) ease both}
+.of-stage.anim .of-dots .fresh{animation:ofGone .8s var(--tr) ease both}
+.of-leadw{position:relative;width:100%;margin-top:auto}
+.of-stage.anim .of-lead.old{animation:ofOut .5s var(--tr) ease both}
+.of-stage.anim .of-lead.new{position:absolute;left:0;right:0;top:0;animation:ofFade .7s calc(var(--tr) + .3s) ease both}
+.of-stage.anim .of-secs.done{animation:ofFade .5s var(--ta) both}
+.of-nextbtn{position:relative;overflow:hidden}
+.of-nextbtn>span,.of-nextbtn kbd{position:relative;z-index:1}
+.of-nextbtn.wait{opacity:.55;cursor:default;filter:saturate(.5)}
+.of-nextbtn.wait::before{content:"";position:absolute;inset:0;background:rgba(255,255,255,.35);transform-origin:left;animation:ofBar var(--tn) linear both}
+@keyframes ofGone{from{opacity:1;filter:none}to{opacity:.22;filter:grayscale(1)}}
+@keyframes ofOut{to{opacity:0;visibility:hidden}}
+@keyframes ofLight{from{fill:#2A2F55;filter:none}to{fill:#FFE6A6}}
+
+/* the gap between rounds: the lights fill one by one, the level lands, then what it's worth */
+.of-levelup .of-clock.big.fill{animation:ofFade .5s ease both}
+.of-clock.fill .lights circle{animation:ofLight .25s calc(var(--k) * .05s) ease both}
+.of-clock.fill .pct{animation:ofPop .7s 1.6s cubic-bezier(.2,.9,.3,1.3) both;transform-box:fill-box;transform-origin:center}
+.of-worth{font-size:clamp(17px,2.4vh,24px);color:var(--mu);animation:ofUp .7s 2.5s ease both}
+.of-worth b{color:var(--gd2)}
+.of-worth.jack{font-size:clamp(20px,3vh,30px);color:#FFF3D2;padding:8px 20px;border-radius:999px;background:rgba(229,182,90,.14);border:1px solid rgba(229,182,90,.5);box-shadow:0 0 40px rgba(229,182,90,.25)}
+
+/* ladder: what each level is worth to the club */
+.of-ladder .val{font-style:normal;font-size:clamp(11px,1.5vh,14px);font-weight:800;color:rgba(229,182,90,.55);line-height:1}
+.of-ladder li.cur .val{color:var(--gd2)}
+.of-ladder li.t4 b{box-shadow:inset 0 0 0 1px rgba(229,182,90,.45)}
+.of-ladder li.t4 .val{color:var(--gd)}
+
+/* leaderboard in the side panel */
+.of-lead{width:100%;display:flex;flex-direction:column;gap:3px;padding-top:10px;border-top:1px solid rgba(229,182,90,.18)}
+.of-lead .lbl2{font-size:11.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);margin-bottom:3px}
+.of-lead .r{display:flex;align-items:center;gap:7px;font-size:clamp(13px,1.7vh,16px);min-width:0}
+.of-lead .rk{width:16px;color:var(--mu);font-weight:700;font-size:.85em;text-align:right}
+.of-lead .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.of-lead .cl{width:8px;height:8px;border-radius:50%;background:var(--gd);box-shadow:0 0 8px rgba(229,182,90,.8)}
+.of-lead b{font-weight:800;color:#FFF6DE;min-width:24px;text-align:right}
+.of-dots{margin-bottom:10px}
+
+/* results: the crowd, points per group, paper teams */
+.of-res .crowd .h i{background:#8FD3FF}
+.of-res .pv{position:absolute;right:12px;bottom:8px;font-size:13px;font-weight:800;color:var(--gd2)}
+.of-res .crowd .pv{color:#8FD3FF}
+.of-res.paper{grid-template-columns:1fr}
+.of-chip em{font-style:normal;font-size:12.5px;font-weight:800;opacity:.85;margin-left:2px}
+.of-chip.crowd{background:rgba(143,211,255,.12);border-color:rgba(143,211,255,.45);color:#D6EEFF}
+.of-res.paper .of-chip.out span{text-decoration:none}
+.of-chip.out span{text-decoration:none}
+.of-others{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.of-acc{font:700 13.5px var(--body);color:#E9E7F5;background:rgba(255,255,255,.07);border:1px dashed rgba(255,255,255,.3);border-radius:999px;padding:3px 10px;cursor:pointer}
+.of-acc:hover{border-color:var(--ok);color:#fff}
+.of-others span{font-size:12px;color:rgba(169,172,203,.7)}
+
+/* end */
+.of-row .tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.07);color:var(--mu);white-space:nowrap}
+.of-row .tag.club{background:rgba(229,182,90,.16);color:var(--gd2)}
+.of-rules{margin:0;font-size:14px;line-height:1.5;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.of-rules b{color:var(--ink)}

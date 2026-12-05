@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<title>Only the Few · question sets</title>
+<!-- Review sheets for Only the Few: one landscape page per question, as players see it, with the answer circled.
+     Open tools/onepct-print.html?set=0 (0–3) and print to PDF (landscape, background graphics on). -->
+<link rel="stylesheet" href="css/pip.css">
+<link rel="stylesheet" href="css/onepct.css">
+<style>
+@page{size:A4 landscape;margin:0}
+html,body{margin:0;background:#0D1024}
+body{font-family:var(--body);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pg{position:relative;width:1123px;height:794px;box-sizing:border-box;padding:26px 34px;display:flex;flex-direction:column;gap:14px;page-break-after:always;overflow:hidden;
+  background:radial-gradient(ellipse 60% 48% at 50% -12%,rgba(229,182,90,.17),transparent 62%),#0D1024;color:#F4F1E8}
+.pg .of-stage{position:static;inset:auto;padding:0;background:none;display:contents}
+.hd{display:flex;align-items:center;gap:16px}
+.lvl{display:flex;align-items:baseline;justify-content:center;padding:8px 16px 0;min-width:84px;height:58px;box-sizing:border-box;border-radius:14px;background:linear-gradient(180deg,#F2CF7F,#D9A441);color:#241A05;font:800 30px var(--display)}
+.lvl small{font-size:.55em}
+.meta{display:flex;flex-direction:column;gap:2px}
+.meta b{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:#E5B65A}
+.meta span{font-size:14px;color:#A9ACCB}
+.worth{margin-left:auto;font-size:14px;color:#A9ACCB;text-align:right}
+.worth b{color:#F4D58D;background:none}
+.card{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;padding:20px 26px;border-radius:22px;background:linear-gradient(180deg,rgba(27,32,69,.9),rgba(21,25,55,.9));border:1px solid rgba(229,182,90,.28)}
+.card .of-q{font-size:27px;animation:none}
+.card .of-stimbox{flex:1;min-height:0;animation:none}
+.card .of-board{display:contents}
+.ansrow{display:flex;gap:16px;align-items:stretch}
+.ans{position:relative;flex:0 0 auto;min-width:220px;padding:10px 22px;border-radius:16px;background:rgba(95,216,154,.1);border:1px solid rgba(95,216,154,.4);display:flex;flex-direction:column;justify-content:center}
+.ans span{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#5FD89A}
+.ans b{font-size:28px;font-weight:800;color:#fff}
+.why{flex:1;padding:10px 18px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);font-size:15px;line-height:1.45;color:#D9DBEE;display:flex;align-items:center}
+.notes{flex:0 0 250px;padding:10px 16px;border-radius:16px;border:1px dashed rgba(255,255,255,.25);font-size:12.5px;color:#A9ACCB}
+.notes .boxes{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.notes .boxes i{font-style:normal;display:inline-flex;align-items:center;gap:5px}
+.notes .boxes i::before{content:"";width:13px;height:13px;border:1.5px solid #A9ACCB;border-radius:3px}
+/* the circle round the right answer */
+.circ{position:relative}
+.circ::after{content:"";position:absolute;inset:-10px -14px;border:4px solid #FF4D5E;border-radius:50%;transform:rotate(-2deg);box-shadow:0 0 0 1px rgba(0,0,0,.2);pointer-events:none}
+.of-opt.circ{overflow:visible}
+.cover{justify-content:center;align-items:center;text-align:center;gap:18px}
+.cover h1{margin:0;font:800 84px var(--display);background:linear-gradient(180deg,#FFF3D2,#E5B65A);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cover p{margin:0;color:#A9ACCB;font-size:18px;max-width:760px;line-height:1.5}
+.cover table{border-collapse:collapse;font-size:14px;color:#D9DBEE;margin-top:8px}
+.cover td{padding:5px 14px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left}
+.cover td:first-child{color:#F4D58D;font-weight:800;text-align:right}
+</style>
+</head>
+<body>
+<script src="js/onepct-questions.js"></script>
+<script src="js/onepct-art.js"></script>
+<script>
+(function () {
+  const k = +(new URLSearchParams(location.search).get("set") || 0), S = OnePctSets.sets[k], VAL = [1,1,1,1,2,2,2,2,2,3,3,3,3,3,10];
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+  const opt = o => typeof o === "string" ? o : o.t, kind = {mc: "Multiple choice", word: "Typed word", num: "Number"};
+  let html = `<section class="pg cover"><span class="of-kick">Only the Few · question set ${k + 1} of ${OnePctSets.sets.length}</span><h1>${esc(S.title)}</h1><p>${esc(S.blurb)}</p>
+    <p>One page per question, as players see it. The right answer is circled in red. Tick a box on each page to rate its difficulty against its level.</p>
+    <table>${S.qs.map(q => `<tr><td>${q.lv}%</td><td>${esc(q.q)}</td><td><b>${esc(q.kind === "mc" ? opt(q.opts[q.ans]) : q.ans)}</b></td></tr>`).join("")}</table></section>`;
+  S.qs.forEach((q, i) => {
+    const stim = q.stim ? {...q.stim} : null;
+    if (stim && stim.t === "seq" && q.kind === "mc") stim._ans = q.opts[q.ans].svg;
+    const pics = q.opts && q.opts.some(o => o.pic || o.svg);
+    const opts = q.kind === "mc" ? `<div class="of-opts n${q.opts.length} ${pics ? "pics" : ""}" style="--n:${q.opts.length}">${q.opts.map((o, j) =>
+      `<div class="of-opt ${j === q.ans ? "circ" : ""}"><span class="lt">${"ABCD"[j]}</span>${typeof o === "object" ? OnePctArt.optPic(o) : ""}<span class="tx">${esc(opt(o))}</span></div>`).join("")}</div>` : "";
+    html += `<section class="pg"><div class="of-stage"><div class="hd"><span class="lvl">${q.lv}<small>%</small></span>
+      <div class="meta"><b>${esc(S.title)} · question ${i + 1} of 15</b><span>${kind[q.kind]}${q.stim ? " · picture: " + q.stim.t : ""}${pics ? " · picture answers" : ""}</span></div>
+      <span class="worth">Club <b>+${VAL[i]}</b> · crowd <b>+1</b></span></div>
+      <div class="card"><div class="of-board ${q.stim ? "has-stim" : "no-stim"} k-${q.kind}"><h2 class="of-q">${esc(q.q)}</h2>${stim ? `<div class="of-stimbox">${OnePctArt.stim(stim, false)}</div>` : ""}${opts}</div></div>
+      <div class="ansrow"><div class="ans ${q.kind !== "mc" ? "circ" : ""}"><span>Answer</span><b>${esc(q.kind === "mc" ? "ABCD"[q.ans] + " · " + opt(q.opts[q.ans]) : q.ans)}</b></div>
+        <div class="why">${esc(q.why)}${q.accept ? `<br>Also accepted: ${esc(q.accept.join(", "))}` : ""}</div>
+        <div class="notes">Difficulty for the ${q.lv}% level<div class="boxes"><i>Too easy</i><i>About right</i><i>Too hard</i></div></div></div></div></section>`;
+  });
+  document.body.insertAdjacentHTML("beforeend", html);
+  const fit = () => document.querySelectorAll(".of-stimbox").forEach(box => {
+    const el = box.querySelector(".of-stimw>*"); if (!el) return; el.style.setProperty("--fit", 1);
+    const g = el.classList.contains("of-count") ? 1 : 1.5;
+    el.style.setProperty("--fit", Math.max(.3, Math.min(g, (box.clientWidth - 8) / Math.max(1, el.scrollWidth), (box.clientHeight - 8) / Math.max(1, el.scrollHeight))).toFixed(3));
+  });
+  window.addEventListener("load", () => { fit(); document.body.dataset.ready = 1; });
+})();
+</script>
+</body>
+</html>

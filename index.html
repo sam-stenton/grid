@@ -8,23 +8,24 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#F6F5F1">
-<script src="js/settings.js?v=2026-12-01a"></script>
+<script src="js/settings.js?v=2026-12-05b"></script>
 <script src="js/chars.js?v=2026-12-01a"></script>
 <script src="js/mathfmt.js?v=2026-11-30d"></script>
 <script src="js/quiz.js?v=2026-12-01a"></script>
 <script src="js/hotseat-words.js?v=2026-12-05f"></script>
 <script src="js/hotseat-pics.js?v=2026-12-05a"></script>
 <script src="js/hotseat.js?v=2026-12-05f"></script>
-<script src="js/onepct-questions.js?v=2026-12-05a"></script>
-<script src="js/onepct-art.js?v=2026-12-05a"></script>
-<script src="js/onepct.js?v=2026-12-05a"></script>
+<script src="js/onepct-questions.js?v=2026-12-05b"></script>
+<script src="js/onepct-art.js?v=2026-12-05b"></script>
+<script src="js/onepct-music.js?v=2026-12-05b"></script>
+<script src="js/onepct.js?v=2026-12-05c"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect x=%272%27 y=%272%27 width=%2760%27 height=%2760%27 rx=%2718%27 fill=%27%234547C2%27/%3E%3Ccircle cx=%2722%27 cy=%2722%27 r=%276.5%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2742%27 cy=%2742%27 r=%276.5%27 fill=%27%23F5A524%27/%3E%3C/svg%3E">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js" defer></script>
 <script src="js/firebase-config.js?v=2026-11-23a" defer></script>
 <script src="js/live.js?v=2026-12-01a" defer></script>
-<script src="js/sound.js?v=2026-12-04a" defer></script>
+<script src="js/sound.js?v=2026-12-05b" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <style>
 /* Layout idea: an exercise-book grid as the stage, scoreboard docked along the bottom like a sports ticker; built to be read from the back of a classroom. */
@@ -656,14 +657,14 @@ svg.argand .preview{stroke-dasharray:8 6;fill-opacity:.45}
   .tile{font-size:16px;padding:6px}
 }
 @media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation:none!important;transition:none!important}
+  :not(.of-stage):not(.of-stage *),:not(.of-stage *)::before,:not(.of-stage *)::after{animation:none!important;transition:none!important}
 }
 </style>
 <link rel="stylesheet" href="css/maths.css?v=2026-11-30d">
 <link rel="stylesheet" href="css/quiz.css?v=2026-12-01a">
-<link rel="stylesheet" href="css/pip.css?v=2026-12-04d">
+<link rel="stylesheet" href="css/pip.css?v=2026-12-05b">
 <link rel="stylesheet" href="css/hotseat.css?v=2026-12-05f">
-<link rel="stylesheet" href="css/onepct.css?v=2026-12-05a">
+<link rel="stylesheet" href="css/onepct.css?v=2026-12-05c">
 </head>
 <body>
 <header class="topbar">
@@ -2779,7 +2780,8 @@ if (window.HotSeat) HotSeat.init({
 if (window.OnePct) OnePct.init({
   $, esc, store, ordinal, AV, PHONE, TC,
   get live() { return liveSess; }, get online() { return online; }, get onlineOn() { return onlineOn; },
-  awardPlayer, award: (i, pts) => award(i, pts), teams: () => teams, teamMode: () => teamMode,
+  awardPlayer, award: (i, pts) => award(i, pts), teams: () => teams,
+  awardTeam: (i, pts) => { if (onlineOn && online.teams[i]) { online.teams[i].score += pts; saveOnline(); renderScoreboard(); } }, teamMode: () => teamMode,
   hostSetState: obj => hostSetState(obj), clearGame: () => Live.host.clearGame(), onAnswers: cb => Live.host.onAnswers(cb),
   setKey: fn => { keyHandler = fn; }, isCurrent: () => current === "onepct", rerender: () => rerender(),
   stopOthers: () => { if (pb.on) pbStop(); if (pk.on) pkStop(); },
@@ -3060,7 +3062,7 @@ function liveRenderDlg() {
   liveRenderBtn();
 }
 function liveOpen() { $("#liveDlg").hidden = false; liveRenderDlg(); const c = $("#ldClose"); if (c) c.focus(); if (window.Sound) Sound.scene("lobby"); }
-function liveClose() { $("#liveDlg").hidden = true; liveSess.endArmed = false; $("#liveBtn").focus(); if (window.Sound) Sound.scene(current ? "focus" : "lobby"); }
+function liveClose() { $("#liveDlg").hidden = true; liveSess.endArmed = false; $("#liveBtn").focus(); if (window.Sound) Sound.scene(current === "onepct" ? null : current ? "focus" : "lobby"); }
 async function liveBegin(prefer) {
   if (!window.Live) { liveSess.err = LIVE_ERR["not-configured"]; return liveRenderDlg(); }
   liveSess.status = "starting"; liveSess.err = ""; liveRenderDlg();
@@ -3126,7 +3128,7 @@ function pbNewGame() {
   pb.winners = {}; pb.gameId = uid(); pb.cards = {}; pb.marks = {}; pb.stopArmed = false;
   if (window.Live && liveSess.code) Live.host.clearGame().then(pbWriteState);
 }
-const GRID_VERSION = "2026-12-05a";   // phones on an older copy of join.html reload when this changes
+const GRID_VERSION = "2026-12-05b";   // phones on an older copy of join.html reload when this changes
 function pbWriteState() {
   if (!pb.on || !window.Live || !liveSess.code) return;
   const D = bingoDist(), n = bingo.rolls.length;
@@ -3261,7 +3263,7 @@ function route() {
   if (back) { hb.href = back[0]; hb.innerHTML = CHEV_L + esc(back[1]); }
   $("#app").scrollTop = 0;
   rerender();
-  if (window.Sound && $("#liveDlg").hidden) Sound.scene(current ? "focus" : "lobby");
+  if (window.Sound && $("#liveDlg").hidden) Sound.scene(current === "onepct" ? null : current ? "focus" : "lobby");   // Only the Few has its own music
 }
 document.addEventListener("keydown", e => {
   if (e.target.closest && e.target.closest("input,textarea,select")) return;

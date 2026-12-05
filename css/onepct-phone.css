@@ -1,5 +1,5 @@
 /* Pip · Only the Few on a phone (js/onepct-phone.js). A dark stage panel under Pip's top bar, gold for the show. */
-.op-wrap{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:22px;background:radial-gradient(ellipse 90% 50% at 50% -10%,rgba(229,182,90,.2),transparent 65%),#11152F;color:#F4F1E8}
+.op-wrap{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;padding:6px 2px 4px;color:#F4F1E8}
 .op-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .op-lv{font-weight:800;font-size:17px;color:#F4D58D}
 .op-tags{display:flex;gap:6px;flex-wrap:wrap}
@@ -42,3 +42,21 @@
 .op-res p{margin:0;font-size:17px;opacity:.92}
 .op-res p.small{font-size:15px;opacity:.75}
 @keyframes opPop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+
+/* the whole screen is the stage while the game runs */
+html:has(body.op-on){background:#0D1024}
+body.op-on{background:radial-gradient(ellipse 120% 45% at 50% -8%,rgba(229,182,90,.18),transparent 62%),#0D1024!important;background-attachment:fixed!important;color:#F4F1E8}
+body.op-on .brand{color:#F4F1E8}
+body.op-on .brand .gl{stroke:#8E93B8}
+body.op-on .pts{background:rgba(229,182,90,.14);color:#F4D58D}
+body.op-on .top .team{color:#F4F1E8}
+.op-tag.crowd{background:rgba(143,211,255,.14);color:#BFE3FF}
+.op-score{padding:4px 10px;border-radius:999px;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.08);color:#F4F1E8}
+.op-score b{color:#F4D58D}
+.op-worth{margin:0;text-align:center;color:#B9BBD3;font-size:16px}
+.op-worth b{color:#F4D58D}
+.op-worth.top{padding:6px 0 2px}
+.op-res.miss{background:#262B4F;color:#E7E8F5}
+.op-res .plus{font-size:44px;color:#9BF0C4;font-weight:800;display:block;line-height:1.1}
+.op-box.drum .op-kick{animation:opBlink 1s ease infinite}
+@keyframes opBlink{50%{opacity:.4}}

@@ -22,7 +22,7 @@
     const theme = s.theme === "auto" ? (mqDark.matches ? "dark" : "light") : s.theme;
     d.dataset.theme = theme;
     if (s.glow) delete d.dataset.glow; else d.dataset.glow = "off";
-    if (reduceMotion()) d.dataset.motion = "reduce"; else delete d.dataset.motion;
+    if (s.motion === "reduce") d.dataset.motion = "reduce"; else if (reduceMotion()) d.dataset.motion = "os"; else delete d.dataset.motion;   // "os": this computer asks for less motion; Only the Few's stage keeps its animations
     const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = theme === "light" ? "#F6F5F1" : "#13152A";
   }
   const onSys = () => { apply(); subs.forEach(f => f("system")); };

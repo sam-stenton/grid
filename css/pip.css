@@ -41,6 +41,8 @@
 }
 :root:root:root[data-glow="off"]{--glow:none;--glow-hi:none;--text-glow:none;--pip-glow:none}
 :root[data-motion="reduce"] *,:root[data-motion="reduce"] *::before,:root[data-motion="reduce"] *::after{animation:none!important;transition:none!important}
+/* Only the Few is a show: its stage keeps its animations unless Pip's own Reduce motion switch is on */
+:root[data-motion="os"] :not(.of-stage):not(.of-stage *),:root[data-motion="os"] :not(.of-stage *)::before,:root[data-motion="os"] :not(.of-stage *)::after{animation:none!important;transition:none!important}
 
 body{background-color:var(--paper);background-size:40px 40px;font-size:18px}
 ::selection{background:var(--accent-soft)}

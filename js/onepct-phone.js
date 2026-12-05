@@ -13,47 +13,55 @@
   }
   function render(app, c) {
     const S = c.S, st = S.state, esc = c.esc, uid = c.Live.uid, me = st.res && st.res[uid], mine = S.answers || {};
-    const lvTxt = `The ${st.lv}% question`;
-    const isIn = me && me.s === "in";
-    const tag = !me ? `<span class="op-tag watch">Watching</span>` : isIn ? `<span class="op-tag in">Still in</span>${me.p ? `<span class="op-tag used">Pass used</span>` : `<span class="op-tag pass">Pass ready</span>`}`
-      : `<span class="op-tag out">${me.s === "late" ? "Joined late" : "Out"} · playing for fun</span>`;
-    const head = st.phase === "intro" ? "" : `<div class="op-head"><span class="op-lv">${st.lv ? lvTxt : esc(st.title || "Only the Few")}</span><span class="op-tags">${tag}</span></div>`;
+    full(true);
+    const club = me && me.c, worth = st.worth || 1;
+    const tag = !me ? `<span class="op-tag watch">Watching</span>` : club ? `<span class="op-tag in">In the club</span>${me.p ? `<span class="op-tag used">Pass used</span>` : `<span class="op-tag pass">Pass ready</span>`}`
+      : `<span class="op-tag crowd">In the crowd</span>`;
+    const score = me ? `<span class="op-score">This game <b>${me.t || 0}</b></span>` : "";
+    const head = st.phase === "intro" ? "" : `<div class="op-head"><span class="op-lv">${st.lv ? `The ${st.lv}% question` : esc(st.title || "Only the Few")}</span><span class="op-tags">${tag}${score}</span></div>`;
     let body = "";
     document.body.classList.remove("op-good", "op-bad");
     if (st.phase === "intro") {
       body = `<div class="op-box"><span class="op-kick">${esc(st.title || "")} · 15 questions</span><span class="op-title">Only the Few</span>
-        <p>Get one wrong and you're out. You have <b>one pass</b> to skip a question you can't answer (not the last one).</p><div class="wait" aria-hidden="true"><i></i><i></i><i></i></div></div>`;
+        <p>Stay <b>in the club</b> with no wrong answers and the points climb, up to <b>10 for the 1%</b>. One slip and you join the crowd, still scoring 1 for every right answer.</p><p>You have <b>one pass</b>: it keeps you in the club but scores nothing.</p><div class="wait" aria-hidden="true"><i></i><i></i><i></i></div></div>`;
     } else if (st.phase === "level") {
-      body = `<div class="op-box">${clock(st.lv)}<p class="op-big">One that ${st.lv}% of people should get right.</p></div>`;
+      body = `<div class="op-box">${clock(st.lv)}<p class="op-big">One that ${st.lv}% of people should get right.</p>
+        <p class="op-worth"><span>${worth >= 10 ? "The jackpot: <b>10 points</b> if you're still in the club" : `Worth <b>${worth}</b> in the club · 1 in the crowd`}</span></p></div>`;
     } else if (st.phase === "question" || st.phase === "locked") {
-      const k = st.askKey, sent = k ? (mine[k] != null ? mine[k] : P.pending[k]) : null;
+      const k = st.askKey, sent = k ? (mine[k] != null ? mine[k] : P.pending[k]) : P.last;
       if (st.phase === "locked" || sent != null) {
         const txt = sent === "~pass" ? "Pass used" : sent != null ? shown(st, sent) : "No answer";
-        body = `<div class="op-box ${sent === "~pass" ? "passd" : "lockd"}"><span class="op-kick">${st.phase === "locked" ? "Answers are in" : mine[k] != null ? "Locked in" : "Sending…"}</span>
-          <span class="op-ans">${esc(txt)}</span><p>${sent === "~pass" ? "You're safe this time. Watch the board." : st.phase === "locked" ? "Watch the board for the answer." : "Waiting for the others…"}</p></div>`;
-      } else body = input(st, me, esc);
+        const kick = st.drum ? "Here comes the answer…" : st.phase === "locked" ? "Answers are in" : mine[k] != null ? "Locked in" : "Sending…";
+        body = `<div class="op-box ${sent === "~pass" ? "passd" : "lockd"} ${st.drum ? "drum" : ""}"><span class="op-kick">${kick}</span>
+          <span class="op-ans">${esc(txt)}</span><p>${sent === "~pass" ? "You're safe in the club this time." : st.phase === "locked" ? "Watch the board." : "Waiting for the others…"}</p></div>`;
+      } else body = `<div class="op-worth top"><span>${club ? (worth >= 10 ? "Jackpot: <b>10 points</b> if you're right" : `Worth <b>${worth}</b> to you`) : "Worth <b>1</b> to you"}</span></div>` + input(st, me, esc);
+      if (k && sent != null) P.last = sent;
     } else if (st.phase === "reveal") {
-      const r = me ? me.r : null, wentNow = me && me.s === "out" && me.o === st.n - 1, fun = me && !wentNow && me.s !== "in";
-      if (!me) body = `<div class="op-box"><span class="op-kick">The answer</span><span class="op-ans">${esc(st.ans || "")}</span><p>You'll play along from the next question.</p></div>`;
-      else if (fun) body = `<div class="op-box"><span class="op-kick">For fun</span><span class="op-verdict">${r === "ok" ? "You'd have got it" : r === "none" ? "No answer" : "Not this one"}</span><p>The answer: <b>${esc(st.ans || "")}</b></p></div>`;
+      if (!me) body = `<div class="op-box"><span class="op-kick">The answer</span><span class="op-ans">${esc(st.ans || "")}</span><p>You'll join in from the next question.</p></div>`;
       else {
-        const good = me.s === "in", pass = r === "pass";
-        document.body.classList.add(good ? "op-good" : "op-bad");
-        body = `<div class="op-res ${good ? (pass ? "pass" : "ok") : "no"}">
-          <span class="op-verdict">${pass ? "Passed" : good ? "Still in!" : r === "none" ? "No answer" : "You're out"}</span>
-          <p>${pass ? "Your pass kept you safe." : good ? `${me.g} right so far.` : `The answer was <b>${esc(st.ans || "")}</b>.`}</p>
-          ${!good && me.a ? `<p class="small">You said ${esc(me.a)}</p>` : ""}
-          ${!good ? `<p class="small">Keep answering for fun.</p>` : ""}</div>`;
-        const key = st.gameId + st.n; if (!P.shown || P.shown !== key) { P.shown = key; vib(good ? [40, 40, 90] : [200]); }
+        const m = me.m, was = me.w, cls = m === "pass" ? "pass" : m === "ok" ? "ok" : was ? "no" : "miss";
+        const big = m === "pass" ? "Passed" : m === "ok" ? (was ? "Still in the club" : "Right!") : was ? "You've left the club" : m === "none" ? "No answer" : "Not this one";
+        const sub = m === "pass" ? "Your pass kept you in the club." : m === "ok" ? `<b class="plus">+${me.g}</b>` : was ? "You're in the crowd now: 1 point for every right answer from here." : `The answer was <b>${esc(st.ans || "")}</b>.`;
+        if (m !== "ok" && m !== "pass") document.body.classList.add("op-bad"); else document.body.classList.add("op-good");
+        body = `<div class="op-res ${cls}"><span class="op-verdict">${big}</span><p>${sub}</p>
+          ${m !== "ok" && was ? `<p class="small">The answer was <b>${esc(st.ans || "")}</b>${me.a ? ` · you said ${esc(me.a)}` : ""}</p>` : ""}
+          <p class="small">${me.t || 0} ${me.t === 1 ? "point" : "points"} so far</p></div>`;
+        const key = st.gameId + st.n + m; if (P.shown !== key) { P.shown = key; vib(m === "ok" || m === "pass" ? [40, 40, 90] : [200]); }
       }
     } else if (st.phase === "end") {
-      const won = me && me.s === "in";
-      body = `<div class="op-box ${won ? "won" : ""}"><span class="op-kick">${won ? "You're one of the few" : "Game over"}</span>
-        <span class="op-title">${won ? "You made it!" : me ? `${me.g} right` : "Thanks for watching"}</span>
-        <p>${won ? "All the way to the 1% question." : me && me.g ? `You reached the ${[90, 80, 70, 60, 50, 45, 40, 35, 30, 25, 20, 15, 10, 5, 1][me.g - 1]}% question.` : "Watch the board."}</p></div>`;
+      const won = me && me.c;
+      body = `<div class="op-box ${won ? "won" : ""}"><span class="op-kick">${won ? "You're one of the few" : "That's the 1%"}</span>
+        <span class="op-title">${me ? `${me.t || 0} points` : "Thanks for watching"}</span>
+        <p>${won ? "You stayed in the club all the way to the end." : me ? "Watch the board for the final scores." : ""}</p></div>`;
     } else body = `<div class="op-box"><span class="op-title">Only the Few</span><p>Watch the board.</p></div>`;
     app.innerHTML = c.top() + `<div class="op-wrap">${head}${body}</div>`;
     wire(app, c);
+  }
+  /* In the game the whole phone goes midnight navy, browser bar included, then back to Pip's paper after. */
+  function full(on) {
+    document.body.classList.toggle("op-on", on);
+    const m = document.querySelector('meta[name="theme-color"]');
+    if (m) { if (!m.dataset.paper) m.dataset.paper = m.content; m.content = on ? "#0D1024" : m.dataset.paper; }
   }
   function shown(st, v) {
     if (typeof v === "number" && st.kind === "mc" && st.opts) return `${"ABCD"[v]} · ${st.opts[v]}`;
@@ -104,5 +112,5 @@
       P.focus = null;
     };
   }
-  window.OnePctPhone = {render};
+  window.OnePctPhone = {render, off: () => full(false)};
 })();

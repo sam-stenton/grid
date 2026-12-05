@@ -114,6 +114,8 @@
   window.Sound = {
     /* "lobby" on the home page and in the join screen, "focus" during a game, null for silence */
     scene(name) { wanted = name; sceneSet = true; if (ctx) sync(); },
+    /* the audio context and master volume, for games that make their own music (js/onepct-music.js) */
+    audio() { if (!ensure()) return null; if (ctx.state === "suspended") ctx.resume().then(sync); return {ctx, master}; },
     sting(name) { if (!S().get("fx") || !ctx || ctx.state !== "running") return; if (SYNTH[name]) return synth(SYNTH[name]); if (FILES[name]) play(name); },
     /* a sample from Settings: ignores the switches, since the teacher asked to hear it */
     async preview(name) {
