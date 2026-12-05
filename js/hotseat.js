@@ -244,12 +244,10 @@
   }
   const chips = () => `<div class="hs-chips">${[`${clockLabel()}`, H.cfg.passes < 0 ? "Unlimited passes" : plural(H.cfg.passes, "pass").replace("passs", "passes"), "1 warning", H.cfg.points > 1 ? `${H.cfg.points} points a word` : "1 point a word"].map(c => `<span>${c}</span>`).join("")}</div>`;
   const clockLabel = () => H.cfg.time === 60 ? "1 minute" : H.cfg.time + " seconds";
-  const roundLine = () => `Round ${H.round} · turn ${H.ti + 1} of ${teams().length} · ${plural(left(), "word")} left`;
   function vReady() {
     const i = H.ti, T = teams();
     return `<section class="game fit hotseat hs-ready">
-      <p class="hs-meta">${roundLine()}</p>
-      <div class="hs-up" style="--tc:${tcol(i)}"><span class="eb">Next up</span><h1>${esc(T[i].name)}</h1>
+      <div class="hs-up" style="--tc:${tcol(i)}"><span class="hs-round-pill">Round ${H.round}</span><span class="eb">Next up</span><h1>${esc(T[i].name)}</h1>
         <p>Choose who goes in the hot seat. They sit with their back to the screen.</p>${chips()}</div>
       ${picsWaiting() ? `<button type="button" class="btn primary xl hs-go" disabled>Getting pictures ready…</button>` : `<button type="button" class="btn primary xl hs-go" id="hsBegin">Start the clock${keyHint("Space")}</button>`}
       <p class="hs-order">${T.map((t, j) => `<span class="${j === i ? "cur" : j < i ? "done" : ""}" style="--tc:${tcol(j)}">${esc(t.name)}</span>`).join("<i>→</i>")}</p>
@@ -274,10 +272,9 @@
         <small>${H.overlay === "end" ? "" : "The clock keeps running. A new word appears in 3 seconds."}</small></div></div></div>`;
     } else if (H.paused) over = `<div class="hs-over"><div class="hs-pop"><div><span class="eb">Paused</span><h2>Clock stopped at ${clock(ms)}</h2><p>Press P or the button to carry on.</p></div></div></div>`;
     return `<section class="game fit hotseat hs-play">
-      <p class="hs-meta">${roundLine()}</p>
       <div class="hs-main">
         <aside class="panel hs-side" style="--tc:${tcol(i)}">
-          <div class="hs-team"><span class="eb">In the hot seat</span><b>${esc(T[i].name)}</b></div>
+          <div class="hs-team"><div class="hs-teamtop"><span class="eb">In the hot seat</span><span class="hs-round-pill">Round ${H.round}</span></div><b>${esc(T[i].name)}</b></div>
           <div class="hs-stats">
             <div class="hs-row"><span>Got this turn</span><b class="hs-n">${t.got.length}${t.minus ? ` <em>−${t.minus}</em>` : ""}</b></div>
             ${t.points > 1 ? `<div class="hs-row sm"><span>Points a word</span><b>${t.points}</b></div>` : ""}

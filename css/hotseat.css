@@ -2,7 +2,6 @@
 .game.hotseat{max-width:1600px;width:100%}
 .hotseat .eb{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
 .hotseat kbd{margin-left:8px}
-.hs-meta{margin:0;text-align:right;font-size:14px;color:var(--muted);flex:0 0 auto}
 .hs-note{margin:0;font-size:14px;color:var(--muted);line-height:1.5}
 .hs-note.c{text-align:center}
 .hs-msg{margin:0;padding:10px 16px;border-radius:12px;background:var(--accent-soft);color:var(--ink);font-size:16px;font-weight:500}
@@ -44,11 +43,14 @@
 .hs-foot b{color:var(--ink);font-weight:600}
 .hs-startbtn{height:52px;padding:0 28px;font-size:17px;font-weight:700;border-radius:12px}
 
+.hs-round-pill{align-self:flex-start;padding:4px 12px;border-radius:999px;background:color-mix(in srgb,currentColor 16%,transparent);font-size:14px;font-weight:800;letter-spacing:.01em;white-space:nowrap}
+.hs-teamtop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+
 /* next team up */
 .hs-ready{align-items:center;justify-content:center}
-.hs-ready .hs-meta{align-self:stretch}
 .hs-up{width:min(820px,100%);background:var(--tc);color:var(--tci,#fff);border-radius:28px;padding:clamp(28px,5vh,48px) 48px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;box-shadow:0 18px 50px color-mix(in srgb,var(--tc) 30%,transparent)}
 .hs-up .eb{opacity:.85}
+.hs-up .hs-round-pill{align-self:center;font-size:16px;padding:6px 16px;margin-bottom:4px}
 .hs-up h1{margin:0;font-family:var(--display);font-size:clamp(56px,11vh,96px);font-weight:800;letter-spacing:-.02em;line-height:1;color:inherit}
 .hs-up p{margin:0;font-size:20px;line-height:1.4;opacity:.92}
 .hs-chips{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}

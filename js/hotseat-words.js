@@ -3,7 +3,7 @@
    tier: 1 easy (young children can describe it), 2 medium, 3 hard.
    picture: an emoji, drawn with Twemoji graphics (CC-BY 4.0) when they load; leave blank when no emoji really shows the word.
    tags: "drink" = alcoholic drink (left out in Family mode).
-   The Christmas bank includes every word from Sam's 2025 Christmas quiz. */
+   The Christmas bank started from every word in Sam's 2025 Christmas quiz; Sam culled it on 5 Dec 2026 (132 words out). */
 (function () {
   "use strict";
   const CHRISTMAS = `
@@ -20,7 +20,6 @@ Snowball|1
 Snowflake|1|❄️
 Star|1|⭐
 Angel|1|👼
-Bell|1|🔔
 Sledging|1|🛷
 Mince Pies|1|🥧
 Roast Turkey|1|🦃
@@ -46,11 +45,8 @@ Igloo|1
 Ice Skating|1|⛸️
 Hot Chocolate|1|☕
 Chocolate|1|🍫
-Christmas Cookies|1|🍪
 Wrapping Paper|1
 Ribbon|1|🎀
-Christmas Cracker|1
-Paper Crown|1|👑
 Roast Potatoes|1|🥔
 Gravy|1
 Pigs in Blankets|1
@@ -70,7 +66,6 @@ Rocking Horse|1
 Train Set|1|🚂
 Board Game|1|🎲
 Jigsaw|1|🧩
-New Bike|1|🚲
 Rudolph|1|🦌
 Donkey|1|🫏
 Sheep|1|🐑
@@ -87,8 +82,6 @@ Slippers|1
 Grotto|1
 Naughty List|1
 Chocolate Coins|1|🪙
-Satsuma|1|🍊
-Cheese|1|🧀
 Trifle|1
 Christmas Cake|1|🍰
 Pantomime|1|🎭
@@ -97,33 +90,22 @@ Gift Tags|1|🏷️
 Scissors|1|✂️
 Fairy|1|🧚
 Pine Cone|1
-Hedgehog|1|🦔
 Squirrel|1|🐿️
 Owl|1|🦉
-Fox|1|🦊
 Moon|1|🌙
-Drum|1|🥁
 Video Game|1|🎮
 Family|1|👪
-Grandma|1|👵
-Grandad|1|👴
-Baby|1|👶
-Puppy|1|🐶
-Kitten|1|🐱
 Wellies|1
 Gloves|1|🧤
 Coat|1|🧥
 Ear Muffs|1
 Marshmallows|1
-Christmas Party|1|🎉
-Balloon|1|🎈
 Dancing|1|💃
 Karaoke|1|🎤
 Midnight|1|🕛
 Ho Ho Ho!|1
 Merry Christmas|1
 Snowball Fight|1
-Snow Day|1
 Sleigh|1|🛷
 Bow|1|🎀
 Sellotape|1
@@ -133,11 +115,7 @@ Gold|1|🪙
 Sprouts|1
 Party Hat|1|🥳
 Christmas Eve|1
-Doll|1
-Teacher|1|🧑‍🏫
 Present Under the Tree|1|🎁
-Christmas Morning|1
-Thank You Letter|1
 Choir|1
 Bah Humbug!|2
 Gonk|2
@@ -153,7 +131,6 @@ Yule Log|2
 Christmas Hat|2
 Jack Frost|2
 Ebenezer Scrooge|2
-Naughty and Nice List|2|📜
 Saint Nicholas|2
 Santa Stop Here Sign|2
 Holly Wreath|2
@@ -168,8 +145,6 @@ Angel Gabriel|2
 Coca-Cola Advert|2
 King's Speech|2
 Bethlehem|2
-Chocolate Box|2
-Christmas Candles|2|🕯️
 A Christmas Carol|2
 Cinnamon|2
 Celebration|2|🎊
@@ -181,22 +156,15 @@ Santa's Grotto|2
 Twelve Days of Christmas|2
 Three Wise Men|2
 Mulled Wine|2|🍷|drink
-Manger Scene|2
-Cliff Richard|2
 New Year|2|🎆
 Bucks Fizz|2|🥂|drink
 Beer|2|🍺|drink
-Band Aid|2
 Buffet|2
 January Sales|2
-Children|2|🧒
-Tiny Tim|2
-TV Specials|2|📺
 Matchmakers|2
 Little Drummer Boy|2|🥁
 Five Gold Rings|2|💍
 Christmas Number One|2|🎵
-Mother Nature|2
 The Nightmare Before Christmas|2
 Garden Centre|2|🪴
 Frosty the Snowman|2|⛄
@@ -214,68 +182,45 @@ Chocolate Orange|2|🍫
 Leftovers|2
 Turkey Sandwich|2|🥪
 Boxing Day|2
-Boxing Day Walk|2|🥾
 Bubble and Squeak|2
 Charades|2
 Christmas Quiz|2|❓
 Secret Santa|2|🎅
 Stocking Filler|2
-Christingle|2|🍊
 Carol Service|2
 Nativity Play|2
 Elf on the Shelf|2
 Reindeer Food|2
 Magic Key|2|🗝️
-Sleigh Ride|2
 Black Ice|2
 Blizzard|2|🌨️
 Frostbite|2
-Snowdrift|2
 Frosty Morning|2
 Ice Rink|2|⛸️
 Skiing|2|⛷️
 Snowboarding|2|🏂
 Toboggan|2|🛷
-Hibernation|2
 Log Fire|2|🪵
 Mantelpiece|2
-Christmas Eve Box|2
 Unwrapping|2
-Batteries Not Included|2|🔋
-Self-Assembly|2|🪛
-Gift Receipt|2|🧾
 Gift Card|2|💳
 Christmas Shopping|2|🛍️
-Last Posting Date|2|📮
-Christmas Stamp|2
-Delivery Van|2|🚚
-Fake Tree|2
 Real Tree|2|🌲
 Pine Needles|2|🌲
 Fairy Lights|2
 Tangled Lights|2
-Lights Switch-On|2
 Brass Band|2|🎺
-Carol Concert|2
-Handbells|2|🔔
 Church Bells|2|🔔
 Halo|2|😇
-Shepherds|2
 Frankincense|2
 Innkeeper|2
-No Room at the Inn|2
 Joseph|2
 Lamb|2|🐑
-Ox|2|🐂
 Hay Bale|2
-Swaddling Clothes|2
 Shooting Star|2|🌠
-Comet|2|☄️
-The Snowman|2|⛄
 Home Alone|2
 The Polar Express|2|🚂
 Frozen|2
-Arthur Christmas|2
 Last Christmas|2
 Jingle Bells|2|🔔
 Silent Night|2
@@ -284,28 +229,21 @@ Deck the Halls|2
 Walking in the Air|2
 Let It Snow|2|❄️
 Winter Wonderland|2
-Little Donkey|2|🫏
-The Holly and the Ivy|2
 Driving Home for Christmas|2|🚗
 Rockin' Around the Christmas Tree|2|🎄
 Santa Claus Is Coming to Town|2
 Feliz Navidad|2
 Merry Xmas Everybody|2
 Fairytale of New York|2
-Ice Sculpture|2
 Snowplough|2
 Gritter Lorry|2
 Hot Water Bottle|2
 Hand Warmers|2
-Thermos Flask|2
 Northern Lights|2
 Lapland|2
 Husky Sled|2|🐕
 Snowmobile|2
 Yeti|2
-Mince Pie and Sherry|2||drink
-Wrapping Station|2
-Christmas Jumper Day|2
 Nut Roast|2|🥜
 Pavlova|2
 Pickled Onions|2|🧅
@@ -315,44 +253,22 @@ Smoked Salmon|2
 Gingerbread House|2|🏠
 Stollen|2
 Panettone|2
-Christmas Pudding on Fire|2|🔥
 Christmas Advert|2|📺
-Christmas Tree Farm|2|🌲
-Sat on Santa's Knee|2
-Re-gifting|2
 Wishlist|2|📝
 Cracker Joke|2
 Cracker Hat|2|👑
 Selection Box|2|🍫
-Chocolate Log|2
 Brandy Butter|3
 Figgy Pudding|3
-Sixpence in the Pudding|3|🪙
-Stir-up Sunday|3
 Myrrh|3
-Epiphany|3
 Twelfth Night|3
-Wassail|3
 Yuletide|3
 Advent|3
-Winter Solstice|3
-Census|3
-King Herod|3
 Poinsettia|3
 Ivy|3
 Nutmeg|3
-Cloves|3
-Mulled Cider|3||drink
-Hogmanay|3
 Auld Lang Syne|3
-First Footing|3
 Krampus|3
-Sinterklaas|3
-Saint Lucia|3
-Crib Service|3
-Nine Lessons and Carols|3
-Good King Wenceslas|3
-Feast of Stephen|3
 Turtle Doves|3|🕊️
 French Hens|3|🐔
 Calling Birds|3|🐦
@@ -364,25 +280,9 @@ Lords a-Leaping|3
 Pipers Piping|3
 Drummers Drumming|3|🥁
 Charles Dickens|3
-Bob Cratchit|3
-Jacob Marley|3|👻
 Ghost of Christmas Past|3|👻
-Ghost of Christmas Yet to Come|3|👻
-Sugar Plum Fairy|3
-Mouse King|3|🐭
-Tchaikovsky|3
-Hallelujah Chorus|3
-Prince Albert|3
-Advent Wreath|3
-Advent Candle|3|🕯️
-Hoar Frost|3
 Sleet|3
-Avalanche|3
 Arctic Circle|3
-Tundra|3
-Abominable Snowman|3
-Thermal Underwear|3
-Balaclava|3
 Goose|3|🪿
 Suet|3
 Mincemeat|3
@@ -393,66 +293,34 @@ Chutney|3|🫙
 Lebkuchen|3
 Advocaat|3||drink
 After Dinner Mints|3
-Bing Crosby|3
 Mariah Carey|3
 Michael Bublé|3
-Slade|3
-Wham!|3
 Miracle on 34th Street|3
-It's a Wonderful Life|3
 The Muppet Christmas Carol|3
 Hark the Herald Angels Sing|3
 O Little Town of Bethlehem|3
 O Come All Ye Faithful|3
-Ding Dong Merrily on High|3
-Wonderful Christmastime|3
-Stay Another Day|3
 Do They Know It's Christmas?|3
 Mistletoe and Wine|3
 Santa's Workshop|1
 Snowboots|1|🥾
-Chocolate Advent Calendar|1|📅
 Fake Snow|2
-Snow Spray|2
 Christmas Countdown|2|⏳
 Sledge Run|2|🛷
 Wise Man|2
 Star of Bethlehem|3|🌟
-Holly Berries|2
-Pine Tree Smell|2|🌲
 Christmas Crackers|2
-Christmas Hamper|3|🧺
-Christmas Card List|2|📝
-Hotel Bethlehem|3
-Office Christmas Party|2|🎉
-Christmas Lunch|2|🍽️
-Mistletoe Kiss|2|💋
-Christmas Lights Tour|2
 Glitter|2|✨
 Paper Chains|2
-Window Advent Calendar|3
-Christmas Tree Skirt|3
-Christmas Tree Stand|3
-Hanging Baubles|2
 Paper Snowflakes|2|❄️
-Christmas Elves|1|🧝
 Rudolph's Red Nose|1|🔴
 Mrs Claus|2
 Santa's Beard|1
 Santa's Belly|1
-Chimney Sweep|3
 Carol Singers|2|🎶
 Shepherd's Crook|3
-Christmas Morning Stocking|2|🧦
-Midnight Feast|2
-Christmas Telly|2|📺
 Christmas Film|2|🎬
-Queue at the Tills|2
-Christmas Jumper Competition|3
-Snowman's Carrot Nose|1|🥕
-Snowman's Scarf|1|🧣
 Coal|1
-Celebration Cake|2|🎂
 `;
 
   const GENERAL = `
