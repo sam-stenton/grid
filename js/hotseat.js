@@ -257,7 +257,7 @@
           <div class="panel hs-word ${low ? "low" : ""}" style="--tc:${tcol(i)}">
             <div class="hs-track"><div class="hs-bar ${low ? "low" : ""}" id="hsBar" style="width:${(100 * ms / (H.cfg.time * 1000)).toFixed(2)}%"></div></div>
             <div class="hs-top"><span class="hs-clock" id="hsClock">${clock(ms)}</span></div>
-            <div class="hs-w ${pic ? "has-pic" : ""}">${W ? `${pic ? `<img src="${esc(pic)}" alt="" class="hs-pic" onerror="this.remove()">` : ""}<div class="hs-text ${W.w.length > 22 ? "long" : W.w.length > 14 ? "mid" : ""}">${esc(W.w)}</div>` : ""}</div>
+            <div class="hs-w"><div class="hs-picslot">${W && pic ? `<img src="${esc(pic)}" alt="" class="hs-pic" onerror="this.remove()">` : ""}</div><div class="hs-textbox">${W ? `<div class="hs-text ${W.w.length > 22 ? "long" : W.w.length > 14 ? "mid" : ""}">${esc(W.w)}</div>` : ""}</div></div>
             ${over}
           </div>
           <div class="hs-btns">
