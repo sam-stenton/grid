@@ -143,6 +143,7 @@ h2{font-family:var(--display);font-weight:300;font-size:30px;line-height:1.05;ma
 .sk-foot b.one{color:var(--bad)} .sk-foot b.dbl{color:var(--good)}
 </style>
 <link rel="stylesheet" href="css/quiz-phone.css?v=2026-12-01a">
+<link rel="stylesheet" href="css/onepct-phone.css?v=2026-12-05a">
 <link rel="stylesheet" href="css/pip-phone.css?v=2026-12-04d">
 </head>
 <body>
@@ -155,6 +156,7 @@ h2{font-family:var(--display);font-weight:300;font-size:30px;line-height:1.05;ma
 <script src="js/chars.js?v=2026-12-01a"></script>
 <script src="js/live.js?v=2026-12-01a" defer></script>
 <script src="js/quiz-phone.js?v=2026-12-01a" defer></script>
+<script src="js/onepct-phone.js?v=2026-12-05a" defer></script>
 <script>
 document.addEventListener("DOMContentLoaded", () => {
   "use strict";
@@ -166,7 +168,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const S = {view: "form", code: (params.get("code") || store.get("code") || "").toUpperCase().slice(0, 4), name: store.get("name"), err: "", busy: false, state: null, me: null,
              card: null, marks: {}, draft: Array(9).fill(null), sel: 0, editing: false, pending: {}, flash: null, celebrated: {}, gameId: null, typed: "", shake: -1,
              style: "", ch: 0};
-  const GRID_VERSION = "2026-12-01a";
+  const GRID_VERSION = "2026-12-05a";
   const PRIZES = {line: ["a line", 1], corners: ["four corners", 2], full: ["a full house", 3]};
   const brand = `<div class="brand" aria-label="Pip"><svg class="pipmark" viewBox="0 0 64 64" aria-hidden="true"><rect class="t" x="2" y="2" width="60" height="60" rx="18"/><circle class="d1" cx="22" cy="22" r="6.5"/><circle class="d2" cx="42" cy="42" r="6.5"/></svg><span aria-hidden="true">pip</span></div>`;
   /* your character: pick a style (shapes, animals or symbols), then one of its eight (js/chars.js). Saved as "style:n". */
@@ -187,8 +189,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function render() {
     const app = $("#app");
-    document.body.classList.toggle("fit", S.view === "in" && !!S.state && (S.state.game === "bingo" || S.state.game === "skunk" || S.state.game === "quiz"));
+    document.body.classList.toggle("fit", S.view === "in" && !!S.state && (S.state.game === "bingo" || S.state.game === "skunk" || S.state.game === "quiz" || S.state.game === "onepct"));
     if (!(S.view === "in" && S.state && S.state.game === "quiz")) document.body.classList.remove("qp-ok", "qp-no");
+    if (!(S.view === "in" && S.state && S.state.game === "onepct")) document.body.classList.remove("op-good", "op-bad");
     if (S.view === "form") {
       const ch = S.code.padEnd(4).split("");
       app.innerHTML = `${brand}<h1>Jump in</h1>
@@ -217,6 +220,8 @@ document.addEventListener("DOMContentLoaded", () => {
       renderBingo(app);
     } else if (S.view === "in" && S.state && S.state.game === "skunk") {
       renderSkunk(app);
+    } else if (S.view === "in" && S.state && S.state.game === "onepct" && window.OnePctPhone) {
+      OnePctPhone.render(app, {S, Live, esc, render, top: quizTop});
     } else if (S.view === "in" && S.state && S.state.game === "quiz" && window.QuizPhone) {
       QuizPhone.render(app, {S, Live, esc, ordinal, render, top: quizTop});
     } else if (S.view === "in") {
@@ -402,7 +407,7 @@ document.addEventListener("DOMContentLoaded", () => {
         S.state = st; celebrate(); if (S.view === "in") render();
       });
       Live.player.onCard(c => { S.card = c ? [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => c[i]) : null; if (S.view === "in") render(); });
-      Live.player.onAnswers(a => { S.answers = a || {}; if (S.view === "in" && S.state && S.state.game === "quiz") render(); });
+      Live.player.onAnswers(a => { S.answers = a || {}; if (S.view === "in" && S.state && (S.state.game === "quiz" || S.state.game === "onepct")) render(); });
       Live.player.onMarks(m => { S.marks = m || {}; Object.keys(S.pending).forEach(i => { if (S.marks[i]) delete S.pending[i]; }); if (S.view === "in") render(); });
     } catch (e) { S.busy = false; S.err = auto && e.message === "no-room" ? "" : errText(e); S.view = "form"; render(); }
   }

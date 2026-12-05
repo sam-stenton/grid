@@ -1,0 +1,44 @@
+/* Pip · Only the Few on a phone (js/onepct-phone.js). A dark stage panel under Pip's top bar, gold for the show. */
+.op-wrap{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:22px;background:radial-gradient(ellipse 90% 50% at 50% -10%,rgba(229,182,90,.2),transparent 65%),#11152F;color:#F4F1E8}
+.op-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.op-lv{font-weight:800;font-size:17px;color:#F4D58D}
+.op-tags{display:flex;gap:6px;flex-wrap:wrap}
+.op-tag{padding:4px 10px;border-radius:999px;font-size:12.5px;font-weight:800;background:rgba(255,255,255,.08);color:#C9CBE0}
+.op-tag.in{background:rgba(95,216,154,.16);color:#8CEBB8}
+.op-tag.pass{border:1.5px dashed rgba(229,182,90,.7);background:none;color:#F4D58D}
+.op-tag.used{color:#8E91AE;text-decoration:line-through}
+.op-tag.out{background:rgba(255,122,132,.14);color:#FFB3BA}
+.op-box{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:16px}
+.op-box p{margin:0;color:#B9BBD3;font-size:16px;line-height:1.45}
+.op-box p b{color:#fff}
+.op-kick{font-size:12.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#E5B65A}
+.op-title{font-size:clamp(34px,10vw,46px);font-weight:800;letter-spacing:-.03em;color:#FFF3D2}
+.op-big{font-size:20px!important;color:#F4F1E8!important}
+.op-ans{font-size:clamp(28px,9vw,40px);font-weight:800;letter-spacing:.01em;color:#fff;word-break:break-word}
+.op-box.lockd .op-ans{color:#F4D58D}
+.op-box.passd{border:2px dashed rgba(229,182,90,.6);border-radius:18px}
+.op-box.won .op-title{background:linear-gradient(180deg,#FFF3D2,#E5B65A);-webkit-background-clip:text;background-clip:text;color:transparent}
+.op-verdict{font-size:clamp(34px,10vw,48px);font-weight:800;letter-spacing:-.02em}
+.op-clock{width:min(60vw,240px);height:auto}
+.op-clock circle{fill:#FFE6A6;filter:drop-shadow(0 0 4px rgba(255,214,120,.9))}
+.op-clock text{fill:#F4D58D;font:800 60px var(--display)}
+.op-mc{flex:1;min-height:0;display:grid;gap:10px;grid-auto-rows:minmax(0,1fr)}
+.op-mc button{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:16px;border:1.5px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#F4F1E8;font:700 19px var(--body);text-align:left;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .08s,background .1s}
+.op-mc button:active{transform:scale(.97);background:rgba(229,182,90,.18)}
+.op-mc b{flex:0 0 auto;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(229,182,90,.18);color:#F4D58D;font-size:20px}
+.op-mc span{min-width:0;overflow-wrap:anywhere}
+.op-type{display:flex;flex-direction:column;gap:10px;margin-top:auto;margin-bottom:auto}
+.op-type label{font-size:14px;font-weight:700;color:#B9BBD3}
+.op-type input{height:62px;border-radius:14px;border:1.5px solid rgba(229,182,90,.5);background:#0B0E22;color:#fff;font:800 26px var(--display);letter-spacing:.04em;text-align:center;padding:0 12px}
+.op-type input:focus{outline:none;border-color:#F2CF7F;box-shadow:0 0 0 3px rgba(229,182,90,.25)}
+.op-type .go{height:54px;background:linear-gradient(180deg,#F2CF7F,#D9A441);color:#241A05;border:0;font-size:18px;font-weight:800}
+.op-pass{height:50px;border-radius:14px;border:2px dashed rgba(229,182,90,.7);background:transparent;color:#F4D58D;font:800 16px var(--body)}
+.op-pass.arm{border-style:solid;background:rgba(229,182,90,.18)}
+.op-flash{margin:0;text-align:center;color:#FFB3BA;font-size:15px}
+.op-res{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;border-radius:18px;padding:20px;animation:opPop .45s cubic-bezier(.2,1.4,.4,1)}
+.op-res.ok{background:#12422F;color:#E9FFF4}
+.op-res.pass{background:#3D3112;color:#FFF1C9}
+.op-res.no{background:#43171F;color:#FFECEE}
+.op-res p{margin:0;font-size:17px;opacity:.92}
+.op-res p.small{font-size:15px;opacity:.75}
+@keyframes opPop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}

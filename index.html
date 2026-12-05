@@ -15,6 +15,9 @@
 <script src="js/hotseat-words.js?v=2026-12-05f"></script>
 <script src="js/hotseat-pics.js?v=2026-12-05a"></script>
 <script src="js/hotseat.js?v=2026-12-05f"></script>
+<script src="js/onepct-questions.js?v=2026-12-05a"></script>
+<script src="js/onepct-art.js?v=2026-12-05a"></script>
+<script src="js/onepct.js?v=2026-12-05a"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect x=%272%27 y=%272%27 width=%2760%27 height=%2760%27 rx=%2718%27 fill=%27%234547C2%27/%3E%3Ccircle cx=%2722%27 cy=%2722%27 r=%276.5%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2742%27 cy=%2742%27 r=%276.5%27 fill=%27%23F5A524%27/%3E%3C/svg%3E">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
@@ -660,6 +663,7 @@ svg.argand .preview{stroke-dasharray:8 6;fill-opacity:.45}
 <link rel="stylesheet" href="css/quiz.css?v=2026-12-01a">
 <link rel="stylesheet" href="css/pip.css?v=2026-12-04d">
 <link rel="stylesheet" href="css/hotseat.css?v=2026-12-05f">
+<link rel="stylesheet" href="css/onepct.css?v=2026-12-05a">
 </head>
 <body>
 <header class="topbar">
@@ -2754,6 +2758,7 @@ const GAMES = {
   hilo:      {title: "Higher or Lower", render: renderHiLo, glyph: "↕", levels: ["g", "a", "f"], doors: ["classroom"], kind: "show", blurb: "Is the next card higher or lower? Estimate √200, e^π or sinh 3 against the clock, with no calculators. Keep the streak going.", time: "10 min"},
   quiz:      {title: "Quiz", render: root => window.GridQuiz ? GridQuiz.render(root) : (root.innerHTML = '<p class="hint">The quiz didn\'t load. Refresh the page.</p>'), glyph: "◆", levels: ["a"], doors: ["classroom", "party", "christmas"], kind: "show", blurb: "Multiple choice on phones. The question goes on the board, phones show four coloured shapes, and the fastest right answers score most. Leaderboard, podium and a summary of who missed what.", time: "10–15 min"},
   hotseat:   {title: "Hot Seat", render: root => window.HotSeat ? HotSeat.render(root) : (root.innerHTML = '<p class="hint">Hot Seat didn\'t load. Refresh the page.</p>'), glyph: "★", levels: ["g", "a", "f"], doors: ["party", "christmas"], kind: "show", blurb: "One player sits with their back to the screen while their team describes the words. Christmas and general word banks, passes, a rule-break warning and as many rounds as you like.", time: "5 min a round"},
+  onepct:    {title: "Only the Few", render: root => window.OnePct ? OnePct.render(root) : (root.innerHTML = '<p class="hint">Only the Few didn\'t load. Refresh the page.</p>'), glyph: "%", levels: ["g", "a", "f"], doors: ["party", "christmas"], kind: "show", blurb: "Fifteen puzzles, from the one 90% of people get right down to the one only 1% can. Get one wrong and you're out, with one pass each. Four Christmas sets, played on phones or on paper.", time: "20 min a set"},
   clues:     {title: "Clue Countdown", render: renderClues, glyph: "5", levels: ["g", "a", "f"], doors: ["classroom"], kind: "show", blurb: "A mystery number, shape or idea with five clues, from hardest to easiest. Buzz in early for five points, but a wrong guess puts you out.", time: "3 min a mystery"},
 };
 const SOON = [
@@ -2769,6 +2774,17 @@ if (window.HotSeat) HotSeat.init({
   teams: () => teams, teamMode: () => teamMode, onlineOn: () => onlineOn,
   bank: () => lastShelf === "#christmas" ? "christmas" : lastShelf === "#party" ? "general" : (inChristmasSeason() ? "christmas" : "general"),   // the word bank follows the door you came through
   setKey: fn => { keyHandler = fn; }, isCurrent: () => current === "hotseat", rerender: () => rerender(),
+});
+/* js/onepct.js runs Only the Few; it reaches the rest of Pip only through this. */
+if (window.OnePct) OnePct.init({
+  $, esc, store, ordinal, AV, PHONE, TC,
+  get live() { return liveSess; }, get online() { return online; }, get onlineOn() { return onlineOn; },
+  awardPlayer, award: (i, pts) => award(i, pts), teams: () => teams, teamMode: () => teamMode,
+  hostSetState: obj => hostSetState(obj), clearGame: () => Live.host.clearGame(), onAnswers: cb => Live.host.onAnswers(cb),
+  setKey: fn => { keyHandler = fn; }, isCurrent: () => current === "onepct", rerender: () => rerender(),
+  stopOthers: () => { if (pb.on) pbStop(); if (pk.on) pkStop(); },
+  openLive: () => liveOpen(),
+  reduceMotion: () => reduced || !!(window.GridSettings && GridSettings.reduceMotion()),
 });
 /* js/quiz.js runs the Quiz; it reaches the rest of the Grid only through this. */
 if (window.GridQuiz) GridQuiz.init({
@@ -2812,10 +2828,11 @@ const GLOOK = {
   rule: ["graph", "#3E9A6C", "Probe the hidden function."], argand: ["target", "#8A67C0", "Sink ships with loci."],
   wall: ["wall", "#D97092", "Sixteen tiles, four groups."], hex: ["hex", "#D9A441", "Race across the board."],
   pointless: ["zero", "#3A93A6", "The rarer the answer, the better."], hilo: ["updown", "#3E9A6C", "Estimate against the clock."],
-  quiz: ["quiz", "#4547C2", "Questions on every phone."], hotseat: ["seat", "#D97092", "Describe it, don't say it."], clues: ["clue", "#E2734F", "Guess early for more points."],
+  quiz: ["quiz", "#4547C2", "Questions on every phone."], hotseat: ["seat", "#D97092", "Describe it, don't say it."], onepct: ["pct", "#C99A3E", "One wrong answer and you're out."], clues: ["clue", "#E2734F", "Guess early for more points."],
 };
 const SOON_ICON = {"Grid Blast": "blast", "Sketch It": "pen", "Picture Phrase": "quote", "Christmas quiz night": "star", "The Great Elf Game": "coin"};
 const GICON = {
+  pct: '<circle cx="16" cy="16" r="10" fill="none" stroke="#fff" stroke-width="2.4" stroke-dasharray="1.2 3.6" stroke-linecap="round"/><path d="M12.5 19.5L19.5 12.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="12.6" cy="12.6" r="1.9" fill="#fff"/><circle cx="19.4" cy="19.4" r="1.9" fill="#fff"/>',
   die: '<rect x="7" y="7" width="18" height="18" rx="4" fill="none" stroke="#fff" stroke-width="2.4"/><circle cx="12" cy="12" r="1.8" fill="#fff"/><circle cx="16" cy="16" r="1.8" fill="#fff"/><circle cx="20" cy="20" r="1.8" fill="#fff"/>',
   die2: '<rect x="7" y="7" width="18" height="18" rx="4" fill="none" stroke="#fff" stroke-width="2.4"/><circle cx="12" cy="12" r="1.8" fill="#fff"/><circle cx="20" cy="12" r="1.8" fill="#fff"/><circle cx="12" cy="20" r="1.8" fill="#fff"/><circle cx="20" cy="20" r="1.8" fill="#fff"/>',
   pig: '<path d="M9 22L16 8L23 22Z" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><circle cx="16" cy="18" r="1.8" fill="#fff"/>',
@@ -3053,7 +3070,7 @@ async function liveBegin(prefer) {
     Object.assign(liveSess, {code, status: "on", players: {}, points: {}});
     store.set("liveCode", code);
     onlineOn = true; applyMode();
-    Live.host.onPlayers(p => { liveNoteJoins(p); liveSess.players = p; placeNewPlayers(); liveRenderPlayers(); liveRenderBtn(); renderScoreboard(); teamDlgRender(); pbRefresh(); pkRefresh(); if (window.GridQuiz) GridQuiz.onPlayers(); });
+    Live.host.onPlayers(p => { liveNoteJoins(p); liveSess.players = p; placeNewPlayers(); liveRenderPlayers(); liveRenderBtn(); renderScoreboard(); teamDlgRender(); pbRefresh(); pkRefresh(); if (window.GridQuiz) GridQuiz.onPlayers(); if (window.OnePct) OnePct.onPlayers(); });
     pushTeams(); renderScoreboard(); rerender();
   } catch (e) { liveSess.status = "idle"; liveSess.err = liveErrText(e); store.set("liveCode", null); }
   if (!$("#liveDlg").hidden) liveRenderDlg(); else liveRenderBtn();
@@ -3109,7 +3126,7 @@ function pbNewGame() {
   pb.winners = {}; pb.gameId = uid(); pb.cards = {}; pb.marks = {}; pb.stopArmed = false;
   if (window.Live && liveSess.code) Live.host.clearGame().then(pbWriteState);
 }
-const GRID_VERSION = "2026-12-01a";   // phones on an older copy of join.html reload when this changes
+const GRID_VERSION = "2026-12-05a";   // phones on an older copy of join.html reload when this changes
 function pbWriteState() {
   if (!pb.on || !window.Live || !liveSess.code) return;
   const D = bingoDist(), n = bingo.rolls.length;
@@ -3228,6 +3245,7 @@ function route() {
   clearTimers(); keyHandler = null; onAwarded = null; $("#app").onclick = null; $("#app").onkeydown = null; bingo.busy = false; bingo.skip = null; bingoStop(); skunk.busy = false;
   if (id === "wall" && wall.phase === "playing") wall.phase = "ready";
   if (window.HotSeat && current === "hotseat" && id !== "hotseat") HotSeat.leave();   // leaving starts Hot Seat fresh next time
+  if (window.OnePct && current === "onepct" && id !== "onepct") { OnePct.leave(); document.body.classList.remove("of-on"); }
   current = GAMES[id] ? id : "";
   currentView = current ? "" : (VIEWS[id] ? id : (id.startsWith("classroom") ? "classroom" : ""));
   if (!current && currentView) lastShelf = "#" + currentView;
