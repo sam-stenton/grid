@@ -6,7 +6,7 @@
 <title>Pip</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Monoton&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#F6F5F1">
 <script src="js/settings.js?v=2026-12-05b"></script>
 <script src="js/chars.js?v=2026-12-01a"></script>
@@ -14,7 +14,9 @@
 <script src="js/quiz.js?v=2026-12-01a"></script>
 <script src="js/hotseat-words.js?v=2026-12-05f"></script>
 <script src="js/hotseat-pics.js?v=2026-12-05a"></script>
-<script src="js/hotseat.js?v=2026-12-05f"></script>
+<script src="js/hotseat.js?v=2026-12-06a"></script>
+<script src="js/tenlights-cats.js?v=2026-12-06a"></script>
+<script src="js/tenlights.js?v=2026-12-06a"></script>
 <script src="js/onepct-questions.js?v=2026-12-05b"></script>
 <script src="js/onepct-art.js?v=2026-12-05b"></script>
 <script src="js/onepct-music.js?v=2026-12-05g"></script>
@@ -457,6 +459,20 @@ svg.plot text{fill:var(--muted);font-family:var(--body);font-size:12px}
 .sb-team input:hover,.sb-team input:focus{border-bottom-color:var(--muted);outline:none}
 .sb-team .sc{font-family:var(--display);font-weight:900;font-size:40px;line-height:1;font-variant-numeric:tabular-nums}
 .sb-team .pm{display:flex;gap:4px}
+.gcard .art.boxed{background:none;overflow:hidden;display:block}
+.boxart{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.6vh,16px)}
+.tl-boxart{background:#0C1030}
+.hs-boxart{background:#0E1024;overflow:hidden;gap:clamp(6px,1vh,10px)}
+.hs-boxart .c{position:absolute;top:-10px;left:50%;width:70%;height:115%;transform:translateX(-50%);background:linear-gradient(180deg,rgba(255,196,80,.34),rgba(255,196,80,0));clip-path:polygon(40% 0,60% 0,100% 100%,0 100%)}
+.hs-boxart svg{position:relative;height:42%;width:auto}
+.hs-boxart .l{position:relative;font-family:'Anton',sans-serif;font-size:clamp(24px,2.5vw,38px);letter-spacing:3px;color:#FFC450;line-height:1}
+.tl-boxart .w{position:absolute;top:0;left:0;width:100%;height:40px}
+.tl-boxart .b{display:flex;gap:clamp(7px,.9vw,12px);margin-top:-6px}
+.tl-boxart i{display:block;width:clamp(12px,1.3vw,18px);height:clamp(16px,1.75vw,24px);border-radius:50% 50% 46% 46%;background:var(--c);box-shadow:0 0 10px 2px color-mix(in srgb,var(--c) 55%,transparent)}
+.tl-boxart .l{font-family:'Monoton',sans-serif;font-size:clamp(22px,2.4vw,36px);color:#FFE08A;letter-spacing:.06em;text-shadow:0 0 10px rgba(255,200,80,.6)}
+.sc-edit{border:0;background:none;color:inherit;padding:0 4px;border-radius:8px;cursor:text}
+.sc-edit:hover{background:color-mix(in srgb,var(--tc) 16%,transparent)}
+.sc-in{width:4.2ch;font:inherit;font-family:var(--num,inherit);font-weight:800;font-size:22px;text-align:right;border:2px solid var(--tc);border-radius:8px;background:var(--surface);color:var(--ink);padding:0 4px}
 .sb-team .pm button{width:32px;height:32px;border:2px solid var(--ink);border-radius:8px;background:var(--surface);font-weight:700;padding:0}
 .sb-tools{display:flex;flex-direction:column;gap:6px;justify-content:center;padding-left:10px;border-left:2px solid var(--line);flex:0 0 auto}
 .sb-tools .row{display:flex;gap:6px;align-items:center;font-size:14px;font-weight:700}
@@ -663,7 +679,8 @@ svg.argand .preview{stroke-dasharray:8 6;fill-opacity:.45}
 <link rel="stylesheet" href="css/maths.css?v=2026-11-30d">
 <link rel="stylesheet" href="css/quiz.css?v=2026-12-01a">
 <link rel="stylesheet" href="css/pip.css?v=2026-12-05b">
-<link rel="stylesheet" href="css/hotseat.css?v=2026-12-05f">
+<link rel="stylesheet" href="css/hotseat.css?v=2026-12-06a">
+<link rel="stylesheet" href="css/tenlights.css?v=2026-12-06a">
 <link rel="stylesheet" href="css/onepct.css?v=2026-12-05g">
 </head>
 <body>
@@ -896,7 +913,7 @@ function renderScoreboard() {
   sb.innerHTML = teams.map((t, i) => `
     <div class="sb-team" style="--tc:${TC[i]}" data-i="${i}">
       <input id="tn${i}" value="${esc(t.name)}" aria-label="Name of team ${i + 1}" maxlength="24">
-      <span class="sc" id="ts${i}">${minus(t.score)}</span>
+      <button type="button" class="sc sc-edit" id="ts${i}" data-edit="${i}" title="Click to type a score" aria-label="${esc(t.name)} score ${t.score}. Click to type a score">${minus(t.score)}</button>
       <span class="pm"><button type="button" data-pm="-1" data-i="${i}" aria-label="Take a point from ${esc(t.name)}">−</button><button type="button" data-pm="1" data-i="${i}" aria-label="Give a point to ${esc(t.name)}">+</button></span>
     </div>`).join("") + `
     <div class="sb-tools">
@@ -921,8 +938,27 @@ $("#scoreboard").addEventListener("input", e => {
   if (m) { teams[+m[1]].name = e.target.value || "Team " + (+m[1] + 1); saveTeams(); }
 });
 $("#scoreboard").addEventListener("change", e => { if (/^tn\d$/.test(e.target.id)) rerender(); });
+/* Type a score: click a team's score, then type a new total (12) or an amount to add (+5, -3) and press Enter.
+   It goes through award(), so in online team play each member's points change by the same amount. */
+function editScore(b) {
+  const i = +b.dataset.edit; if (!teams[i]) return;
+  const inp = document.createElement("input");
+  inp.type = "text"; inp.inputMode = "numeric"; inp.className = "sc-in"; inp.value = teams[i].score;
+  inp.setAttribute("aria-label", `New score for ${teams[i].name}, or +5 to add`);
+  b.replaceWith(inp); inp.focus(); inp.select();
+  let done = false;
+  const finish = ok => {
+    if (done) return; done = true;
+    const v = inp.value.trim().replace(/\u2212/g, "-"), m = v.match(/^([+-]?)\s*(\d{1,4})$/);
+    if (ok && m) { const n = +m[2], delta = m[1] === "+" ? n : m[1] === "-" ? -n : n - teams[i].score; if (delta) award(i, delta); }
+    renderScoreboard();
+  };
+  inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") finish(true); if (e.key === "Escape") finish(false); });
+  inp.addEventListener("blur", () => finish(true));
+}
 $("#scoreboard").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.edit != null) { editScore(b); return; }
   if (b.dataset.pm) { award(+b.dataset.i, +b.dataset.pm); return; }
   if (onlineOn) return onlineBoardClick(b);
   if (b.id === "tHide" || b.id === "tShow") { teamMode = offlineTeamMode = b.id === "tShow"; store.set("teamMode", teamMode); renderScoreboard(); rerender(); return; }
@@ -986,7 +1022,7 @@ function renderOnlineBoard(sb) {
       return `<div class="sb-p ${r <= 3 && p > 0 ? "r" + r : ""} ${shownPts[id] != null && p > shownPts[id] ? "up" : ""} ${P[id].online === false ? "off" : ""}"><span class="rk">${p > 0 ? (tie ? "=" : "") + ordinal(r) : "–"}</span>${AV(P[id], id, 20)}<b>${esc(P[id].name || "?")}</b><span class="sc">${p}</span></div>`; }).join("")}</div>`;
   } else {
     body = online.teams.map((t, i) => { const m = membersOf(i);
-      return `<div class="sb-oteam" style="--tc:${TC[i]}" data-i="${i}"><span class="tn">${esc(t.name)}</span><span class="sc">${minus(t.score)}</span><span class="mem">${m.length ? m.map(id => esc(P[id].name || "?")).join(", ") : "Nobody yet"}</span><span class="pm"><button type="button" data-pm="1" data-i="${i}" aria-label="Give ${esc(t.name)} a point (each player gets one too)">+</button><button type="button" data-pm="-1" data-i="${i}" aria-label="Take a point from ${esc(t.name)}">−</button></span></div>`; }).join("");
+      return `<div class="sb-oteam" style="--tc:${TC[i]}" data-i="${i}"><span class="tn">${esc(t.name)}</span><button type="button" class="sc sc-edit" data-edit="${i}" title="Click to type a score" aria-label="${esc(t.name)} score ${t.score}. Click to type a score">${minus(t.score)}</button><span class="mem">${m.length ? m.map(id => esc(P[id].name || "?")).join(", ") : "Nobody yet"}</span><span class="pm"><button type="button" data-pm="1" data-i="${i}" aria-label="Give ${esc(t.name)} a point (each player gets one too)">+</button><button type="button" data-pm="-1" data-i="${i}" aria-label="Take a point from ${esc(t.name)}">−</button></span></div>`; }).join("");
   }
   sb.innerHTML = body + tools;
   const up = sb.querySelectorAll(".sb-p.up"); if (up.length) setTimeout(() => up.forEach(e => e.classList.remove("up")), 900);
@@ -2757,8 +2793,9 @@ const GAMES = {
   hex:       {title: "Blockbusters", render: renderBlock, glyph: "⬡", levels: ["g", "a", "f"], doors: ["classroom"], kind: "show", blurb: "Two teams race across a hexagon board of key-word questions, one side to side, the other top to bottom. Write your own questions too.", time: "15 min"},
   pointless: {title: "Pointless", render: renderPointless, glyph: "0", levels: ["g", "a", "f"], doors: ["classroom"], kind: "show", blurb: "Questions with lots of right answers. Teams score most for a correct answer nobody else thought of, then see every answer they missed.", time: "5 min a question"},
   hilo:      {title: "Higher or Lower", render: renderHiLo, glyph: "↕", levels: ["g", "a", "f"], doors: ["classroom"], kind: "show", blurb: "Is the next card higher or lower? Estimate √200, e^π or sinh 3 against the clock, with no calculators. Keep the streak going.", time: "10 min"},
-  quiz:      {title: "Quiz", render: root => window.GridQuiz ? GridQuiz.render(root) : (root.innerHTML = '<p class="hint">The quiz didn\'t load. Refresh the page.</p>'), glyph: "◆", levels: ["a"], doors: ["classroom", "party", "christmas"], kind: "show", blurb: "Multiple choice on phones. The question goes on the board, phones show four coloured shapes, and the fastest right answers score most. Leaderboard, podium and a summary of who missed what.", time: "10–15 min"},
+  quiz:      {title: "Quiz", render: root => window.GridQuiz ? GridQuiz.render(root) : (root.innerHTML = '<p class="hint">The quiz didn\'t load. Refresh the page.</p>'), glyph: "◆", levels: ["a"], doors: ["classroom"], kind: "show", blurb: "Multiple choice on phones. The question goes on the board, phones show four coloured shapes, and the fastest right answers score most. Leaderboard, podium and a summary of who missed what.", time: "10–15 min"},
   hotseat:   {title: "Hot Seat", render: root => window.HotSeat ? HotSeat.render(root) : (root.innerHTML = '<p class="hint">Hot Seat didn\'t load. Refresh the page.</p>'), glyph: "★", levels: ["g", "a", "f"], doors: ["party", "christmas"], kind: "show", blurb: "One player sits with their back to the screen while their team describes the words. Christmas and general word banks, passes, a rule-break warning and as many rounds as you like.", time: "5 min a round"},
+  tenlights: {title: "Ten Lights", render: root => window.TenLights ? TenLights.render(root) : (root.innerHTML = '<p class="hint">Ten Lights didn\'t load. Refresh the page.</p>'), glyph: "✦", levels: ["g", "a", "f"], doors: ["party", "christmas"], kind: "show", blurb: "Name all ten answers before the clock runs out. Each light moves your pin along a string of fairy lights, with Surge, Power cut and Call it spaces on the way. Answers are ticked on a phone.", time: "30–45 min"},
   onepct:    {title: "Only the Few", render: root => window.OnePct ? OnePct.render(root) : (root.innerHTML = '<p class="hint">Only the Few didn\'t load. Refresh the page.</p>'), glyph: "%", levels: ["g", "a", "f"], doors: ["party", "christmas"], kind: "show", blurb: "Fifteen puzzles, from the one 90% of people get right down to the one only 1% can. Get one wrong and you're out, with one pass each. Four Christmas sets, played on phones or on paper.", time: "20 min a set"},
   clues:     {title: "Clue Countdown", render: renderClues, glyph: "5", levels: ["g", "a", "f"], doors: ["classroom"], kind: "show", blurb: "A mystery number, shape or idea with five clues, from hardest to easiest. Buzz in early for five points, but a wrong guess puts you out.", time: "3 min a mystery"},
 };
@@ -2766,6 +2803,7 @@ const SOON = [
   {title: "Grid Blast", glyph: "✸", doors: ["party"], blurb: "A Bomberman-style arena on the board. Phones are the controllers: move, drop a bomb, last one standing wins."},
   {title: "Sketch It", glyph: "✎", doors: ["party", "christmas"], blurb: "One player draws on their phone and the drawing appears on the board while everyone else guesses."},
   {title: "Picture Phrase", glyph: "❝", doors: ["party", "christmas"], blurb: "Tiles peel away from a picture of a hidden saying. Guess it early for more points."},
+  {title: "Quiz", glyph: "◆", doors: ["party", "christmas"], blurb: "Multiple choice on every phone, with a racing leaderboard. Party and Christmas questions are still being written."},
   {title: "Christmas quiz night", glyph: "★", doors: ["christmas"], blurb: "Line up rounds from any game and keep one scoreboard running all night, with a leaderboard at the interval."},
   {title: "The Great Elf Game", glyph: "£", doors: ["christmas", "classroom"], kind: "maths", blurb: "Money, percentages and probability, with event cards like the Tax Man and the Strike."},
 ];
@@ -2775,6 +2813,17 @@ if (window.HotSeat) HotSeat.init({
   teams: () => teams, teamMode: () => teamMode, onlineOn: () => onlineOn,
   bank: () => lastShelf === "#christmas" ? "christmas" : lastShelf === "#party" ? "general" : (inChristmasSeason() ? "christmas" : "general"),   // the word bank follows the door you came through
   setKey: fn => { keyHandler = fn; }, isCurrent: () => current === "hotseat", rerender: () => rerender(),
+});
+/* js/tenlights.js runs Ten Lights; it reaches the rest of Pip only through this. */
+if (window.TenLights) TenLights.init({
+  $, esc, store, TC,
+  get live() { return liveSess; }, get online() { return online; }, get onlineOn() { return onlineOn; },
+  award: (i, pts) => award(i, pts), teams: () => teams, teamMode: () => teamMode,
+  hostSetState: obj => hostSetState(obj), clearGame: () => Live.host.clearGame(), onAnswers: cb => Live.host.onAnswers(cb),
+  setKey: fn => { keyHandler = fn; }, isCurrent: () => current === "tenlights", rerender: () => rerender(),
+  stopOthers: () => { if (pb.on) pbStop(); if (pk.on) pkStop(); },
+  openLive: () => liveOpen(),
+  reduceMotion: () => reduced || !!(window.GridSettings && GridSettings.reduceMotion()),
 });
 /* js/onepct.js runs Only the Few; it reaches the rest of Pip only through this. */
 if (window.OnePct) OnePct.init({
@@ -2830,9 +2879,9 @@ const GLOOK = {
   rule: ["graph", "#3E9A6C", "Probe the hidden function."], argand: ["target", "#8A67C0", "Sink ships with loci."],
   wall: ["wall", "#D97092", "Sixteen tiles, four groups."], hex: ["hex", "#D9A441", "Race across the board."],
   pointless: ["zero", "#3A93A6", "The rarer the answer, the better."], hilo: ["updown", "#3E9A6C", "Estimate against the clock."],
-  quiz: ["quiz", "#4547C2", "Questions on every phone."], hotseat: ["seat", "#D97092", "Describe it, don't say it."], onepct: ["pct", "#C99A3E", "One wrong answer and you're out."], clues: ["clue", "#E2734F", "Guess early for more points."],
+  quiz: ["quiz", "#4547C2", "Questions on every phone."], hotseat: ["seat", "#D97092", "Describe it, don't say it."], tenlights: ["star", "#0C1030", "Name all ten. Light the string."], onepct: ["pct", "#C99A3E", "One wrong answer and you're out."], clues: ["clue", "#E2734F", "Guess early for more points."],
 };
-const SOON_ICON = {"Grid Blast": "blast", "Sketch It": "pen", "Picture Phrase": "quote", "Christmas quiz night": "star", "The Great Elf Game": "coin"};
+const SOON_ICON = {"Quiz": "quiz", "Grid Blast": "blast", "Sketch It": "pen", "Picture Phrase": "quote", "Christmas quiz night": "star", "The Great Elf Game": "coin"};
 const GICON = {
   pct: '<circle cx="16" cy="16" r="10" fill="none" stroke="#fff" stroke-width="2.4" stroke-dasharray="1.2 3.6" stroke-linecap="round"/><path d="M12.5 19.5L19.5 12.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="12.6" cy="12.6" r="1.9" fill="#fff"/><circle cx="19.4" cy="19.4" r="1.9" fill="#fff"/>',
   die: '<rect x="7" y="7" width="18" height="18" rx="4" fill="none" stroke="#fff" stroke-width="2.4"/><circle cx="12" cy="12" r="1.8" fill="#fff"/><circle cx="16" cy="16" r="1.8" fill="#fff"/><circle cx="20" cy="20" r="1.8" fill="#fff"/>',
@@ -2859,8 +2908,15 @@ const ARR_L = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const ARR_R = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 const CHEV_L = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
 
+/* Games with their own look show it on their card: box art instead of an icon. */
+const BOXART = {
+  tenlights: () => `<div class="boxart tl-boxart"><svg class="w" viewBox="0 0 345 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8 Q86 34 172 18 T345 10" fill="none" stroke="#2B3060" stroke-width="2"/></svg><div class="b">${["#FF4D6D", "#FF7A45", "#FFA733", "#FFD23F", "#B5E655", "#4CD68A", "#34C6C9", "#4BA3FF", "#7C7CFF", "#C47CFF"].map((c, i) => `<i style="--c:${c};margin-top:${[10, 4, 0, 0, 4, 10, 4, 0, 0, 4][i]}px"></i>`).join("")}</div><span class="l">TEN LIGHTS</span></div>`,
+  hotseat: () => `<div class="boxart hs-boxart"><div class="c" aria-hidden="true"></div><svg viewBox="0 0 160 200" aria-hidden="true"><rect x="30" y="8" width="100" height="92" rx="14" fill="#FFC450"/><rect x="18" y="104" width="124" height="26" rx="10" fill="#E8452C"/><rect x="30" y="130" width="14" height="64" rx="5" fill="#E8452C"/><rect x="116" y="130" width="14" height="64" rx="5" fill="#E8452C"/></svg><span class="l">HOT SEAT</span></div>`,
+};
 function gameCard(k, g) {
   const [icon, col, line] = GLOOK[k] || ["quiz", "#4547C2", ""];
+  if (BOXART[k]) return `<a class="gcard" href="#${k}" style="--gc:${col}"><div class="art boxed">${BOXART[k]()}</div>
+    <div class="bd"><h3>${g.title}</h3><p>${line}</p><span class="meta">${g.time} · Teams${k === "tenlights" ? " · Phones" : ""}</span></div></a>`;
   const phones = ["bingo", "skunk", "quiz"].includes(k) ? " · Phones" : "";
   const lv = g.levels.length === 3 ? "Every level" : g.levels.map(l => LEVEL_NAME[l]).join(", ");
   return `<a class="gcard" href="#${k}" style="--gc:${col}"><div class="art">${gicon(icon)}</div>
@@ -3072,7 +3128,7 @@ async function liveBegin(prefer) {
     Object.assign(liveSess, {code, status: "on", players: {}, points: {}});
     store.set("liveCode", code);
     onlineOn = true; applyMode();
-    Live.host.onPlayers(p => { liveNoteJoins(p); liveSess.players = p; placeNewPlayers(); liveRenderPlayers(); liveRenderBtn(); renderScoreboard(); teamDlgRender(); pbRefresh(); pkRefresh(); if (window.GridQuiz) GridQuiz.onPlayers(); if (window.OnePct) OnePct.onPlayers(); });
+    Live.host.onPlayers(p => { liveNoteJoins(p); liveSess.players = p; placeNewPlayers(); liveRenderPlayers(); liveRenderBtn(); renderScoreboard(); teamDlgRender(); pbRefresh(); pkRefresh(); if (window.GridQuiz) GridQuiz.onPlayers(); if (window.OnePct) OnePct.onPlayers(); if (window.TenLights) TenLights.onPlayers(); });
     pushTeams(); renderScoreboard(); rerender();
   } catch (e) { liveSess.status = "idle"; liveSess.err = liveErrText(e); store.set("liveCode", null); }
   if (!$("#liveDlg").hidden) liveRenderDlg(); else liveRenderBtn();
@@ -3128,7 +3184,7 @@ function pbNewGame() {
   pb.winners = {}; pb.gameId = uid(); pb.cards = {}; pb.marks = {}; pb.stopArmed = false;
   if (window.Live && liveSess.code) Live.host.clearGame().then(pbWriteState);
 }
-const GRID_VERSION = "2026-12-05g";   // phones on an older copy of join.html reload when this changes
+const GRID_VERSION = "2026-12-06a";   // phones on an older copy of join.html reload when this changes
 function pbWriteState() {
   if (!pb.on || !window.Live || !liveSess.code) return;
   const D = bingoDist(), n = bingo.rolls.length;
@@ -3247,6 +3303,7 @@ function route() {
   clearTimers(); keyHandler = null; onAwarded = null; $("#app").onclick = null; $("#app").onkeydown = null; bingo.busy = false; bingo.skip = null; bingoStop(); skunk.busy = false;
   if (id === "wall" && wall.phase === "playing") wall.phase = "ready";
   if (window.HotSeat && current === "hotseat" && id !== "hotseat") HotSeat.leave();   // leaving starts Hot Seat fresh next time
+  if (window.TenLights && current === "tenlights" && id !== "tenlights") TenLights.leave();
   if (window.OnePct && current === "onepct" && id !== "onepct") { OnePct.leave(); document.body.classList.remove("of-on"); }
   current = GAMES[id] ? id : "";
   currentView = current ? "" : (VIEWS[id] ? id : (id.startsWith("classroom") ? "classroom" : ""));

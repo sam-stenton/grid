@@ -1,0 +1,598 @@
+/* Pip · Ten Lights (projector). A team names as many of the ten answers in a category as they can before the clock
+   runs out. Each answer they get lights a bulb; in the race, each light moves their pin one space along a string of
+   fairy lights. First pin to FINISH wins.
+   Ten Lights has its own look (navy, gold, Monoton, rainbow bulbs), not Pip's. Signed-off design:
+   knowledge/claude/ten-lights-design.md, mock-up https://claude.ai/artifact/DNVENXUqZGV4TC6F9M5Ngr.
+   Registered in GAMES (index.html) as `tenlights`; index.html hands this file what it needs through TenLights.init(api).
+   Categories: js/tenlights-cats.js. Phones: js/tenlights-phone.js.
+
+   Board spaces alternate Easy (blue) and Hard (red); the space a team stands on decides the level of its next
+   category. Special spaces act on that team's next turn:
+     Surge      the lights count double.
+     Power cut  the turn is played in the dark: no clock, no answers on screen, then the lights come on.
+     Call it    the team sees the category, then has 10 seconds to call how many they'll get. Hit it: +2 spaces.
+                Miss it: back by the shortfall.
+   Ticking: the host (or the checking team) ticks answers on a phone. The phone sends a few ticks at a time to
+   answers/<uid>/<askKey>; askKey changes after each batch, so the database's one-answer-per-key rule still holds.
+   Ticks: "3+" (answer 4 on), "3-" (off), "c7" (call 7), "end" (end the turn). The projector can also tick: click a
+   card, or press 1–9 and 0. */
+(function () {
+  "use strict";
+  let G = null;
+  const RAIN = ["#FF4D6D", "#FF7A45", "#FFA733", "#FFD23F", "#B5E655", "#4CD68A", "#34C6C9", "#4BA3FF", "#7C7CFF", "#C47CFF"];
+  const TITLE_COLS = ["#FF5C6C", "#FFC24B", "#59D69A", "#5BB8FF", "#B58CFF"];
+  const TCOL = ["#8E92FF", "#FF9B6B", "#59D69A", "#FFC24B", "#FF8FB8", "#5BC8DB"];   // Pip's six team lights, brightened for navy
+  const LV = {e: {n: "Easy", c: "#5BB8FF", d: "#1F4474"}, h: {n: "Hard", c: "#FF4D6D", d: "#6E2238"}};
+  const CREAM = "#FFF3D6", INK = "#0C1030";
+  const DEF = {mode: "race", size: "long", time: 40, tick: "me", phone: ""};
+  const TIMES = [[30, "30 s"], [40, "40 s"], [60, "1 min"]];
+  const SPECIAL = {surge: "Surge", power: "Power cut", call: "Call it"};
+  const T = {
+    phase: "title", cfg: null, teams: [], ti: 0, turn: null, turnNo: 0, used: new Set(), gid: "", seq: 0, seen: {},
+    listening: "", tick: null, timers: [], endArm: 0, rules: false, awarded: null, built: "", lastSetup: "", moving: false, winner: -1,
+  };
+  const esc = s => G.esc(String(s == null ? "" : s));
+  const $ = s => document.querySelector(s);
+  const later = (ms, fn) => { const t = setTimeout(fn, ms); T.timers.push(t); return t; };
+  const sleep = ms => new Promise(r => later(ms, r));
+  const sting = n => { try { if (window.Sound) Sound.sting(n); } catch (e) {} };
+  const teams = () => G.teams();
+  const tc = i => TCOL[i % TCOL.length];
+  const plural = (n, w, ws) => `${n} ${n === 1 ? w : (ws || w + "s")}`;
+  const isRace = () => T.cfg.mode === "race";
+  const reduced = () => !!(G.reduceMotion && G.reduceMotion());
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  function loadCfg() { T.cfg = {...DEF, ...(G.store.get("tenlights", null) || {})}; }
+  const saveCfg = () => G.store.set("tenlights", T.cfg);
+  const bank = () => (window.TenLightsCats || {}).christmas || {title: "Christmas", e: [], h: []};
+
+  /* ================= the board =================
+     Concentric rectangular rings centred on a square board (viewBox 1000 × 1000). START is the bottom-right corner;
+     the string winds inwards, and the innermost loop runs along the bottom, up the left, across the top and drops
+     into FINISH beside the TEN LIGHTS logo in the dead centre. Every light is the same distance from the next. */
+  const BS = 1000;
+  const BOARDS = {};
+  function ringPath(S, K, ratio) {
+    const mg = S * 0.08, W = S - 2 * mg, c = S / 2, gy = W / (2 * K), s = gy / ratio, r = s * 0.32;
+    const font = Math.min(gy * 0.3, S * 0.037), Lw = font * 6.1;
+    const hw = Math.max(2 * gy, Lw + r * 1.0 + gy * 0.22 + r * 1.45 + gy * 0.22);
+    const gx = (W - hw) / (2 * (K - 1));
+    const A = k => hw / 2 + (k - 1) * gx, B = k => k * gy;
+    const C = [[c + A(K), c + B(K)]];
+    for (let k = K; k >= 1; k--) {
+      C.push([c - A(k), c + B(k)], [c - A(k), c - B(k)], [c + A(k), c - B(k)]);
+      if (k > 1) C.push([c + A(k), c + B(k - 1)]); else C.push([c + A(1), c]);
+    }
+    const out = [], corner = [];
+    for (let i = 0; i < C.length - 1; i++) {
+      const p = C[i], q = C[i + 1], len = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.max(1, Math.round(len / s));
+      for (let j = 0; j < n; j++) { out.push([p[0] + (q[0] - p[0]) * j / n, p[1] + (q[1] - p[1]) * j / n]); corner.push(j === 0); }
+    }
+    out.push(C[C.length - 1]); corner.push(true);
+    return {out, corner, s, r, font, logoX: c - (r * 1.45 - r) / 2, logoY: c};
+  }
+  function rng(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return (s % 10000) / 10000; }; }
+  /* One board per size, worked out once: where each space sits and what it is. */
+  function layout(size) {
+    if (BOARDS[size]) return BOARDS[size];
+    const long = size === "long", P = ringPath(BS, long ? 3 : 2, long ? 1.2 : 1.45), N = P.out.length, {s, corner} = P;
+    const pts = P.out.map((p, i) => {                                 // alternate lights nudged a little off the line
+      if (i === 0 || i === N - 1 || corner[i]) return p;
+      const a = P.out[i - 1], b = P.out[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, z = (i % 2 ? 1 : -1) * s * 0.08;
+      return [p[0] - dy / l * z, p[1] + dx / l * z];
+    });
+    const at = f => Math.round(f * (N - 1));
+    const seq = long ? ["call", "power", "surge", "call", "power", "surge", "call", "power", "surge"] : ["call", "power", "surge", "call", "power"];
+    const kind = new Array(N).fill(null);
+    seq.forEach((k, j) => { kind[at(0.07 + j * (0.74 - 0.07) / (seq.length - 1))] = k; });
+    let nc = 0;
+    const R = rng(5);
+    const spaces = pts.map((p, i) => {
+      const k = i === 0 ? "start" : i === N - 1 ? "finish" : kind[i] || ((nc++ % 2) ? "h" : "e");
+      return {x: p[0], y: p[1], k, rot: (i === 0 || i === N - 1) ? 0 : (R() - 0.5) * 12};
+    });
+    return (BOARDS[size] = {spaces, N, r: P.r, s, font: P.font, logoX: P.logoX, logoY: P.logoY});
+  }
+  const levelAt = (B, pos) => { const k = B.spaces[Math.max(0, Math.min(B.N - 1, pos))].k; return k === "h" ? "h" : "e"; };
+  const specialAt = (B, pos) => { const k = (B.spaces[pos] || {}).k; return SPECIAL[k] ? k : null; };
+
+  /* ---------- pictures: special-space discs (cream disc, coloured rim, dark icon), plates, pins ---------- */
+  const ICON = {
+    surge: `<path d="M5 -23 L-14 3 L-1 3 L-5 23 L14 -3 L1 -3 Z" fill="${INK}"/>`,
+    power: `<circle r="14" fill="${INK}"/><circle cx="7" cy="-6" r="12" fill="${CREAM}"/><circle cx="-14" cy="-14" r="2" fill="${INK}"/><circle cx="14" cy="14" r="1.6" fill="${INK}"/>`,
+    call: `<circle r="18" fill="none" stroke="${INK}" stroke-width="3.5"/><circle r="10" fill="none" stroke="${INK}" stroke-width="3.5"/><circle r="3.5" fill="${INK}"/>`,
+  };
+  const RIM = {surge: "#FFC24B", power: "#6B6F99", call: "#1E9C8F"};
+  const disc = (k, r) => `<circle r="${r}" fill="${CREAM}" stroke="${RIM[k]}" stroke-width="${r * 0.2}"/><g transform="scale(${r / 30})">${ICON[k]}</g>`;
+  const discSVG = (k, px) => `<svg class="tl-disc" width="${px}" height="${px}" viewBox="-36 -36 72 72" aria-hidden="true">${disc(k, 30)}</svg>`;
+  function plate(R, word) {
+    return `<circle cy="${R * 0.08}" r="${R}" fill="#8A6A1E"/><circle r="${R}" fill="#E9C46A" stroke="#B8902F" stroke-width="${R * 0.06}"/><circle r="${R * 0.84}" fill="none" stroke="#7A5A12" stroke-opacity=".5" stroke-width="${R * 0.035}"/>` +
+      `<text y="${R * 0.16}" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="${R * (word.length > 5 ? 0.36 : 0.42)}" fill="#111">${word}</text>`;
+  }
+  function shade(h) { const n = parseInt(h.slice(1), 16), f = v => Math.round(v * 0.62); return "#" + [f(n >> 16), f((n >> 8) & 255), f(n & 255)].map(v => v.toString(16).padStart(2, "0")).join(""); }
+  function pin(col, letter, r, active) {
+    const ring = active ? `<ellipse cx="0" cy="${r * 0.15}" rx="${r * 1.3}" ry="${r * 0.5}" fill="none" stroke="${col}" stroke-width="${r * 0.14}" class="tl-pulse" style="transform-origin:0 ${r * 0.15}px"/>` : "";
+    return ring + `<g transform="scale(${r / 30})"><ellipse cy="2" rx="12" ry="4" fill="#000" opacity=".4"/><path d="M0 0 C -6 -14 -24 -24 -24 -40 A24 24 0 0 1 24 -40 C 24 -24 6 -14 0 0 Z" fill="${col}" stroke="${CREAM}" stroke-width="3"/><circle cy="-40" r="12" fill="${CREAM}"/><text y="-33" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="18" fill="${INK}">${esc(letter)}</text></g>`;
+  }
+  const initial = name => (String(name).trim()[0] || "?").toUpperCase();
+  function boardSVG(id, active) {
+    const B = layout(T.cfg.size), {spaces: sp, N, r} = B;
+    let sv = `<svg id="${id}" class="tl-board" viewBox="0 0 ${BS} ${BS}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The Ten Lights board"><defs><filter id="${id}g" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="${r * 0.35}"/></filter></defs>`;
+    sv += `<rect x="1" y="1" width="${BS - 2}" height="${BS - 2}" rx="${BS * 0.035}" fill="#10143C" stroke="#FFE08A" stroke-opacity=".55" stroke-width="${BS * 0.003}"/><rect x="${BS * 0.018}" y="${BS * 0.018}" width="${BS * 0.964}" height="${BS * 0.964}" rx="${BS * 0.026}" fill="none" stroke="#FFE08A" stroke-opacity=".35" stroke-width="${BS * 0.0025}"/>`;
+    const fs = B.font;
+    sv += `<text x="${B.logoX}" y="${B.logoY + fs * 0.36}" text-anchor="middle" font-family="Monoton,sans-serif" font-size="${fs}" fill="#FFE08A" opacity=".92" letter-spacing="${fs * 0.04}">TEN LIGHTS</text>`;
+    let d = `M${sp[0].x} ${sp[0].y}`;
+    for (let k = 0; k < N - 1; k++) {
+      const p = sp[k], q = sp[k + 1], mx = (p.x + q.x) / 2, my = (p.y + q.y) / 2, dx = q.x - p.x, dy = q.y - p.y, l = Math.hypot(dx, dy) || 1, a = r * 0.3 * (k % 2 ? 1 : -1);
+      d += ` Q${(mx - dy / l * a).toFixed(1)} ${(my + dx / l * a).toFixed(1)} ${q.x.toFixed(1)} ${q.y.toFixed(1)}`;
+    }
+    sv += `<path d="${d}" fill="none" stroke="#123326" stroke-width="${r * 0.24}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#2F6B50" stroke-width="${r * 0.09}" stroke-linecap="round" transform="translate(${-r * 0.03},${-r * 0.04})"/>`;
+    sp.forEach((p, i) => {
+      if (i === 0 || i === N - 1) return;
+      const tr = `transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)}) rotate(${p.rot.toFixed(1)})"`;
+      if (SPECIAL[p.k]) { sv += `<g data-b="${i}" ${tr}>${disc(p.k, r * 1.1)}</g>`; return; }
+      const L = LV[p.k];
+      sv += `<g data-b="${i}" ${tr}><rect x="${-r * 0.3}" y="${-r * 1.22}" width="${r * 0.6}" height="${r * 0.48}" rx="${r * 0.12}" fill="#123326"/><circle class="glow" r="${r * 1.15}" fill="${L.c}" filter="url(#${id}g)" opacity="0"/><circle class="disc" data-f="${L.d}" data-l="${L.c}" r="${r}" fill="${L.d}" stroke="${L.c}" stroke-width="${r * 0.18}"/><circle class="hl" cx="${-r * 0.3}" cy="${-r * 0.35}" r="${r * 0.2}" fill="#fff" opacity="0"/></g>`;
+    });
+    sv += `<g transform="translate(${sp[0].x},${sp[0].y})">${plate(r * 1.45, "START")}</g><g transform="translate(${sp[N - 1].x},${sp[N - 1].y})"><circle class="finglow" r="${r * 2.6}" fill="#FFE08A" filter="url(#${id}g)" opacity="0"/>${plate(r * 1.45, "FINISH")}</g>`;
+    teams().forEach((t, j) => { if (!T.teams[j]) return; sv += `<g data-p="${j}" class="tl-tok"><g class="pin">${pin(tc(j), initial(t.name), r, active === j)}</g></g>`; });
+    return sv + "</svg>";
+  }
+  function setBoard(id, hop) {
+    const B = layout(T.cfg.size), root = document.getElementById(id); if (!root) return;
+    const occ = new Set(T.teams.map(x => x.pos));
+    root.querySelectorAll("[data-b]").forEach(el => {
+      const on = occ.has(+el.dataset.b), d = el.querySelector(".disc");
+      if (d) { d.setAttribute("fill", on ? d.dataset.l : d.dataset.f); el.querySelector(".glow").setAttribute("opacity", on ? 0.6 : 0); el.querySelector(".hl").setAttribute("opacity", on ? 0.6 : 0); }
+    });
+    const n = T.teams.length;
+    T.teams.forEach((t, j) => {
+      const g = root.querySelector(`[data-p="${j}"]`); if (!g) return;
+      const p = B.spaces[Math.min(B.N - 1, Math.max(0, t.pos))];
+      const same = T.teams.filter(x => x.pos === t.pos).length, k = T.teams.slice(0, j).filter(x => x.pos === t.pos).length;
+      const off = same > 1 ? (k - (same - 1) / 2) * B.r * 1.0 : 0;
+      g.style.transform = `translate(${(p.x + off).toFixed(1)}px,${(p.y + B.r * 0.25 + (same > 1 ? (k % 2) * B.r * 0.35 : 0)).toFixed(1)}px)`;
+      if (hop === j && !reduced()) g.querySelector(".pin").animate([{transform: "translateY(0)"}, {transform: `translateY(${-B.r * 1.3}px)`}, {transform: "translateY(0)"}], {duration: 300, easing: "ease-out"});
+    });
+    root.querySelector(".finglow").setAttribute("opacity", Math.max(...T.teams.map(t => t.pos)) >= B.N - 1 ? 0.9 : 0);
+    void n;
+  }
+
+  /* ================= the game ================= */
+  function canStart() { return G.teamMode() && teams().length >= 2 && bank().e.length && bank().h.length; }
+  function newGame() {
+    if (!canStart()) return;
+    if (G.stopOthers) G.stopOthers();
+    stopTick();
+    T.teams = teams().map(() => ({pos: 0, next: null, pts: 0}));
+    T.ti = 0; T.turnNo = 0; T.turn = null; T.gid = "tl" + Date.now().toString(36); T.awarded = null; T.winner = -1;
+    T.phase = "ready"; T.endArm = 0;
+    pickTurn(); G.rerender(); push();
+  }
+  function draw(lv) {
+    const list = bank()[lv] || [];
+    let pool = list.filter(c => !T.used.has(lv + c.t));
+    if (!pool.length) { list.forEach(c => T.used.delete(lv + c.t)); pool = list.slice(); }   // every category used: start again
+    const c = pool[Math.floor(Math.random() * pool.length)];
+    T.used.add(lv + c.t);
+    return c;
+  }
+  function pickTurn() {
+    const tm = T.teams[T.ti], B = layout(T.cfg.size);
+    const lv = isRace() ? levelAt(B, tm.pos) : (Math.floor(T.turnNo / Math.max(1, T.teams.length)) % 2 ? "h" : "e");
+    T.turnNo++;
+    T.seq = 0; T.seen = {};
+    T.turn = {ti: T.ti, lv, cat: draw(lv), special: isRace() ? tm.next : null, call: null, mask: new Array(10).fill(false), order: [], endsAt: 0, callEnds: 0, ended: "", moved: 0, bonus: 0, key0: `${T.gid}t${T.turnNo}_`};
+    tm.next = null;
+    if (G.live && G.live.code && G.clearGame) G.clearGame().catch(() => {});
+  }
+  const got = () => T.turn ? T.turn.mask.filter(Boolean).length : 0;
+  function showCategory() {
+    if (T.phase !== "ready" || !T.turn) return;
+    if (T.turn.special === "call") { T.phase = "call"; T.turn.callEnds = Date.now() + 10000; startTick(); }
+    else startClock();
+    G.rerender(); push();
+  }
+  function startClock() {
+    T.phase = "play"; T.turn.endsAt = Date.now() + T.cfg.time * 1000; T.turn.lastTick = -1; startTick();
+  }
+  function makeCall(n) {
+    if (T.phase !== "call" || !T.turn || T.turn.call) return;
+    T.turn.call = Math.max(1, Math.min(10, n));
+    sting("hsPass"); G.rerender(); push();
+    later(900, () => { if (T.phase === "call") { startClock(); G.rerender(); push(); } });
+  }
+  function startTick() { stopTick(); T.tick = setInterval(onTick, 100); }
+  function stopTick() { clearInterval(T.tick); T.tick = null; }
+  function onTick() {
+    const t = T.turn; if (!t) return stopTick();
+    if (T.phase === "call") {
+      const left = Math.max(0, t.callEnds - Date.now()), bar = $("#tlCallBar");
+      if (bar) bar.style.width = (left / 100).toFixed(1) + "%";
+      const m = $("#tlCallMsg"); if (m && !left && !t.call) m.textContent = "Time to call";
+      return;
+    }
+    if (T.phase !== "play") return stopTick();
+    const ms = Math.max(0, t.endsAt - Date.now()), s = Math.ceil(ms / 1000);
+    paintClock(ms);
+    if (s <= 10 && s > 0 && s !== t.lastTick && t.special !== "power") { t.lastTick = s; sting("hsTick"); }
+    if (ms <= 0) endTurn("time");
+  }
+  const fmt = ms => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+  function paintClock(ms) {
+    const c = $("#tlClock"), b = $("#tlBar");
+    if (c) { c.textContent = fmt(ms); c.classList.toggle("low", ms <= 10000); }
+    if (b) { b.style.width = (100 * ms / (T.cfg.time * 1000)).toFixed(2) + "%"; b.classList.toggle("low", ms <= 10000); }
+  }
+  function endTurn(why) {
+    if (T.phase !== "play") return;
+    stopTick(); T.turn.ended = why; T.phase = "done"; T.endArm = 0;
+    sting(why === "full" ? "prize" : "hsTime");
+    G.rerender(); push();
+  }
+  function setTick(i, on) {
+    const t = T.turn; if (!t || i < 0 || i > 9) return;
+    if (T.phase !== "play" && T.phase !== "done") return;
+    if (t.mask[i] === on) return;
+    t.mask[i] = on;
+    if (on) t.order.push(i); else t.order = t.order.filter(k => k !== i);
+    if (on) sting("hsGot");
+    updCards(on ? i : -1);
+    if (T.phase === "play" && got() === 10) { fullString(); return; }
+    push();
+  }
+  function fullString() {
+    stopTick(); T.turn.ended = "full"; T.phase = "done"; sting("prize");
+    G.rerender(); push();
+  }
+  /* What the turn is worth: the lights, doubled by a Surge; Call it adds 2 or takes away the shortfall. */
+  function worth() {
+    const t = T.turn, n = got();
+    const base = t.special === "surge" ? n * 2 : n;
+    let bonus = 0;
+    if (t.special === "call" && t.call) bonus = n >= t.call ? 2 : -(t.call - n);
+    return {n, base, bonus};
+  }
+  async function move() {
+    if (T.phase !== "done" || T.moving) return;
+    const t = T.turn, tm = T.teams[t.ti], B = layout(T.cfg.size), w = worth();
+    if (!isRace()) {                                              // points: the lights go on the scoreboard
+      tm.pts += w.n; if (w.n) G.award(t.ti, w.n);
+      return nextTeam();
+    }
+    T.phase = "move"; T.moving = true; t.moved = 0; t.bonus = 0; G.rerender(); push();
+    await sleep(700);
+    const hop = async dir => { tm.pos = Math.max(0, Math.min(B.N - 1, tm.pos + dir)); setBoard("tlB", t.ti); sting("hsTick"); await sleep(reduced() ? 60 : 330); };
+    for (let k = 0; k < w.base && tm.pos < B.N - 1; k++) { if (T.phase !== "move") return; await hop(1); t.moved++; const m = $("#tlMv"); if (m) m.textContent = "+" + t.moved; }
+    if (w.bonus && tm.pos < B.N - 1) {
+      await sleep(500);
+      const b = $("#tlBonus"); if (b) { b.innerHTML = w.bonus > 0 ? `Target hit · <b>+2 bonus</b>` : `Missed the call by ${-w.bonus} · <b>back ${-w.bonus}</b>`; b.classList.add("on"); }
+      await sleep(700);
+      for (let k = 0; k < Math.abs(w.bonus) && tm.pos < B.N - 1; k++) { if (T.phase !== "move") return; await hop(Math.sign(w.bonus)); t.bonus += Math.sign(w.bonus); }
+    }
+    T.moving = false;
+    if (tm.pos >= B.N - 1) {
+      await sleep(600); if (T.phase !== "move") return;
+      T.winner = t.ti; T.phase = "win"; sting("prize"); G.rerender(); push(); return;
+    }
+    const sp = specialAt(B, tm.pos);
+    tm.next = sp;
+    const l = $("#tlLand");
+    if (l) { l.innerHTML = sp ? `${discSVG(sp, 34)}<span>Landed on <b>${SPECIAL[sp]}</b> · ${specialLine(sp)}</span>` : `<span>Next category: <b class="lv-${levelAt(B, tm.pos)}">${LV[levelAt(B, tm.pos)].n}</b></span>`; l.classList.add("on"); }
+    T.phase = "moved"; refreshMove(); push();
+  }
+  const specialLine = k => k === "surge" ? "next turn counts double" : k === "power" ? "next turn is played in the dark" : "next turn, call your number";
+  function nextTeam() {
+    T.ti = (T.ti + 1) % T.teams.length;
+    T.phase = "ready"; pickTurn(); G.rerender(); push();
+  }
+  function finishPoints() { stopTick(); T.phase = "win"; T.winner = -1; G.rerender(); push(); }
+  function placings() {                                          // 3, 2 and 1 for the top three (ties share)
+    const rows = T.teams.map((t, i) => ({i, v: isRace() ? t.pos : t.pts})).sort((a, b) => b.v - a.v);
+    return rows.map(r => ({i: r.i, v: r.v, place: 1 + rows.filter(x => x.v > r.v).length}));
+  }
+  function addPlacings() {
+    if (T.awarded) return;
+    const list = placings().filter(p => p.place <= 3 && p.v > 0).map(p => ({i: p.i, pts: 4 - p.place}));
+    list.forEach(x => G.award(x.i, x.pts)); T.awarded = list; G.rerender();
+  }
+  function undoPlacings() { if (!T.awarded) return; T.awarded.forEach(x => G.award(x.i, -x.pts)); T.awarded = null; G.rerender(); }
+  function stopAll() { stopTick(); T.timers.forEach(clearTimeout); T.timers = []; T.moving = false; }
+  function quit() { stopAll(); T.phase = "setup"; T.turn = null; T.endArm = 0; T.built = ""; G.rerender(); pushIdle(); }
+  function leave() { stopAll(); if (T.phase !== "title" && T.phase !== "setup") pushIdle(); T.phase = "title"; T.turn = null; T.endArm = 0; T.built = ""; T.rules = false; document.body.classList.remove("tl-on"); }
+
+  /* ================= phones ================= */
+  const liveOn = () => !!(window.Live && G.live && G.live.code);
+  function firstJoined() { const P = (G.live && G.live.players) || {}; return Object.keys(P).sort((a, b) => (P[a].joined || 0) - (P[b].joined || 0))[0] || ""; }
+  function hostPhone() { const P = (G.live && G.live.players) || {}; return P[T.cfg.phone] ? T.cfg.phone : firstJoined(); }
+  function checkers() {
+    if (!liveOn() || !T.turn) return [];
+    const P = G.live.players || {}, ids = Object.keys(P);
+    if (T.cfg.tick === "team" && G.onlineOn && G.online && G.online.group === "teams" && T.teams.length) {
+      const k = (T.turn.ti + 1) % T.teams.length, list = ids.filter(id => G.online.of[id] === k);
+      if (list.length) return list;
+    }
+    const h = hostPhone(); return h ? [h] : [];
+  }
+  function push() {
+    if (!liveOn()) return;
+    listen();
+    const t = T.turn, ph = T.phase;
+    const base = {game: "tenlights", gid: T.gid, phase: ph === "ready" || ph === "call" || ph === "play" || ph === "done" ? ph : "wait"};
+    if (!t) return G.hostSetState(base).catch(() => {});
+    const name = (teams()[t.ti] || {}).name || "Team " + (t.ti + 1);
+    const st = {...base, team: name, col: tc(t.ti), lv: t.lv, special: t.special || "", chk: checkers(), askKey: t.key0 + T.seq, call: t.call || 0};
+    if (ph === "call" || ph === "play" || ph === "done") { st.cat = t.cat.t; st.ans = t.cat.a; st.mask = t.mask.map(b => b ? 1 : 0).join(""); st.endsAt = ph === "play" ? t.endsAt : 0; st.callEnds = ph === "call" ? t.callEnds : 0; st.ended = t.ended || ""; }
+    G.hostSetState(st).catch(() => {});
+  }
+  function pushIdle() { if (liveOn()) G.hostSetState({game: null, phase: "lobby"}).catch(() => {}); }
+  function listen() {
+    if (!liveOn() || T.listening === G.live.code) return;
+    T.listening = G.live.code; G.onAnswers(onAnswers);
+  }
+  function onAnswers(all) {
+    const t = T.turn; if (!t || !all || !G.isCurrent()) return;
+    if (T.phase !== "call" && T.phase !== "play" && T.phase !== "done") return;
+    const chk = new Set(checkers()); let any = false;
+    Object.keys(all).forEach(uid => {
+      if (!chk.has(uid)) return;
+      Object.entries(all[uid] || {}).forEach(([k, v]) => {
+        if (!k.startsWith(t.key0) || T.seen[uid + "/" + k]) return;
+        T.seen[uid + "/" + k] = 1; any = true;
+        String(v).split(",").forEach(op => {
+          let m;
+          if ((m = op.match(/^(\d)([+-])$/))) setTick(+m[1], m[2] === "+");
+          else if ((m = op.match(/^c(\d{1,2})$/))) makeCall(+m[1]);
+          else if (op === "end") endTurn("host");
+        });
+      });
+    });
+    if (any) { T.seq++; push(); }
+  }
+
+  /* ================= views ================= */
+  const keycap = k => `<span class="tl-key">${k}</span>`;
+  const chip = lv => `<span class="tl-chip lv-${lv}">${LV[lv].n}</span>`;
+  const exitBtn = () => `<button type="button" class="tl-x ${T.endArm ? "arm" : ""}" id="tlExit" aria-label="End the game">${T.endArm ? "End the game?" : "×"}</button>`;
+  const logo = (cls = "") => `<span class="tl-logo ${cls}">TEN LIGHTS</span>`;
+  const titleBulbs = () => Array.from({length: 10}, (_, i) => { const c = TITLE_COLS[i % 5]; return `<i class="tl-tb" style="--c:${c};--y:${[60, 92, 108, 92, 60][i % 5] * 0.4}"></i>`; }).join("");
+  function vTitle() {
+    return `<section class="game fit tl-shell"><div class="tl-title">
+      <svg class="tl-wire" viewBox="0 0 1280 140" preserveAspectRatio="none" aria-hidden="true"><path d="M-20 20 Q320 120 640 60 T1300 40" fill="none" stroke="#2B3060" stroke-width="4"/></svg>
+      <div class="tl-tbulbs" aria-hidden="true">${titleBulbs()}</div>
+      <h1 class="tl-logo xl">TEN LIGHTS</h1>
+      <p class="tl-tag">Name all ten. Light the whole string.</p>
+      <button type="button" class="tl-link tl-howto" id="tlRules">How to play</button>
+      <button type="button" class="tl-btn tl-corner" id="tlToSetup">Start game${keycap("Space")}</button>
+    </div></section>`;
+  }
+  const seg = (name, opts, cur) => `<div class="tl-seg" role="group">${opts.map(([v, l]) => `<button type="button" data-set="${name}" data-v="${v}" class="${String(cur) === String(v) ? "on" : ""}">${l}</button>`).join("")}</div>`;
+  function vSetup() {
+    const C = T.cfg, ok = G.teamMode() && teams().length >= 2, P = (G.live && G.live.players) || {}, ids = Object.keys(P).sort((a, b) => (P[a].joined || 0) - (P[b].joined || 0));
+    const B = layout(C.size);
+    let phoneRow = "";
+    if (C.tick === "me" && liveOn() && ids.length) phoneRow = `<div class="tl-field"><span>Your phone</span><select id="tlPhone">${ids.map(id => `<option value="${esc(id)}" ${id === hostPhone() ? "selected" : ""}>${esc(P[id].name || "Player")}</option>`).join("")}</select></div>`;
+    let note = "";
+    if (!liveOn()) note = `<p class="tl-note">Answers are ticked on a phone. Go online, then join on your phone. <button type="button" class="tl-link" id="tlLive">Go online</button></p>`;
+    else if (!ids.length) note = `<p class="tl-note">Join on your phone with code <b>${esc(G.live.code)}</b> to tick answers.</p>`;
+    else if (C.tick === "team" && !(G.onlineOn && G.online && G.online.group === "teams")) note = `<p class="tl-note">For the other team to tick, switch the bottom bar to <b>Teams</b>. Until then, your phone ticks.</p>`;
+    const first = ok ? teams()[0].name : "";
+    return `<section class="game fit tl-shell"><div class="tl-setup">
+      <div class="tl-shead">${logo("md")}<button type="button" class="tl-link" id="tlRules">How to play</button></div>
+      ${ok ? "" : `<p class="tl-warn">Ten Lights is a team game. ${G.onlineOn() ? "Switch the bottom bar to <b>Teams</b>." : "Press <b>Show teams</b> in the bottom bar."}</p>`}
+      <div class="tl-card">
+        <div class="tl-field"><span>Mode</span>${seg("mode", [["race", "Race board"], ["points", "Points"]], C.mode)}</div>
+        ${C.mode === "race" ? `<div class="tl-field"><span>Board size</span>${seg("size", [["short", `Short · ${layout("short").N - 2}`], ["long", `Long · ${layout("long").N - 2}`]], C.size)}</div>` : ""}
+        <div class="tl-field"><span>Time per turn</span>${seg("time", TIMES, C.time)}</div>
+        <div class="tl-field"><span>Who ticks answers</span>${seg("tick", [["me", "I tick everything"], ["team", "The other team ticks"]], C.tick)}</div>
+        ${phoneRow}${note}
+        <div class="tl-foot"><span>${ok ? `<b>${plural(teams().length, "team")}</b> · ${esc(first)} ${/s$/i.test(first) ? "go" : "goes"} first${C.mode === "race" ? ` · ${B.N - 2} spaces` : ""}` : "Ten Lights needs teams"}</span>
+          <button type="button" class="tl-btn" id="tlStart" ${ok ? "" : "disabled"}>Start game</button></div>
+      </div>
+    </div></section>`;
+  }
+  /* The stage: everything from the first turn to the winner, full screen in the Ten Lights look. */
+  function stage(inner, cls = "") { return `<div class="tl-stage ${cls}">${exitBtn()}${inner}</div>`; }
+  function standings(small) {
+    const rows = T.teams.map((t, i) => ({i, name: (teams()[i] || {}).name || "Team " + (i + 1), v: isRace() ? t.pos : t.pts, next: t.next}));
+    return `<div class="tl-rows ${small ? "sm" : ""}" id="tlRows">${rows.map(r => `<div class="tl-row ${T.turn && T.turn.ti === r.i && (T.phase === "move" || T.phase === "moved") ? "cur" : ""}" data-row="${r.i}" style="--tc:${tc(r.i)}"><i class="tl-dot"></i><b class="nm">${esc(r.name)}</b>${r.next ? discSVG(r.next, 26) : ""}<b class="ps">${r.v}</b></div>`).join("")}</div>`;
+  }
+  function vReady() {
+    const t = T.turn, name = teams()[t.ti].name, B = layout(T.cfg.size), tm = T.teams[t.ti];
+    const sp = t.special ? `<div class="tl-spec">${discSVG(t.special, 64)}<div><b>${SPECIAL[t.special]}</b><span>${t.special === "surge" ? "Every light counts double this turn." : t.special === "power" ? "Played in the dark: no clock and no answers on screen until the end." : "See the category, then call how many you'll get. Hit it for +2. Miss and go back."}</span></div></div>` : "";
+    const where = isRace() ? (tm.pos ? `Space ${tm.pos} of ${B.N - 2}` : "On START") : `Round ${Math.floor((T.turnNo - 1) / T.teams.length) + 1}`;
+    return stage(`<div class="tl-top">${logo()}</div>
+      <div class="tl-ready" style="--tc:${tc(t.ti)}">
+        <span class="tl-kick">Next up</span>
+        <h1 class="tl-team">${esc(name)}</h1>
+        <div class="tl-meta">${chip(t.lv)}<span>${where}</span></div>
+        ${sp}
+      </div>
+      <div class="tl-bottom">${standings(true)}<span class="tl-sp"></span>${isRace() ? "" : `<button type="button" class="tl-btn ghost" id="tlFinish">Finish game</button>`}<button type="button" class="tl-btn" id="tlGo">Show the category${keycap("Space")}</button></div>`, "ready");
+  }
+  function vCall() {
+    const t = T.turn, name = teams()[t.ti].name, left = Math.max(0, t.callEnds - Date.now());
+    return stage(`<div class="tl-callhead">${discSVG("call", 96)}<div><h1>Call it</h1><b style="color:${tc(t.ti)}">${esc(name)}</b></div></div>
+      <h2 class="tl-cat">${esc(t.cat.t)} ${chip(t.lv)}</h2>
+      <p class="tl-callmsg" id="tlCallMsg">${t.call ? `${esc(name)} call <b>${t.call}</b>` : left ? "How many can you name?" : "Time to call"}</p>
+      <div class="tl-track"><div class="tl-fill gold" id="tlCallBar" style="width:${(left / 100).toFixed(1)}%"></div></div>
+      <div class="tl-nums">${Array.from({length: 10}, (_, i) => `<button type="button" data-call="${i + 1}" class="${t.call === i + 1 ? "on" : ""}">${i + 1}</button>`).join("")}</div>`, "call");
+  }
+  function cardsHTML() {
+    const t = T.turn, dark = t.special === "power" && T.phase === "play", rest = T.phase === "done";
+    return t.cat.a.map((a, i) => {
+      const on = t.mask[i], show = on && !dark;
+      return `<button type="button" class="tl-card10 ${show ? "on" : ""} ${rest && !on ? "rest" : ""} ${T.turn.call && i === T.turn.call - 1 ? "target" : ""}" data-tick="${i}" style="--c:${RAIN[i]}" aria-label="Answer ${i + 1}">
+        <i class="tl-bulb"></i><span class="w">${show || rest ? esc(a) : ""}</span>${T.turn.call && i === T.turn.call - 1 ? `<span class="tg">TARGET</span>` : ""}<span class="k">${(i + 1) % 10}</span></button>`;
+    }).join("");
+  }
+  function targetBox() {
+    const t = T.turn; if (!t.call) return "";
+    const n = got(), dark = t.special === "power" && T.phase === "play";
+    return `<div class="tl-target ${n >= t.call && !dark ? "hit" : ""}" id="tlTarget"><span>Target</span><div class="pips">${Array.from({length: t.call}, (_, k) => `<i class="${k < n && !dark ? "on" : ""}"></i>`).join("")}</div><b>${dark ? "?" : n}/${t.call}</b></div>`;
+  }
+  function vPlay() {
+    const t = T.turn, name = teams()[t.ti].name, dark = t.special === "power" && T.phase === "play", done = T.phase === "done";
+    const ms = done ? 0 : Math.max(0, t.endsAt - Date.now()), w = worth();
+    const right = dark ? `<span class="tl-dark">${discSVG("power", 54)}<b>Power cut</b></span>` : done ? `<span class="tl-clock">${t.ended === "full" ? "" : "0:00"}</span>` : `<span class="tl-clock ${ms <= 10000 ? "low" : ""}" id="tlClock">${fmt(ms)}</span>`;
+    let foot;
+    if (!done) foot = `<div class="tl-track"><div class="tl-fill ${ms <= 10000 ? "low" : ""}" id="tlBar" style="width:${dark ? 100 : (100 * ms / (T.cfg.time * 1000)).toFixed(2)}%"></div></div><button type="button" class="tl-btn ghost sm" id="tlEnd">End turn${keycap("E")}</button>`;
+    else {
+      const head = t.ended === "full" ? `<b class="tl-full">FULL STRING</b>` : `<b>${t.ended === "time" ? "Time's up" : "Turn over"}</b>`;
+      const sum = isRace() ? `${plural(w.n, "light")}${t.special === "surge" && w.n ? ` · Surge doubles it` : ""}` : `${plural(w.n, "light")}`;
+      const btn = isRace() ? `Move ${plural(w.base, "space")}` : w.n ? `Add ${plural(w.n, "point")}` : "Next team";
+      foot = `<div class="tl-sum">${head}<span>${sum}</span></div><button type="button" class="tl-btn" id="tlMove">${btn}${keycap("Space")}</button>`;
+    }
+    return stage(`<div class="tl-phead"><span class="tl-pteam" style="color:${tc(t.ti)}">${esc(name)}</span>${targetBox()}${right}</div>
+      <h2 class="tl-cat">${esc(t.cat.t)} ${chip(t.lv)}${t.special === "surge" ? `<span class="tl-chip surge">Surge ×2</span>` : ""}</h2>
+      <div class="tl-cards ${dark ? "dark" : ""} ${t.ended === "full" ? "full" : ""}" id="tlCards">${cardsHTML()}</div>
+      <div class="tl-pfoot">${foot}</div>`, `play ${dark ? "dark" : ""}`);
+  }
+  function legend() {
+    const L = k => `<span><svg width="20" height="20" viewBox="-10 -10 20 20"><circle r="8" fill="${LV[k].d}" stroke="${LV[k].c}" stroke-width="3"/></svg>${LV[k].n}</span>`;
+    return `<div class="tl-legend">${L("e")}${L("h")}${["surge", "power", "call"].map(k => `<span>${discSVG(k, 24)}${SPECIAL[k]}</span>`).join("")}</div>`;
+  }
+  function vMove() {
+    const t = T.turn, name = teams()[t.ti].name;
+    return stage(`<div class="tl-bwrap">
+      <div class="tl-bside">
+        ${logo("md")}
+        <div class="tl-who" style="--tc:${tc(t.ti)}">${esc(name)}</div>
+        <div class="tl-mv"><span id="tlMv">+${t.moved}</span></div>
+        <div class="tl-bonus" id="tlBonus"></div>
+        <div class="tl-land" id="tlLand"></div>
+        ${standings()}
+        <span class="tl-sp"></span>
+        ${legend()}
+        <div class="tl-bbtn" id="tlNextWrap"></div>
+      </div>
+      <div class="tl-bbox">${boardSVG("tlB", t.ti)}</div>
+    </div>`, "board");
+  }
+  function refreshMove() {
+    const w = $("#tlNextWrap"); if (!w) return;
+    const n = teams()[(T.ti + 1) % T.teams.length];
+    w.innerHTML = T.phase === "moved" ? `<button type="button" class="tl-btn" id="tlNext">${esc(n ? n.name : "Next team")} next${keycap("Space")}</button>` : "";
+    const b = $("#tlNext"); if (b) b.onclick = nextTeam;
+    const rows = $("#tlRows"); if (rows) rows.outerHTML = standings();
+  }
+  function vWin() {
+    const P = placings(), top = P.filter(p => p.place === 1), names = top.map(p => esc(teams()[p.i].name));
+    const head = isRace() ? `<span style="color:${tc(T.winner)}">${esc(teams()[T.winner].name)}</span> ${/s$/i.test(teams()[T.winner].name) ? "win" : "wins"}` : P[0].v ? `${top.map(p => `<span style="color:${tc(p.i)}">${esc(teams()[p.i].name)}</span>`).join(" and ")} ${top.length > 1 || /s$/i.test(teams()[top[0].i].name) ? "win" : "wins"}` : "Nobody scored";
+    const list = P.filter(p => p.place <= 3 && p.v > 0).map(p => ({i: p.i, pts: 4 - p.place}));
+    const award = T.awarded ? `<div class="tl-award done"><span>Added to the scoreboard:</span>${T.awarded.map(x => `<b style="color:${tc(x.i)}">${esc(teams()[x.i].name)} +${x.pts}</b>`).join("")}<button type="button" class="tl-link" id="tlUndo">Undo</button></div>`
+      : list.length && isRace() ? `<div class="tl-award"><span>Placings for the scoreboard:</span>${list.map(x => `<b style="color:${tc(x.i)}">${esc(teams()[x.i].name)} +${x.pts}</b>`).join("")}<button type="button" class="tl-btn sm" id="tlAward">Add to scoreboard</button></div>` : isRace() ? "" : `<div class="tl-award done">Every light went on the scoreboard as it was won.</div>`;
+    const side = `<div class="tl-bside">${logo("md")}<h1 class="tl-winner">${head}</h1>${standings()}${award}<span class="tl-sp"></span>
+      <div class="tl-winbtns"><button type="button" class="tl-btn ghost" id="tlDone">Finish Ten Lights</button><button type="button" class="tl-btn" id="tlAgain">Play again</button></div></div>`;
+    return stage(isRace() ? `<div class="tl-bwrap">${side}<div class="tl-bbox">${boardSVG("tlB", T.winner)}</div></div>` : `<div class="tl-bwrap pts">${side}</div>`, "board win");
+  }
+  const RULES = () => `<div class="tl-rules" id="tlRulesBox" role="dialog" aria-modal="true" aria-label="How to play Ten Lights"><div class="tl-rcard">
+    <h2>How to play</h2>
+    <ol><li>A team sees a category with ten hidden answers, like <i>On a Christmas dinner plate</i>.</li>
+      <li>They call out as many as they can before the clock runs out. Only answers on the list count.</li>
+      <li>Each right answer lights a bulb. Light all ten for a <b>full string</b>.</li>
+      <li>On the board, each light moves the team's pin one space. First to FINISH wins.</li></ol>
+    <h2>The board</h2>
+    <ul><li><b class="lv-e">Blue</b> lights give an Easy category next turn, <b class="lv-h">red</b> lights a Hard one.</li>
+      <li><b>Surge:</b> your next turn's lights count double.</li>
+      <li><b>Power cut:</b> your next turn is played in the dark, with no clock and no answers showing until the end.</li>
+      <li><b>Call it:</b> see the category, then call how many you'll get. Hit it for 2 bonus spaces; miss it and go back by the shortfall.</li></ul>
+    <h2>Ticking</h2>
+    <p>The host ticks answers on a phone. If the host is on a team, the other team's phone ticks instead.</p>
+    <button type="button" class="tl-btn" id="tlRulesX">Got it</button></div></div>`;
+
+  function render(root) {
+    if (!T.cfg) loadCfg();
+    if (T.phase !== "title" && T.phase !== "setup" && (!G.teamMode() || teams().length !== T.teams.length)) { stopAll(); T.phase = "setup"; T.turn = null; pushIdle(); }
+    const ph = T.phase, onStage = ph !== "title" && ph !== "setup";
+    document.body.classList.toggle("tl-on", onStage);
+    G.setKey(onKey);
+    if (!onStage) {
+      const html = (ph === "title" ? vTitle() : vSetup()) + (T.rules ? RULES() : "");
+      if (html === T.lastSetup && root.querySelector(".tl-shell")) return;
+      T.lastSetup = html; T.built = ""; root.innerHTML = html; wire(root); return;
+    }
+    T.lastSetup = "";
+    const key = `${ph === "moved" ? "move" : ph}|${T.turnNo}|${T.endArm}|${T.rules}|${T.awarded ? 1 : 0}|${ph === "call" ? T.turn.call : ""}`;
+    if (key === T.built && root.querySelector(".tl-stage")) { refresh(); return; }
+    T.built = key;
+    const v = {ready: vReady, call: vCall, play: vPlay, done: vPlay, move: vMove, moved: vMove, win: vWin}[ph] || vReady;
+    root.innerHTML = v() + (T.rules ? RULES() : "");
+    wire(root);
+    if (ph === "move" || ph === "moved" || ph === "win") { setBoard("tlB", -1); if (ph === "moved") { refreshMove(); } }
+    if (ph === "done") revealDone(root);
+  }
+  /* Called when nothing structural changed: keep animations running, just bring the numbers up to date. */
+  function refresh() {
+    const ph = T.phase;
+    if (ph === "ready") { const r = $("#tlRows"); if (r) r.outerHTML = standings(true); }
+    if (ph === "play" || ph === "done") updCards(-1);
+  }
+  function updCards(lit) {
+    const box = $("#tlCards"); if (!box || !T.turn) return;
+    const t = T.turn, dark = t.special === "power" && T.phase === "play";
+    box.querySelectorAll("[data-tick]").forEach(el => {
+      const i = +el.dataset.tick, on = t.mask[i], show = on && !dark;
+      const was = el.classList.contains("on");
+      el.classList.toggle("on", show); el.classList.toggle("rest", T.phase === "done" && !on);
+      el.querySelector(".w").textContent = show || T.phase === "done" ? t.cat.a[i] : "";
+      if (show && !was && i === lit) { el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
+    });
+    if (dark && lit >= 0) { box.classList.remove("blip"); void box.offsetWidth; box.classList.add("blip"); }
+    const tg = $("#tlTarget"); if (tg) tg.outerHTML = targetBox();
+    if (T.phase === "done") { const s = $(".tl-sum span"), b = $("#tlMove"), w = worth(); if (s) s.textContent = `${plural(w.n, "light")}${t.special === "surge" && w.n ? " · Surge doubles it" : ""}`; if (b) b.firstChild.textContent = isRace() ? `Move ${plural(w.base, "space")}` : w.n ? `Add ${plural(w.n, "point")}` : "Next team"; }
+  }
+  /* After the clock: in a power cut the lights come on one by one; the answers nobody got show faintly. */
+  function revealDone(root) {
+    const t = T.turn, box = root.querySelector("#tlCards"); if (!box) return;
+    if (t.special === "power") {
+      box.querySelectorAll("[data-tick]").forEach(el => { el.classList.remove("on", "rest"); el.querySelector(".w").textContent = ""; });
+      const lit = t.mask.map((b, i) => b ? i : -1).filter(i => i >= 0);
+      lit.forEach((i, k) => later(700 + k * 420, () => { const el = box.querySelector(`[data-tick="${i}"]`); if (el) { el.classList.add("on", "pop"); el.querySelector(".w").textContent = t.cat.a[i]; sting("hsGot"); } }));
+      later(900 + lit.length * 420, () => box.querySelectorAll("[data-tick]").forEach(el => { const i = +el.dataset.tick; if (!t.mask[i]) { el.classList.add("rest"); el.querySelector(".w").textContent = t.cat.a[i]; } }));
+    }
+  }
+  function wire(root) {
+    const on = (id, f) => { const el = root.querySelector("#" + id); if (el) el.onclick = f; };
+    on("tlToSetup", () => { T.phase = "setup"; G.rerender(); });
+    on("tlStart", newGame); on("tlGo", showCategory); on("tlEnd", () => endTurn("host")); on("tlMove", move);
+    on("tlFinish", finishPoints); on("tlAgain", newGame); on("tlDone", quit); on("tlAward", addPlacings); on("tlUndo", undoPlacings);
+    on("tlLive", () => G.openLive && G.openLive());
+    on("tlRules", () => { T.rules = true; G.rerender(); }); on("tlRulesX", () => { T.rules = false; G.rerender(); });
+    on("tlExit", () => {
+      if (T.endArm || T.phase === "win") { T.endArm = 0; quit(); return; }
+      T.endArm = 1; G.rerender(); later(3000, () => { if (T.endArm) { T.endArm = 0; G.rerender(); } });
+    });
+    const rb = root.querySelector("#tlRulesBox"); if (rb) rb.onclick = e => { if (e.target === rb) { T.rules = false; G.rerender(); } };
+    root.querySelectorAll("[data-set]").forEach(b => b.onclick = () => { const k = b.dataset.set, v = b.dataset.v; T.cfg[k] = k === "time" ? +v : v; saveCfg(); G.rerender(); });
+    const ph = root.querySelector("#tlPhone"); if (ph) ph.onchange = () => { T.cfg.phone = ph.value; saveCfg(); };
+    root.querySelectorAll("[data-call]").forEach(b => b.onclick = () => makeCall(+b.dataset.call));
+    const cards = root.querySelector("#tlCards");
+    if (cards) cards.onclick = e => { const c = e.target.closest("[data-tick]"); if (c && T.turn) setTick(+c.dataset.tick, !T.turn.mask[+c.dataset.tick]); };
+  }
+  function onKey(e) {
+    const k = e.key, go = f => { e.preventDefault(); f(); };
+    if (T.rules) { if (k === "Escape" || k === "Enter" || k === " ") go(() => { T.rules = false; G.rerender(); }); return; }
+    if (k === "Escape" && T.endArm) return go(() => { T.endArm = 0; G.rerender(); });
+    const ph = T.phase;
+    if (k === " " || k === "Enter") {
+      if (ph === "title") return go(() => { T.phase = "setup"; G.rerender(); });
+      if (ph === "ready") return go(showCategory);
+      if (ph === "done") return go(move);
+      if (ph === "moved") return go(nextTeam);
+      if (ph === "play") return e.preventDefault();
+      return;
+    }
+    if (/^[0-9]$/.test(k) && (ph === "play" || ph === "done")) { const i = (+k + 9) % 10; return go(() => setTick(i, !T.turn.mask[i])); }
+    if (/^[0-9]$/.test(k) && ph === "call") return go(() => makeCall(+k || 10));
+    if ((k === "e" || k === "E") && ph === "play") return go(() => endTurn("host"));
+  }
+
+  window.TenLights = {
+    init(api) { G = api; },
+    render(root) { render(root); },
+    leave,
+    onPlayers() { if (G && G.isCurrent() && (T.phase === "setup")) G.rerender(); if (T.turn && (T.phase === "call" || T.phase === "play" || T.phase === "done" || T.phase === "ready")) push(); },
+    _T: T, _layout: layout,
+  };
+})();
