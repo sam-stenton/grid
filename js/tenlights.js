@@ -48,7 +48,7 @@
   const plural = (n, w, ws) => `${n} ${n === 1 ? w : (ws || w + "s")}`;
   const isRace = () => T.cfg.mode === "race";
   const reduced = () => !!(G.reduceMotion && G.reduceMotion());
-  const HOP_MS = 430;
+  const HOP_MS = 390;
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   function loadCfg() { T.cfg = {...DEF, ...(G.store.get("tenlights", null) || {})}; T.cfg.time = 60; if (!LEVELS.some(l => l[0] === T.cfg.level)) T.cfg.level = "family"; }   // every turn is one minute
   const saveCfg = () => G.store.set("tenlights", T.cfg);
@@ -193,7 +193,7 @@
     stopTick();
     const on = activeNow();
     T.teams = teams().map((_, i) => on.includes(i) ? {pos: 0, next: null, pts: 0} : null);
-    T.ti = on[0] || 0; T.turnNo = 0; T.turn = null; T.gid = "tl" + Date.now().toString(36); T.awarded = null; T.winner = -1;
+    T.ti = on[0] || 0; T.turnNo = 0; T.turn = null; T.gid = "tl" + Date.now().toString(36); T.awarded = null; T.winner = -1; T.podDone = false;
     T.phase = "ready"; T.endArm = 0;
     pickTurn(); G.rerender(); push();
   }
@@ -315,7 +315,7 @@
     }
     T.phase = "move"; T.moving = true; t.moved = 0; t.bonus = 0; G.rerender(); push();
     await sleep(700);
-    const hop = async dir => { tm.pos = Math.max(0, Math.min(B.N - 1, tm.pos + dir)); setBoard("tlB", t.ti); later(HOP_MS - 40, () => sting("hsTick")); later(HOP_MS * 0.6, liveRows); await sleep(HOP_MS + 170); };   // one hop at a time, the same speed on every device
+    const hop = async dir => { tm.pos = Math.max(0, Math.min(B.N - 1, tm.pos + dir)); setBoard("tlB", t.ti); later(HOP_MS - 40, () => sting("hsTick")); later(HOP_MS * 0.6, liveRows); await sleep(HOP_MS + 140); };   // one hop at a time, the same speed on every device
     for (let k = 0; k < w.base && tm.pos < B.N - 1; k++) { if (T.phase !== "move") return; await hop(1); t.moved++; const m = $("#tlMv"); if (m) m.textContent = "+" + t.moved; }
     if (w.bonus && tm.pos < B.N - 1) {
       await sleep(500);
@@ -326,23 +326,32 @@
     T.moving = false;
     if (tm.pos >= B.N - 1) {
       await sleep(600); if (T.phase !== "move") return;
-      T.winner = t.ti; T.phase = "win"; sting("prize"); G.rerender(); push(); return;
+      T.winner = t.ti; T.phase = "win"; sting("prize"); G.rerender(); push(); later(3500, showPodium); return;
     }
     const sp = specialAt(B, tm.pos);
     tm.next = sp;
     const l = $("#tlLand");
-    if (l) { l.innerHTML = sp ? `${discSVG(sp, 34)}<span>Landed on <b>${SPECIAL[sp]}</b> · ${specialLine(sp)}</span>` : `<span>Next category: <b class="lv-${levelAt(B, tm.pos)}">${levelAt(B, tm.pos) === "h" ? "harder" : "easier"}</b></span>`; l.classList.add("on"); }
+    if (l) { l.innerHTML = sp ? `${discSVG(sp, 34)}<span class="tl-landtx">Landed on <b>${SPECIAL[sp]}</b><small>${specialLine(sp).replace(/^./, c => c.toUpperCase())}</small></span>` : `<span>Next category:</span><span class="tl-nextlv">${lvDot(levelAt(B, tm.pos))}<b class="lv-${levelAt(B, tm.pos)}">${levelAt(B, tm.pos) === "h" ? "Harder" : "Easier"}</b></span>`; l.classList.add("on"); }
     T.phase = "moved"; refreshMove(); push();
   }
+  const lvDot = k => `<svg width="24" height="24" viewBox="-10 -10 20 20" aria-hidden="true"><circle r="8" fill="${LV[k].d}" stroke="${LV[k].c}" stroke-width="3"/></svg>`;
   const specialLine = k => k === "surge" ? "next turn counts double" : k === "power" ? "next turn is played in the dark" : "next turn, call your number";
   function nextTeam() {
     T.ti = nextPlay(T.ti);
     T.phase = "ready"; pickTurn(); G.rerender(); push();
   }
-  function finishPoints() { stopTick(); T.phase = "win"; T.winner = -1; G.rerender(); push(); }
+  function finishPoints() { stopTick(); T.phase = "win"; T.winner = -1; G.rerender(); push(); later(2500, showPodium); }
   function placings() {                                          // 3, 2 and 1 for the top three (ties share)
     const rows = T.teams.map((t, i) => t && {i, v: isRace() ? t.pos : t.pts}).filter(Boolean).sort((a, b) => b.v - a.v);
     return rows.map(r => ({i: r.i, v: r.v, place: 1 + rows.filter(x => x.v > r.v).length}));
+  }
+  /* The game's podium: Pip's standard round podium, in Ten Lights colours. It opens by itself a few seconds after the win. */
+  function showPodium() {
+    if (!G.podium || T.podDone) return;
+    T.podDone = true; G.rerender();
+    G.podium({theme: "tenlights", title: "Ten Lights", heading: "The podium", unit: isRace() ? "spaces" : "lights",
+      scores: T.teams.map(t => t ? (isRace() ? t.pos : t.pts) : null),
+      againLabel: "Play again", exitLabel: "Finish Ten Lights", onAgain: newGame, onExit: quit});
   }
   function addPlacings() {
     if (T.awarded) return;
@@ -430,7 +439,7 @@
 
   /* ================= views ================= */
   const keycap = k => `<span class="tl-key">${k}</span>`;
-  const chip = d => `<span class="tl-chip d${d}">${DIFF[d] || ""}</span>`;
+  const chip = lv => `<span class="tl-chip lv-${lv}">${lv === "h" ? "Harder" : "Easier"}</span>`;   // the space it came from, not the card's own rating
   const exitBtn = () => `<button type="button" class="tl-x ${T.endArm ? "arm" : ""}" id="tlExit" aria-label="End the game">${T.endArm ? "End the game?" : "×"}</button>`;
   const logo = (cls = "") => `<span class="tl-logo ${cls}">TEN LIGHTS</span>`;
   const titleBulbs = () => Array.from({length: 10}, (_, i) => { const c = TITLE_COLS[i % 5]; return `<i class="tl-tb" style="--c:${c};--y:${[60, 92, 108, 92, 60][i % 5] * 0.4}"></i>`; }).join("");
@@ -474,10 +483,12 @@
       <div class="tl-shead">${logo("md")}<button type="button" class="tl-link" id="tlRules">How to play</button></div>
       ${ok ? "" : `<p class="tl-warn">Ten Lights is a team game. ${G.onlineOn ? "Switch the bottom bar to <b>Teams</b>." : "Press <b>Show teams</b> in the bottom bar."}</p>`}
       <div class="tl-card">${warnBox}
-        <div class="tl-field"><span>Mode</span>${seg("mode", [["race", "Race board"], ["points", "Points"]], C.mode)}</div>
-        ${C.mode === "race" ? `<div class="tl-field"><span>Board size</span>${seg("size", [["short", "Small"], ["long", "Large"]], C.size)}</div>` : ""}
-        <div class="tl-field"><span>Level</span>${seg("level", LEVELS, C.level)}<small class="tl-hint">${C.level === "brainbox" ? "Trickier cards: blue spaces are Easy or Medium, red spaces are Hard." : "Friendly cards for everyone: blue spaces are Easy, red spaces are Medium."}</small></div>
-        ${xmasDoor() && CATS().general ? `<div class="tl-field"><span>Categories</span>${seg("mix", MIX, C.mix)}</div>` : ""}
+        <div class="tl-grid">
+          <div class="tl-field"><span>Mode</span>${seg("mode", [["race", "Race board"], ["points", "Points"]], C.mode)}</div>
+          ${C.mode === "race" ? `<div class="tl-field"><span>Board size</span>${seg("size", [["short", "Small"], ["long", "Large"]], C.size)}</div>` : ""}
+          <div class="tl-field"><span>Level <small class="tl-hint">${C.level === "brainbox" ? "trickier cards for quiz fans" : "friendly cards for everyone"}</small></span>${seg("level", LEVELS, C.level)}</div>
+          ${xmasDoor() && CATS().general ? `<div class="tl-field"><span>Categories</span>${seg("mix", MIX, C.mix)}</div>` : ""}
+        </div>
         ${phoneRow}${note}
         <div class="tl-foot"><span>${ok ? `<b>${plural(teams().length, "team")}</b> · ${esc(first)} ${/s$/i.test(first) ? "go" : "goes"} first` : "Ten Lights needs teams"}</span>
           <button type="button" class="tl-btn" id="tlStart" ${ok ? "" : "disabled"}>Start game</button></div>
@@ -493,7 +504,7 @@
     const unit = n => isRace() ? plural(n, "space") : plural(n, "point");
     const gap = (r, k) => {
       if (rows.every(x => x.v === r.v)) return "All level";
-      if (k === 0 || r.v === rows[0].v) { const second = rows.find(x => x.v < r.v); const tied = rows.filter(x => x.v === r.v).length > 1; return tied ? "Joint lead" : `Leads by ${unit(r.v - second.v)}`; }
+      if (k === 0 || r.v === rows[0].v) return rows.filter(x => x.v === r.v).length > 1 ? "Joint lead" : "";   // the leader needs no label: the gaps below say it
       return `${unit(rows[0].v - r.v)} behind`;
     };
     return `<div class="tl-rows ${small ? "sm" : ""}" id="tlRows">${rows.map((r, k) => `<div class="tl-row ${T.turn && T.turn.ti === r.i && (T.phase === "move" || T.phase === "moved") ? "cur" : ""}" data-row="${r.i}" style="--tc:${tc(r.i)}"><b class="pl">${1 + rows.filter(x => x.v > r.v).length}</b><i class="tl-dot"></i><b class="nm">${esc(r.name)}</b>${r.next ? discSVG(r.next, 26) : ""}<span class="gp">${gap(r, k)}</span></div>`).join("")}</div>`;
@@ -512,7 +523,7 @@
       <div class="tl-ready" style="--tc:${tc(t.ti)}">
         <span class="tl-kick">Next up</span>
         <h1 class="tl-team">${esc(name)}</h1>
-        <div class="tl-meta">${chip(t.cat.d)}${where ? `<span>${where}</span>` : ""}</div>
+        <div class="tl-meta">${chip(t.lv)}${where ? `<span>${where}</span>` : ""}</div>
         ${sp}
       </div>
       ${onlineTeams() && !checkers().length ? `<div class="tl-alert">Nobody's phone is marking <b>${esc(name)}</b> this turn. Tick their answers on this laptop: keys 1–0, or tap.</div>` : ""}
@@ -525,14 +536,14 @@
       <div class="tl-show" style="--tc:${tc(t.ti)}">
         <span class="tl-kick"><b style="color:${tc(t.ti)}">${esc(name)}</b> · your category</span>
         <h1 class="tl-bigcat">${esc(t.cat.t)}</h1>${t.cat.s ? `<p class="tl-src big">${esc(t.cat.s)}</p>` : ""}
-        <div class="tl-meta">${chip(t.cat.d)}${t.special ? `<span>${SPECIAL[t.special]}</span>` : ""}</div>
+        <div class="tl-meta">${chip(t.lv)}${t.special ? `<span>${SPECIAL[t.special]}</span>` : ""}</div>
       </div>
       <div class="tl-track"><div class="tl-fill gold tl-showbar" style="animation-duration:${SHOW_MS}ms"></div></div>`, "show");
   }
   function vCall() {
     const t = T.turn, name = teams()[t.ti].name, left = Math.max(0, t.callEnds - Date.now());
     return stage(`<div class="tl-callhead">${discSVG("call", 96)}<div><h1>Call it</h1><b style="color:${tc(t.ti)}">${esc(name)}</b></div></div>
-      <h2 class="tl-cat">${esc(t.cat.t)} ${chip(t.cat.d)}</h2>${t.cat.s ? `<p class="tl-src">${esc(t.cat.s)}</p>` : ""}
+      <h2 class="tl-cat">${esc(t.cat.t)} ${chip(t.lv)}</h2>${t.cat.s ? `<p class="tl-src">${esc(t.cat.s)}</p>` : ""}
       <p class="tl-callmsg" id="tlCallMsg">${t.call ? `${esc(name)} call <b>${t.call}</b>` : left ? "How many can you name?" : "Time to call"}</p>
       <div class="tl-track"><div class="tl-fill gold" id="tlCallBar" style="width:${(left / 100).toFixed(1)}%"></div></div>
       <div class="tl-nums">${Array.from({length: 10}, (_, i) => `<button type="button" data-call="${i + 1}" class="${t.call === i + 1 ? "on" : ""}">${i + 1}</button>`).join("")}</div>`, "call");
@@ -563,7 +574,7 @@
       foot = `<div class="tl-sum">${head}<span>${sum}</span></div><button type="button" class="tl-btn" id="tlMove">${btn}${keycap("Space")}</button>`;
     }
     return stage(`<div class="tl-phead"><span class="tl-pteam" style="color:${tc(t.ti)}">${esc(name)}</span>${targetBox()}${right}</div>
-      <h2 class="tl-cat">${esc(t.cat.t)} ${chip(t.cat.d)}${t.special === "surge" ? `<span class="tl-chip surge">Surge ×2</span>` : ""}${t.cat.s ? `<span class="tl-src">${esc(t.cat.s)}</span>` : ""}</h2>
+      <h2 class="tl-cat">${esc(t.cat.t)} ${chip(t.lv)}${t.special === "surge" ? `<span class="tl-chip surge">Surge ×2</span>` : ""}${t.cat.s ? `<span class="tl-src">${esc(t.cat.s)}</span>` : ""}</h2>
       <div class="tl-cards ${dark ? "dark" : ""} ${t.ended === "full" ? "full" : ""}" id="tlCards">${cardsHTML()}</div>
       <div class="tl-pfoot">${foot}</div>`, `play ${dark ? "dark" : ""}`);
   }
@@ -598,9 +609,7 @@
   function vWin() {
     const P = placings(), top = P.filter(p => p.place === 1), names = top.map(p => esc(teams()[p.i].name));
     const head = isRace() ? `<span style="color:${tc(T.winner)}">${esc(teams()[T.winner].name)}</span> ${/s$/i.test(teams()[T.winner].name) ? "win" : "wins"}` : P[0].v ? `${top.map(p => `<span style="color:${tc(p.i)}">${esc(teams()[p.i].name)}</span>`).join(" and ")} ${top.length > 1 || /s$/i.test(teams()[top[0].i].name) ? "win" : "wins"}` : "Nobody scored";
-    const list = P.filter(p => p.place <= 3 && p.v > 0).map(p => ({i: p.i, pts: 4 - p.place}));
-    const award = T.awarded ? `<div class="tl-award done"><span>Added to the scoreboard:</span>${T.awarded.map(x => `<b style="color:${tc(x.i)}">${esc(teams()[x.i].name)} +${x.pts}</b>`).join("")}<button type="button" class="tl-link" id="tlUndo">Undo</button></div>`
-      : list.length && isRace() ? `<div class="tl-award"><span>Placings for the scoreboard:</span>${list.map(x => `<b style="color:${tc(x.i)}">${esc(teams()[x.i].name)} +${x.pts}</b>`).join("")}<button type="button" class="tl-btn sm" id="tlAward">Add to scoreboard</button></div>` : isRace() ? "" : `<div class="tl-award done">Every light went on the scoreboard as it was won.</div>`;
+    const award = G.podium ? `<div class="tl-award"><span>${T.podDone ? "Podium points added to the leaderboard." : "Podium points go on the overall leaderboard."}</span>${T.podDone ? "" : `<button type="button" class="tl-btn sm" id="tlPodium">See the podium</button>`}</div>` : "";
     const side = `<div class="tl-bside">${logo("md")}<h1 class="tl-winner">${head}</h1>${standings()}${award}<span class="tl-sp"></span>
       <div class="tl-winbtns"><button type="button" class="tl-btn ghost" id="tlDone">Finish Ten Lights</button><button type="button" class="tl-btn" id="tlAgain">Play again</button></div></div>`;
     return stage(isRace() ? `<div class="tl-bwrap">${side}<div class="tl-bbox">${boardSVG("tlB", T.winner)}</div></div>` : `<div class="tl-bwrap pts">${side}</div>`, "board win");
@@ -706,7 +715,7 @@
     const on = (id, f) => { const el = root.querySelector("#" + id); if (el) el.onclick = f; };
     on("tlToSetup", () => { T.phase = "setup"; G.rerender(); });
     on("tlStart", newGame); on("tlGo", showCategory); on("tlEnd", () => endTurn("host")); on("tlPause", togglePause); on("tlMove", move);
-    on("tlFinish", finishPoints); on("tlAgain", newGame); on("tlDone", quit); on("tlAward", addPlacings); on("tlUndo", undoPlacings);
+    on("tlFinish", finishPoints); on("tlAgain", newGame); on("tlDone", quit); on("tlPodium", showPodium);
     on("tlLive", () => G.openLive && G.openLive());
     on("tlRules", () => { T.rules = true; T.rulesPage = 0; G.rerender(); });
     const closeRules = () => { T.rules = false; G.rerender(); };

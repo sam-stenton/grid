@@ -29,14 +29,14 @@
 .tl-howto{position:absolute;right:clamp(24px,3vw,48px);top:clamp(20px,4vh,36px)}
 
 /* ---------- setup ---------- */
-.tl-setup{display:flex;flex-direction:column;align-items:center;gap:clamp(14px,2.4vh,24px);padding:clamp(20px,4vh,40px) clamp(24px,3.6vw,48px);overflow:auto!important}
+.tl-setup{display:flex;flex-direction:column;align-items:center;gap:clamp(10px,1.8vh,20px);padding:clamp(14px,2.6vh,32px) clamp(24px,3.6vw,48px);overflow:auto!important}
 .tl-shead{width:100%;display:flex;justify-content:space-between;align-items:center}
 .tl-warn{margin:0;padding:12px 18px;border-radius:14px;background:rgba(255,184,107,.14);color:var(--amber);font-weight:700}
-.tl-card{flex:none;width:min(820px,100%);box-sizing:border-box;background:var(--pn);border-radius:24px;padding:clamp(20px,3.4vh,32px);display:flex;flex-direction:column;gap:clamp(14px,2.2vh,22px);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.tl-card{flex:none;width:min(1180px,100%);box-sizing:border-box;background:var(--pn);border-radius:24px;padding:clamp(20px,3.4vh,32px);display:flex;flex-direction:column;gap:clamp(14px,2.2vh,22px);box-shadow:0 20px 60px rgba(0,0,0,.35)}
 .tl-field{display:flex;flex-direction:column;gap:8px}
 .tl-field>span{font-size:14px;font-weight:700;color:var(--amber)}
 .tl-seg{display:flex;gap:8px}
-.tl-seg button{flex:1;padding:clamp(10px,1.7vh,14px) 10px;border:0;border-radius:12px;background:#0F1338;font:700 17px 'Plus Jakarta Sans',sans-serif;color:var(--cream);cursor:pointer}
+.tl-seg button{flex:1;white-space:nowrap;padding:clamp(8px,1.3vh,12px) 10px;border:0;border-radius:12px;background:#0F1338;font:700 17px 'Plus Jakarta Sans',sans-serif;color:var(--cream);cursor:pointer}
 .tl-seg button:hover{background:#1A2058}
 .tl-seg button.on{background:var(--gold);color:var(--navy);font-weight:800}
 .tl-field select{height:48px;border-radius:12px;border:0;background:#0F1338;color:var(--cream);font:700 17px 'Plus Jakarta Sans',sans-serif;padding:0 14px}
@@ -155,10 +155,11 @@ body.tl-on{overflow:hidden}
 @keyframes tlPulse{0%,100%{opacity:.3;transform:scale(1)}50%{opacity:.9;transform:scale(1.3)}}
 .tl-who{align-self:flex-start;background:var(--tc);color:var(--navy);border-radius:18px;padding:10px 22px;font-size:clamp(30px,5vh,46px);font-weight:800}
 .tl-mv{font-size:clamp(70px,13vh,120px);font-weight:800;line-height:1;color:var(--gold);font-variant-numeric:tabular-nums}
-.tl-bonus,.tl-land{font-size:clamp(17px,2.4vh,22px);font-weight:700;color:#d9d4f0;opacity:0;transition:opacity .4s;display:flex;align-items:center;gap:10px;min-height:1.4em}
+.tl-nextlv{display:inline-flex;align-items:center;gap:6px}
+.tl-bonus,.tl-land{white-space:nowrap;font-size:clamp(17px,2.4vh,22px);font-weight:700;color:#d9d4f0;opacity:0;transition:opacity .4s;display:flex;align-items:center;gap:10px;min-height:1.4em}
 .tl-bonus b,.tl-land b{color:var(--gold)}
 .tl-bonus.on,.tl-land.on{opacity:1}
-.tl-legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-weight:700;font-size:14px;color:var(--amber)}
+.tl-legend{display:flex;flex-wrap:nowrap;gap:6px clamp(8px,1vw,14px);font-weight:700;font-size:clamp(12px,1.7vh,14px);color:var(--amber);white-space:nowrap}
 .tl-legend span{display:inline-flex;align-items:center;gap:6px}
 .tl-bbtn{min-height:52px}
 .tl-winner{margin:0;font-size:clamp(40px,7vh,72px);font-weight:800;line-height:1.05}
@@ -244,3 +245,14 @@ body.tl-on{overflow:hidden}
 .tl-src{margin:0;font-size:clamp(13px,1.9vh,17px);font-weight:600;color:var(--mu);letter-spacing:.01em}
 h2 .tl-src{margin-left:6px;font-size:clamp(13px,1.8vh,16px);font-weight:600}
 .tl-src.big{font-size:clamp(16px,2.6vh,24px);color:var(--amber)}
+
+/* setup on one page: settings two to a row, markers two to a row */
+.tl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,1.8vh,18px) 22px}
+.tl-card{padding:clamp(16px,2.6vh,28px) clamp(18px,2.4vw,30px);gap:clamp(10px,1.7vh,18px)}
+.tl-field>span .tl-hint{display:inline;margin:0 0 0 6px;font-size:13px;font-weight:600;opacity:.7;color:var(--cream)}
+.tl-markers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tl-mk{padding:8px 10px 8px 12px;gap:8px}
+.tl-mk select{height:34px;font-size:14px}
+.tl-setup .tl-note{font-size:14px;line-height:1.4}
+@media (max-width:900px){.tl-grid,.tl-markers{grid-template-columns:1fr}}
+.tl-landtx{display:flex;flex-direction:column;gap:2px}.tl-landtx small{font-size:.78em;font-weight:600;color:var(--mu)}
