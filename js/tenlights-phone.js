@@ -55,7 +55,7 @@
         <div class="tlp-nums">${Array.from({length: 10}, (_, i) => `<button type="button" data-call="${i + 1}" class="${st.call === i + 1 ? "on" : ""}" ${st.call ? "disabled" : ""}>${i + 1}</button>`).join("")}</div>`;
     } else {
       const m = mask(st), n = m.filter(Boolean).length, done = st.phase === "done";
-      const clock = done ? "" : st.endsAt ? `<b class="tlp-clock" id="tlpClock">${fmt(st.endsAt - Date.now())}</b>` : "";
+      const clock = done ? "" : st.endsAt ? `<b class="tlp-clock" id="tlpClock">${fmt(st.endsAt - Date.now())}</b>` : st.paused ? `<b class="tlp-clock">Paused</b>` : "";
       body = `<div class="tlp-head"><span>${team} · ${done ? "time's up" : "you tick"}</span>${clock}</div>
         <h1 class="tlp-cat">${esc(st.cat || "")}</h1>
         <div class="tlp-list">${(st.ans || []).map((a, i) => `<button type="button" class="tlp-row ${m[i] ? "on" : ""} ${st.call && i === st.call - 1 ? "tg" : ""}" data-t="${i}" style="--c:${RAIN[i]}"><i></i><span>${esc(a)}</span></button>`).join("")}</div>

@@ -24,7 +24,8 @@
   const TCOL = ["#8E92FF", "#FF9B6B", "#59D69A", "#FFC24B", "#FF8FB8", "#5BC8DB"];   // Pip's six team lights, brightened for navy
   const LV = {e: {n: "Easy", c: "#5BB8FF", d: "#1F4474"}, h: {n: "Hard", c: "#FF4D6D", d: "#6E2238"}};
   const CREAM = "#FFF3D6", INK = "#0C1030";
-  const DEF = {mode: "race", size: "long", time: 40, tick: "me", phone: ""};
+  const DEF = {mode: "race", size: "long", time: 40, markers: {}};
+  const SHOW_MS = 4500;   // the category shows big this long before the lights come up (a little thinking time)
   const TIMES = [[30, "30 s"], [40, "40 s"], [60, "1 min"]];
   const SPECIAL = {surge: "Surge", power: "Power cut", call: "Call it"};
   const T = {
@@ -189,8 +190,21 @@
   const got = () => T.turn ? T.turn.mask.filter(Boolean).length : 0;
   function showCategory() {
     if (T.phase !== "ready" || !T.turn) return;
+    T.phase = "show"; T.turn.showEnds = Date.now() + SHOW_MS;
+    later(SHOW_MS, afterShow);
+    G.rerender(); push();
+  }
+  function afterShow() {
+    if (T.phase !== "show" || !T.turn) return;
     if (T.turn.special === "call") { T.phase = "call"; T.turn.callEnds = Date.now() + 10000; startTick(); }
     else startClock();
+    G.rerender(); push();
+  }
+  /* Pause: the clock stops (someone's gone to the toilet); ticking still works. */
+  function togglePause() {
+    const t = T.turn; if (T.phase !== "play" || !t) return;
+    if (!t.paused) { t.pausedLeft = Math.max(0, t.endsAt - Date.now()); t.paused = true; }
+    else { t.endsAt = Date.now() + t.pausedLeft; t.paused = false; }
     G.rerender(); push();
   }
   function startClock() {
@@ -213,6 +227,7 @@
       return;
     }
     if (T.phase !== "play") return stopTick();
+    if (t.paused) return paintClock(t.pausedLeft);
     const ms = Math.max(0, t.endsAt - Date.now()), s = Math.ceil(ms / 1000);
     paintClock(ms);
     if (s <= 10 && s > 0 && s !== t.lastTick && t.special !== "power") { t.lastTick = s; sting("hsTick"); }
@@ -226,7 +241,7 @@
   }
   function endTurn(why) {
     if (T.phase !== "play") return;
-    stopTick(); T.turn.ended = why; T.phase = "done"; T.endArm = 0;
+    stopTick(); T.turn.ended = why; T.turn.paused = false; T.phase = "done"; T.endArm = 0;
     sting(why === "full" ? "prize" : "hsTime");
     G.rerender(); push();
   }
@@ -303,26 +318,32 @@
 
   /* ================= phones ================= */
   const liveOn = () => !!(window.Live && G.live && G.live.code);
-  function firstJoined() { const P = (G.live && G.live.players) || {}; return Object.keys(P).sort((a, b) => (P[a].joined || 0) - (P[b].joined || 0))[0] || ""; }
-  function hostPhone() { const P = (G.live && G.live.players) || {}; return P[T.cfg.phone] ? T.cfg.phone : firstJoined(); }
+  /* Online in Teams mode, each team picks one marker (one phone). While a team plays, the next team's marker ticks
+     their answers on their phone, going round the teams. Offline, or with no marker, the laptop ticks (keys 1–0 or taps). */
+  const onlineTeams = () => liveOn() && !!G.onlineOn && !!G.online && G.online.group === "teams";
+  function membersOf(k) {
+    const P = (G.live && G.live.players) || {};
+    return Object.keys(P).filter(id => G.online.of[id] === k).sort((a, b) => (P[a].joined || 0) - (P[b].joined || 0));
+  }
+  function markerOf(k) {
+    if (!onlineTeams()) return "";
+    const m = membersOf(k), want = (T.cfg.markers || {})[k];
+    return m.includes(want) ? want : m[0] || "";
+  }
+  const markerTeam = ti => (ti + 1) % Math.max(1, T.teams.length || teams().length);
   function checkers() {
-    if (!liveOn() || !T.turn) return [];
-    const P = G.live.players || {}, ids = Object.keys(P);
-    if (T.cfg.tick === "team" && G.onlineOn && G.online && G.online.group === "teams" && T.teams.length) {
-      const k = (T.turn.ti + 1) % T.teams.length, list = ids.filter(id => G.online.of[id] === k);
-      if (list.length) return list;
-    }
-    const h = hostPhone(); return h ? [h] : [];
+    if (!onlineTeams() || !T.turn) return [];
+    const m = markerOf(markerTeam(T.turn.ti)); return m ? [m] : [];
   }
   function push() {
     if (!liveOn()) return;
     listen();
     const t = T.turn, ph = T.phase;
-    const base = {game: "tenlights", gid: T.gid, phase: ph === "ready" || ph === "call" || ph === "play" || ph === "done" ? ph : "wait"};
+    const base = {game: "tenlights", gid: T.gid, phase: ph === "show" ? "ready" : ph === "ready" || ph === "call" || ph === "play" || ph === "done" ? ph : "wait"};
     if (!t) return G.hostSetState(base).catch(() => {});
     const name = (teams()[t.ti] || {}).name || "Team " + (t.ti + 1);
     const st = {...base, team: name, col: tc(t.ti), lv: t.lv, special: t.special || "", chk: checkers(), askKey: t.key0 + T.seq, call: t.call || 0};
-    if (ph === "call" || ph === "play" || ph === "done") { st.cat = t.cat.t; st.ans = t.cat.a; st.mask = t.mask.map(b => b ? 1 : 0).join(""); st.endsAt = ph === "play" ? t.endsAt : 0; st.callEnds = ph === "call" ? t.callEnds : 0; st.ended = t.ended || ""; }
+    if (ph === "call" || ph === "play" || ph === "done") { st.cat = t.cat.t; st.ans = t.cat.a; st.mask = t.mask.map(b => b ? 1 : 0).join(""); st.endsAt = ph === "play" && !t.paused ? t.endsAt : 0; st.paused = t.paused ? 1 : 0; st.callEnds = ph === "call" ? t.callEnds : 0; st.ended = t.ended || ""; }
     G.hostSetState(st).catch(() => {});
   }
   function pushIdle() { if (liveOn()) G.hostSetState({game: null, phase: "lobby"}).catch(() => {}); }
@@ -368,23 +389,26 @@
   }
   const seg = (name, opts, cur) => `<div class="tl-seg" role="group">${opts.map(([v, l]) => `<button type="button" data-set="${name}" data-v="${v}" class="${String(cur) === String(v) ? "on" : ""}">${l}</button>`).join("")}</div>`;
   function vSetup() {
-    const C = T.cfg, ok = G.teamMode() && teams().length >= 2, P = (G.live && G.live.players) || {}, ids = Object.keys(P).sort((a, b) => (P[a].joined || 0) - (P[b].joined || 0));
+    const C = T.cfg, ok = G.teamMode() && teams().length >= 2, P = (G.live && G.live.players) || {};
     const B = layout(C.size);
-    let phoneRow = "";
-    if (C.tick === "me" && liveOn() && ids.length) phoneRow = `<div class="tl-field"><span>Your phone</span><select id="tlPhone">${ids.map(id => `<option value="${esc(id)}" ${id === hostPhone() ? "selected" : ""}>${esc(P[id].name || "Player")}</option>`).join("")}</select></div>`;
-    let note = "";
-    if (!liveOn()) note = `<p class="tl-note">Answers are ticked on a phone. Go online, then join on your phone. <button type="button" class="tl-link" id="tlLive">Go online</button></p>`;
-    else if (!ids.length) note = `<p class="tl-note">Join on your phone with code <b>${esc(G.live.code)}</b> to tick answers.</p>`;
-    else if (C.tick === "team" && !(G.onlineOn && G.online && G.online.group === "teams")) note = `<p class="tl-note">For the other team to tick, switch the bottom bar to <b>Teams</b>. Until then, your phone ticks.</p>`;
+    let phoneRow = "", note = "";
+    if (onlineTeams() && ok) {
+      const n = teams().length;
+      phoneRow = `<div class="tl-field"><span>Markers · one phone per team</span><div class="tl-markers">${teams().map((tm, k) => {
+        const m = membersOf(k), cur = markerOf(k), ticksFor = teams()[(k - 1 + n) % n].name;
+        return `<div class="tl-mk" style="--tc:${tc(k)}"><b>${esc(tm.name)}</b>${m.length ? `<select data-marker="${k}">${m.map(id => `<option value="${esc(id)}" ${id === cur ? "selected" : ""}>${esc(P[id].name || "Player")}</option>`).join("")}</select>` : `<em>Nobody has joined yet</em>`}<span>ticks for ${esc(ticksFor)}</span></div>`;
+      }).join("")}</div></div>`;
+      note = `<p class="tl-note">While a team plays, the next team's marker ticks their answers on their phone. If a team has no marker, tick on this laptop with keys 1–0.</p>`;
+    } else if (liveOn()) note = `<p class="tl-note">To tick on phones, switch the bottom bar to <b>Teams</b> and pick a marker for each team. Until then, tick on this laptop with keys 1–0.</p>`;
+    else note = `<p class="tl-note">Offline, this laptop ticks everything: press 1–0 or tap the answers. Hand the laptop to the next team if they're marking. To mark on phones, <button type="button" class="tl-link" id="tlLive">go online</button>.</p>`;
     const first = ok ? teams()[0].name : "";
     return `<section class="game fit tl-shell"><div class="tl-setup">
       <div class="tl-shead">${logo("md")}<button type="button" class="tl-link" id="tlRules">How to play</button></div>
-      ${ok ? "" : `<p class="tl-warn">Ten Lights is a team game. ${G.onlineOn() ? "Switch the bottom bar to <b>Teams</b>." : "Press <b>Show teams</b> in the bottom bar."}</p>`}
+      ${ok ? "" : `<p class="tl-warn">Ten Lights is a team game. ${G.onlineOn ? "Switch the bottom bar to <b>Teams</b>." : "Press <b>Show teams</b> in the bottom bar."}</p>`}
       <div class="tl-card">
         <div class="tl-field"><span>Mode</span>${seg("mode", [["race", "Race board"], ["points", "Points"]], C.mode)}</div>
-        ${C.mode === "race" ? `<div class="tl-field"><span>Board size</span>${seg("size", [["short", `Short · ${layout("short").N - 2}`], ["long", `Long · ${layout("long").N - 2}`]], C.size)}</div>` : ""}
+        ${C.mode === "race" ? `<div class="tl-field"><span>Board size</span>${seg("size", [["short", `Small · ${layout("short").N - 2}`], ["long", `Large · ${layout("long").N - 2}`]], C.size)}</div>` : ""}
         <div class="tl-field"><span>Time per turn</span>${seg("time", TIMES, C.time)}</div>
-        <div class="tl-field"><span>Who ticks answers</span>${seg("tick", [["me", "I tick everything"], ["team", "The other team ticks"]], C.tick)}</div>
         ${phoneRow}${note}
         <div class="tl-foot"><span>${ok ? `<b>${plural(teams().length, "team")}</b> · ${esc(first)} ${/s$/i.test(first) ? "go" : "goes"} first${C.mode === "race" ? ` · ${B.N - 2} spaces` : ""}` : "Ten Lights needs teams"}</span>
           <button type="button" class="tl-btn" id="tlStart" ${ok ? "" : "disabled"}>Start game</button></div>
@@ -410,6 +434,16 @@
       </div>
       <div class="tl-bottom">${standings(true)}<span class="tl-sp"></span>${isRace() ? "" : `<button type="button" class="tl-btn ghost" id="tlFinish">Finish game</button>`}<button type="button" class="tl-btn" id="tlGo">Show the category${keycap("Space")}</button></div>`, "ready");
   }
+  function vShow() {
+    const t = T.turn, name = teams()[t.ti].name;
+    return stage(`<div class="tl-top">${logo()}</div>
+      <div class="tl-show" style="--tc:${tc(t.ti)}">
+        <span class="tl-kick"><b style="color:${tc(t.ti)}">${esc(name)}</b> · your category</span>
+        <h1 class="tl-bigcat">${esc(t.cat.t)}</h1>
+        <div class="tl-meta">${chip(t.lv)}${t.special ? `<span>${SPECIAL[t.special]}</span>` : ""}</div>
+      </div>
+      <div class="tl-track"><div class="tl-fill gold tl-showbar" style="animation-duration:${SHOW_MS}ms"></div></div>`, "show");
+  }
   function vCall() {
     const t = T.turn, name = teams()[t.ti].name, left = Math.max(0, t.callEnds - Date.now());
     return stage(`<div class="tl-callhead">${discSVG("call", 96)}<div><h1>Call it</h1><b style="color:${tc(t.ti)}">${esc(name)}</b></div></div>
@@ -433,10 +467,10 @@
   }
   function vPlay() {
     const t = T.turn, name = teams()[t.ti].name, dark = t.special === "power" && T.phase === "play", done = T.phase === "done";
-    const ms = done ? 0 : Math.max(0, t.endsAt - Date.now()), w = worth();
-    const right = dark ? `<span class="tl-dark">${discSVG("power", 54)}<b>Power cut</b></span>` : done ? `<span class="tl-clock">${t.ended === "full" ? "" : "0:00"}</span>` : `<span class="tl-clock ${ms <= 10000 ? "low" : ""}" id="tlClock">${fmt(ms)}</span>`;
+    const ms = done ? 0 : t.paused ? t.pausedLeft : Math.max(0, t.endsAt - Date.now()), w = worth();
+    const right = dark ? `<span class="tl-dark">${discSVG("power", 54)}<b>Power cut</b></span>` : done ? `<span class="tl-clock">${t.ended === "full" ? "" : "0:00"}</span>` : `<span class="tl-clock ${ms <= 10000 ? "low" : ""} ${t.paused ? "paused" : ""}" id="tlClock">${fmt(ms)}</span>`;
     let foot;
-    if (!done) foot = `<div class="tl-track"><div class="tl-fill ${ms <= 10000 ? "low" : ""}" id="tlBar" style="width:${dark ? 100 : (100 * ms / (T.cfg.time * 1000)).toFixed(2)}%"></div></div><button type="button" class="tl-btn ghost sm" id="tlEnd">End turn${keycap("E")}</button>`;
+    if (!done) foot = `<div class="tl-track"><div class="tl-fill ${ms <= 10000 ? "low" : ""}" id="tlBar" style="width:${dark ? 100 : (100 * ms / (T.cfg.time * 1000)).toFixed(2)}%"></div></div><button type="button" class="tl-btn ghost sm ${t.paused ? "on" : ""}" id="tlPause">${t.paused ? "Carry on" : "Pause"}${keycap("P")}</button><button type="button" class="tl-btn ghost sm" id="tlEnd">End turn${keycap("E")}</button>`;
     else {
       const head = t.ended === "full" ? `<b class="tl-full">FULL STRING</b>` : `<b>${t.ended === "time" ? "Time's up" : "Turn over"}</b>`;
       const sum = isRace() ? `${plural(w.n, "light")}${t.special === "surge" && w.n ? ` · Surge doubles it` : ""}` : `${plural(w.n, "light")}`;
@@ -486,20 +520,49 @@
       <div class="tl-winbtns"><button type="button" class="tl-btn ghost" id="tlDone">Finish Ten Lights</button><button type="button" class="tl-btn" id="tlAgain">Play again</button></div></div>`;
     return stage(isRace() ? `<div class="tl-bwrap">${side}<div class="tl-bbox">${boardSVG("tlB", T.winner)}</div></div>` : `<div class="tl-bwrap pts">${side}</div>`, "board win");
   }
-  const RULES = () => `<div class="tl-rules" id="tlRulesBox" role="dialog" aria-modal="true" aria-label="How to play Ten Lights"><div class="tl-rcard">
-    <h2>How to play</h2>
-    <ol><li>A team sees a category with ten hidden answers, like <i>On a Christmas dinner plate</i>.</li>
-      <li>They call out as many as they can before the clock runs out. Only answers on the list count.</li>
-      <li>Each right answer lights a bulb. Light all ten for a <b>full string</b>.</li>
-      <li>On the board, each light moves the team's pin one space. First to FINISH wins.</li></ol>
-    <h2>The board</h2>
-    <ul><li><b class="lv-e">Blue</b> lights give an Easy category next turn, <b class="lv-h">red</b> lights a Hard one.</li>
-      <li><b>Surge:</b> your next turn's lights count double.</li>
-      <li><b>Power cut:</b> your next turn is played in the dark, with no clock and no answers showing until the end.</li>
-      <li><b>Call it:</b> see the category, then call how many you'll get. Hit it for 2 bonus spaces; miss it and go back by the shortfall.</li></ul>
-    <h2>Ticking</h2>
-    <p>The host ticks answers on a phone. If the host is on a team, the other team's phone ticks instead.</p>
-    <button type="button" class="tl-btn" id="tlRulesX">Got it</button></div></div>`;
+  /* How to play: a full-screen guide in pages, one for each part of the game and each symbol. ← → turn the page. */
+  const bulbRow = () => `<div class="tl-gbulbs">${RAIN.map((c, i) => `<i style="--c:${c};--d:${i * 90}ms"></i>`).join("")}</div>`;
+  const lvDisc = k => `<svg width="74" height="74" viewBox="-12 -12 24 24" aria-hidden="true"><circle r="9.5" fill="${LV[k].d}" stroke="${LV[k].c}" stroke-width="3"/></svg>`;
+  const GUIDE = [
+    {t: "Name all ten", art: () => bulbRow(), body: () => `<p>Each turn, one team gets a category with <b>ten hidden answers</b>, like <i>On a Christmas dinner plate</i>.</p>
+      <p>Shout out as many as you can before the clock runs out. Only answers on the list count.</p>
+      <p>Every right answer lights a bulb. Light all ten for a <b class="g">full string</b>.</p>`},
+    {t: "Taking a turn", art: () => `<div class="tl-gclock">40<small>s</small></div>`, body: () => `<ol>
+      <li>Press <b>Show the category</b>. It fills the screen for a few seconds, so you have a moment to think.</li>
+      <li>The ten lights come up and the clock starts.</li>
+      <li>Shout answers. The marker ticks each right one and its bulb lights up.</li>
+      <li>The turn ends when the clock runs out or the host presses <b>End turn</b>.</li></ol>
+      <p class="tl-gtip">Someone popped out? Press <b>Pause</b> (or P) to stop the clock.</p>`},
+    {t: "The board", art: () => `<div class="tl-gpair">${lvDisc("e")}${lvDisc("h")}</div>`, body: () => `<p>In the race, each light moves your pin <b>one space</b> along the string. First to <b>FINISH</b> wins.</p>
+      <p>The space you land on picks your next category:</p>
+      <ul class="tl-gkey"><li>${lvDisc("e").replace('width="74" height="74"', 'width="30" height="30"')}<span><b class="lv-e">Blue</b> means an <b>Easy</b> category next turn.</span></li>
+        <li>${lvDisc("h").replace('width="74" height="74"', 'width="30" height="30"')}<span><b class="lv-h">Red</b> means a <b>Hard</b> category next turn.</span></li></ul>`},
+    {t: "Surge", art: () => discSVG("surge", 120), body: () => `<p>Land on a Surge and your <b>next turn's lights count double</b>.</p>
+      <p class="tl-gex">Get 4 answers, move 8 spaces.</p>`},
+    {t: "Power cut", art: () => discSVG("power", 120), body: () => `<p>Land on a Power cut and your next turn is played <b>in the dark</b>: no clock on screen and no answers showing.</p>
+      <p>The marker still ticks as you go. When the time's up, the lights come back on one by one.</p>`},
+    {t: "Call it", art: () => discSVG("call", 120), body: () => `<p>Land on Call it and, on your next turn, you see the category first, then <b>call how many you'll get</b>, from 1 to 10.</p>
+      <ul class="tl-gkey plain"><li><span><b class="g">Hit it or beat it:</b> 2 bonus spaces.</span></li><li><span><b class="lv-h">Fall short:</b> go back by the shortfall.</span></li></ul>
+      <p class="tl-gex">Call 6, get 4: move 4, then back 2.</p>`},
+    {t: "Marking", art: () => `<div class="tl-gphone"><i></i><i class="on"></i><i class="on"></i><i></i></div>`, body: () => `<p><b>Offline:</b> this laptop marks everything. Press 1 to 0, or tap the answers. Hand the laptop to the next team if they're marking.</p>
+      <p><b>Online, in Teams:</b> each team picks <b>one marker</b> in setup. While a team plays, the next team's marker ticks their answers on their phone, going round the teams.</p>`},
+    {t: "Points game", art: () => `<div class="tl-gclock pts">+1</div>`, body: () => `<p>No board: <b>every light is a point</b> on the scoreboard.</p>
+      <p>Categories switch between easy and hard each round. Press <b>Finish game</b> on the next-team screen when you're done.</p>`},
+  ];
+  function RULES() {
+    const n = GUIDE.length, k = Math.max(0, Math.min(n - 1, T.rulesPage || 0)), g = GUIDE[k];
+    return `<div class="tl-rules" id="tlRulesBox" role="dialog" aria-modal="true" aria-label="How to play Ten Lights">
+      <div class="tl-ghead">${logo("md")}<span class="tl-gtitle">How to play</span><button type="button" class="tl-gx" id="tlRulesX" aria-label="Close">×</button></div>
+      <div class="tl-gtabs">${GUIDE.map((p, i) => `<button type="button" data-page="${i}" class="${i === k ? "on" : ""}">${p.t}</button>`).join("")}</div>
+      <div class="tl-gpage">
+        <div class="tl-gart">${g.art()}</div>
+        <div class="tl-gtext"><span class="tl-gnum">${k + 1} of ${n}</span><h2>${g.t}</h2>${g.body()}</div>
+      </div>
+      <div class="tl-gfoot"><button type="button" class="tl-btn ghost" id="tlPrev" ${k ? "" : "disabled"}>←&nbsp; Back</button>
+        <div class="tl-gdots">${GUIDE.map((_, i) => `<i class="${i === k ? "on" : ""}"></i>`).join("")}</div>
+        ${k < n - 1 ? `<button type="button" class="tl-btn" id="tlNextPg">Next &nbsp;→</button>` : `<button type="button" class="tl-btn" id="tlRulesDone">Let's play</button>`}</div>
+    </div>`;
+  }
 
   function render(root) {
     if (!T.cfg) loadCfg();
@@ -513,10 +576,10 @@
       T.lastSetup = html; T.built = ""; root.innerHTML = html; wire(root); return;
     }
     T.lastSetup = "";
-    const key = `${ph === "moved" ? "move" : ph}|${T.turnNo}|${T.endArm}|${T.rules}|${T.awarded ? 1 : 0}|${ph === "call" ? T.turn.call : ""}`;
+    const key = `${ph === "moved" ? "move" : ph}|${T.turnNo}|${T.endArm}|${T.rules}|${T.awarded ? 1 : 0}|${ph === "call" ? T.turn.call : ""}|${T.turn && T.turn.paused ? 1 : 0}|${T.rulesPage || 0}`;
     if (key === T.built && root.querySelector(".tl-stage")) { refresh(); return; }
     T.built = key;
-    const v = {ready: vReady, call: vCall, play: vPlay, done: vPlay, move: vMove, moved: vMove, win: vWin}[ph] || vReady;
+    const v = {ready: vReady, show: vShow, call: vCall, play: vPlay, done: vPlay, move: vMove, moved: vMove, win: vWin}[ph] || vReady;
     root.innerHTML = v() + (T.rules ? RULES() : "");
     wire(root);
     if (ph === "move" || ph === "moved" || ph === "win") { setBoard("tlB", -1); if (ph === "moved") { refreshMove(); } }
@@ -555,24 +618,33 @@
   function wire(root) {
     const on = (id, f) => { const el = root.querySelector("#" + id); if (el) el.onclick = f; };
     on("tlToSetup", () => { T.phase = "setup"; G.rerender(); });
-    on("tlStart", newGame); on("tlGo", showCategory); on("tlEnd", () => endTurn("host")); on("tlMove", move);
+    on("tlStart", newGame); on("tlGo", showCategory); on("tlEnd", () => endTurn("host")); on("tlPause", togglePause); on("tlMove", move);
     on("tlFinish", finishPoints); on("tlAgain", newGame); on("tlDone", quit); on("tlAward", addPlacings); on("tlUndo", undoPlacings);
     on("tlLive", () => G.openLive && G.openLive());
-    on("tlRules", () => { T.rules = true; G.rerender(); }); on("tlRulesX", () => { T.rules = false; G.rerender(); });
+    on("tlRules", () => { T.rules = true; T.rulesPage = 0; G.rerender(); });
+    const closeRules = () => { T.rules = false; G.rerender(); };
+    on("tlRulesX", closeRules); on("tlRulesDone", closeRules);
+    on("tlPrev", () => turnPage(-1)); on("tlNextPg", () => turnPage(1));
+    root.querySelectorAll("[data-page]").forEach(b => b.onclick = () => { T.rulesPage = +b.dataset.page; G.rerender(); });
     on("tlExit", () => {
       if (T.endArm || T.phase === "win") { T.endArm = 0; quit(); return; }
       T.endArm = 1; G.rerender(); later(3000, () => { if (T.endArm) { T.endArm = 0; G.rerender(); } });
     });
-    const rb = root.querySelector("#tlRulesBox"); if (rb) rb.onclick = e => { if (e.target === rb) { T.rules = false; G.rerender(); } };
     root.querySelectorAll("[data-set]").forEach(b => b.onclick = () => { const k = b.dataset.set, v = b.dataset.v; T.cfg[k] = k === "time" ? +v : v; saveCfg(); G.rerender(); });
-    const ph = root.querySelector("#tlPhone"); if (ph) ph.onchange = () => { T.cfg.phone = ph.value; saveCfg(); };
+    root.querySelectorAll("[data-marker]").forEach(sel => sel.onchange = () => { T.cfg.markers = {...(T.cfg.markers || {}), [sel.dataset.marker]: sel.value}; saveCfg(); push(); });
     root.querySelectorAll("[data-call]").forEach(b => b.onclick = () => makeCall(+b.dataset.call));
     const cards = root.querySelector("#tlCards");
     if (cards) cards.onclick = e => { const c = e.target.closest("[data-tick]"); if (c && T.turn) setTick(+c.dataset.tick, !T.turn.mask[+c.dataset.tick]); };
   }
+  function turnPage(d) { T.rulesPage = Math.max(0, Math.min(GUIDE.length - 1, (T.rulesPage || 0) + d)); G.rerender(); }
   function onKey(e) {
     const k = e.key, go = f => { e.preventDefault(); f(); };
-    if (T.rules) { if (k === "Escape" || k === "Enter" || k === " ") go(() => { T.rules = false; G.rerender(); }); return; }
+    if (T.rules) {
+      if (k === "ArrowRight" || k === "PageDown" || k === " ") return go(() => (T.rulesPage || 0) < GUIDE.length - 1 ? turnPage(1) : (T.rules = false, G.rerender()));
+      if (k === "ArrowLeft" || k === "PageUp") return go(() => turnPage(-1));
+      if (k === "Escape" || k === "Enter") go(() => { T.rules = false; G.rerender(); });
+      return;
+    }
     if (k === "Escape" && T.endArm) return go(() => { T.endArm = 0; G.rerender(); });
     const ph = T.phase;
     if (k === " " || k === "Enter") {
@@ -586,13 +658,14 @@
     if (/^[0-9]$/.test(k) && (ph === "play" || ph === "done")) { const i = (+k + 9) % 10; return go(() => setTick(i, !T.turn.mask[i])); }
     if (/^[0-9]$/.test(k) && ph === "call") return go(() => makeCall(+k || 10));
     if ((k === "e" || k === "E") && ph === "play") return go(() => endTurn("host"));
+    if ((k === "p" || k === "P") && ph === "play") return go(togglePause);
   }
 
   window.TenLights = {
     init(api) { G = api; },
     render(root) { render(root); },
     leave,
-    onPlayers() { if (G && G.isCurrent() && (T.phase === "setup")) G.rerender(); if (T.turn && (T.phase === "call" || T.phase === "play" || T.phase === "done" || T.phase === "ready")) push(); },
+    onPlayers() { if (G && G.isCurrent() && (T.phase === "setup")) G.rerender(); if (T.turn && T.phase !== "title" && T.phase !== "setup") push(); },
     _T: T, _layout: layout,
   };
 })();
