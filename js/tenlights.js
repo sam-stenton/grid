@@ -284,7 +284,7 @@
     }
     T.phase = "move"; T.moving = true; t.moved = 0; t.bonus = 0; G.rerender(); push();
     await sleep(700);
-    const hop = async dir => { tm.pos = Math.max(0, Math.min(B.N - 1, tm.pos + dir)); setBoard("tlB", t.ti); sting("hsTick"); await sleep(reduced() ? 60 : 330); };
+    const hop = async dir => { tm.pos = Math.max(0, Math.min(B.N - 1, tm.pos + dir)); setBoard("tlB", t.ti); sting("hsTick"); await sleep(400); };   // one step at a time, the same speed on every device (reduce-motion only drops the bounce)
     for (let k = 0; k < w.base && tm.pos < B.N - 1; k++) { if (T.phase !== "move") return; await hop(1); t.moved++; const m = $("#tlMv"); if (m) m.textContent = "+" + t.moved; }
     if (w.bonus && tm.pos < B.N - 1) {
       await sleep(500);
@@ -417,7 +417,7 @@
   function vSetup() {
     const C = T.cfg, ok = G.teamMode() && teams().length >= 2, P = (G.live && G.live.players) || {};
     const B = layout(C.size);
-    let phoneRow = "", note = "";
+    let phoneRow = "", note = "", warnBox = "";
     if (onlineTeams() && ok) {
       const on = activeNow(), out = teams().map((_, i) => i).filter(i => !on.includes(i));
       const opt = (v, l, cur) => `<option value="${v}" ${String(cur) === String(v) ? "selected" : ""}>${esc(l)}</option>`;
@@ -431,7 +431,10 @@
       const unmarked = on.filter(ti => !markersFor(ti, on).length).map(ti => teams()[ti].name);
       phoneRow = `<div class="tl-field"><span>Markers · one phone per team</span><div class="tl-markers">${rows}</div>
         ${out.length ? `<p class="tl-note">${out.map(i => esc(teams()[i].name)).join(", ")} ${out.length > 1 ? "have" : "has"} nobody joined, so ${out.length > 1 ? "they sit" : "it sits"} this one out.</p>` : ""}
-        ${unmarked.length ? `<p class="tl-note warn">Nobody marks for ${unmarked.map(esc).join(" or ")}, so this laptop will.</p>` : ""}</div>`;
+        </div>`;
+      const solo = teams().filter((_, i) => membersOf(i).length).length < 2;
+      if (solo) warnBox = `<div class="tl-alert"><b>Only one team has anyone joined.</b> Put players on at least two teams (bottom bar, Arrange), or the laptop marks every turn.</div>`;
+      else if (unmarked.length) warnBox = `<div class="tl-alert"><b>Nobody's phone marks for ${unmarked.map(esc).join(" or ")}.</b> Change a marker's "Marks for" below, or the laptop marks ${unmarked.length > 1 ? "their" : "that team's"} turns (keys 1–0).</div>`;
       note = `<p class="tl-note">The marker's phone shows the ten answers as the category goes up, and ticks them during the turn. When it's their own team's go, the marker can press <b>Ready</b> on their phone to start it.</p>`;
     } else if (liveOn()) note = `<p class="tl-note">To tick on phones, switch the bottom bar to <b>Teams</b> and pick a marker for each team. Until then, tick on this laptop with keys 1–0.</p>`;
     else note = `<p class="tl-note">Offline, this laptop ticks everything: press 1–0 or tap the answers. Hand the laptop to the next team if they're marking. To mark on phones, <button type="button" class="tl-link" id="tlLive">go online</button>.</p>`;
@@ -439,7 +442,7 @@
     return `<section class="game fit tl-shell"><div class="tl-setup">
       <div class="tl-shead">${logo("md")}<button type="button" class="tl-link" id="tlRules">How to play</button></div>
       ${ok ? "" : `<p class="tl-warn">Ten Lights is a team game. ${G.onlineOn ? "Switch the bottom bar to <b>Teams</b>." : "Press <b>Show teams</b> in the bottom bar."}</p>`}
-      <div class="tl-card">
+      <div class="tl-card">${warnBox}
         <div class="tl-field"><span>Mode</span>${seg("mode", [["race", "Race board"], ["points", "Points"]], C.mode)}</div>
         ${C.mode === "race" ? `<div class="tl-field"><span>Board size</span>${seg("size", [["short", `Small · ${layout("short").N - 2}`], ["long", `Large · ${layout("long").N - 2}`]], C.size)}</div>` : ""}
         <div class="tl-field"><span>Time per turn</span>${seg("time", TIMES, C.time)}</div>
@@ -466,6 +469,7 @@
         <div class="tl-meta">${chip(t.lv)}<span>${where}</span></div>
         ${sp}
       </div>
+      ${onlineTeams() && !checkers().length ? `<div class="tl-alert">Nobody's phone is marking <b>${esc(name)}</b> this turn. Tick their answers on this laptop: keys 1–0, or tap.</div>` : ""}
       ${readyUid() ? `<p class="tl-readyhint">Waiting for <b>${esc((G.live.players[readyUid()] || {}).name || "their marker")}</b> to press Ready on their phone, or press Show the category.</p>` : ""}
       <div class="tl-bottom">${standings(true)}<span class="tl-sp"></span>${isRace() ? "" : `<button type="button" class="tl-btn ghost" id="tlFinish">Finish game</button>`}<button type="button" class="tl-btn" id="tlGo">Show the category${keycap("Space")}</button></div>`, "ready");
   }

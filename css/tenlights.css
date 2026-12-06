@@ -231,3 +231,6 @@ body.tl-on{overflow:hidden}
 .tl-readyhint b{color:var(--cream)}
 .tl-mk select{height:40px;border-radius:10px;border:0;background:var(--pn2);color:var(--cream);font:700 15px 'Plus Jakarta Sans',sans-serif;padding:0 10px}
 .tl-mk em{font-style:normal;color:var(--mu);font-size:14px;height:40px;display:flex;align-items:center}
+.tl-alert{padding:12px 16px;border-radius:12px;background:rgba(255,184,107,.14);border:1px solid rgba(255,184,107,.55);color:var(--cream);font-size:15px;line-height:1.45}
+.tl-alert b{color:var(--amber)}
+.tl-stage .tl-alert{align-self:center;max-width:820px;font-size:clamp(15px,2.2vh,19px);text-align:center}
