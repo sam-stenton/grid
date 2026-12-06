@@ -20,7 +20,6 @@
   "use strict";
   let G = null;
   const RAIN = ["#FF4D6D", "#FF7A45", "#FFA733", "#FFD23F", "#B5E655", "#4CD68A", "#34C6C9", "#4BA3FF", "#7C7CFF", "#C47CFF"];
-  const TITLE_COLS = ["#FF5C6C", "#FFC24B", "#59D69A", "#5BB8FF", "#B58CFF"];
   const TCOL = ["#8E92FF", "#FF9B6B", "#59D69A", "#FFC24B", "#FF8FB8", "#5BC8DB"];   // Pip's six team lights, brightened for navy
   const LV = {e: {n: "Easy", c: "#5BB8FF", d: "#1F4474"}, h: {n: "Hard", c: "#FF4D6D", d: "#6E2238"}};
   const CREAM = "#FFF3D6", INK = "#0C1030";
@@ -38,7 +37,7 @@
   const $ = s => document.querySelector(s);
   const later = (ms, fn) => { const t = setTimeout(fn, ms); T.timers.push(t); return t; };
   const sleep = ms => new Promise(r => later(ms, r));
-  const sting = n => { try { if (window.Sound) Sound.sting(n); } catch (e) {} };
+  const sfx = (n, ...a) => { try { if (window.TLSound) { TLSound.setXmas(xmasDoor()); TLSound.play(n, ...a); } } catch (e) {} };
   const teams = () => G.teams();
   /* Online in Teams mode, only teams with someone joined take part (ignoring empty teams); otherwise every team does.
      T.teams keeps one slot per Pip team, null for a team sitting out, so indexes match the scoreboard. */
@@ -196,7 +195,7 @@
     T.teams = teams().map((_, i) => on.includes(i) ? {pos: 0, next: null, pts: 0, pass: true} : null);
     T.ti = firstOf(on) || 0; T.lastFirst = T.ti; T.startArm = 0; T.turnNo = 0; T.turn = null; T.gid = "tl" + Date.now().toString(36); T.awarded = null; T.winner = -1; T.podDone = false;
     T.phase = "ready"; T.endArm = 0;
-    pickTurn(); G.rerender(); push();
+    pickTurn(); G.rerender(); push(); sfx("upnext");
   }
   /* Which card difficulties a space draws. Family: blue = Easy, red = Medium. Brainbox: blue = Easy or Medium, red = Hard. */
   const wants = lv => T.cfg.level === "brainbox" ? (lv === "h" ? [3] : [1, 2]) : (lv === "h" ? [2] : [1]);
@@ -236,6 +235,7 @@
   function showCategory() {
     if (T.phase !== "ready" || !T.turn) return;
     T.phase = "show"; showFor(SHOW_MS + (canPass() ? PASS_MS : 0));
+    sfx(T.turn.special === "surge" ? "surge" : T.turn.special === "power" ? "power" : "reveal");
     G.rerender(); push();
   }
   /* One pass per team per game: while the category is up, the team swaps it for a new one of the same kind. */
@@ -243,29 +243,29 @@
     if (T.phase !== "show" || !canPass()) return;
     const t = T.turn;
     T.teams[t.ti].pass = false; t.passed = true; t.cat = draw(t.lv);
-    sting("hsPass"); showFor(SHOW_MS);
+    sfx("pass"); showFor(SHOW_MS);
     T.built = ""; G.rerender(); push(); liveRows();
   }
   function afterShow(id) {
     if (T.phase !== "show" || !T.turn || (id && id !== T.turn.showId)) return;
-    if (T.turn.special === "call") { T.phase = "call"; T.turn.callEnds = Date.now() + 10000; startTick(); }
+    if (T.turn.special === "call") { T.phase = "call"; T.turn.callEnds = Date.now() + 10000; startTick(); sfx("roll", 1.6); }
     else startClock();
     G.rerender(); push();
   }
   /* Pause: the clock stops (someone's gone to the toilet); ticking still works. */
   function togglePause() {
     const t = T.turn; if (T.phase !== "play" || !t) return;
-    if (!t.paused) { t.pausedLeft = Math.max(0, t.endsAt - Date.now()); t.paused = true; }
-    else { t.endsAt = Date.now() + t.pausedLeft; t.paused = false; }
+    if (!t.paused) { t.pausedLeft = Math.max(0, t.endsAt - Date.now()); t.paused = true; sfx("pause"); }
+    else { t.endsAt = Date.now() + t.pausedLeft; t.paused = false; sfx("resume"); }
     G.rerender(); push();
   }
   function startClock() {
-    T.phase = "play"; T.turn.endsAt = Date.now() + T.cfg.time * 1000; T.turn.lastTick = -1; startTick();
+    T.phase = "play"; T.turn.endsAt = Date.now() + T.cfg.time * 1000; T.turn.lastTick = -1; startTick(); sfx("start");
   }
   function makeCall(n) {
     if (T.phase !== "call" || !T.turn || T.turn.call) return;
     T.turn.call = Math.max(1, Math.min(10, n));
-    sting("hsPass"); G.rerender(); push();
+    sfx("lockin"); G.rerender(); push();
     later(900, () => { if (T.phase === "call") { startClock(); G.rerender(); push(); } });
   }
   function startTick() { stopTick(); T.tick = setInterval(onTick, 100); }
@@ -282,7 +282,7 @@
     if (t.paused) return paintClock(t.pausedLeft);
     const ms = Math.max(0, t.endsAt - Date.now()), s = Math.ceil(ms / 1000);
     paintClock(ms);
-    if (s <= 10 && s > 0 && s !== t.lastTick && t.special !== "power") { t.lastTick = s; sting("hsTick"); }
+    if (s <= 10 && s > 0 && s !== t.lastTick && t.special !== "power") { t.lastTick = s; sfx("tick", s); }
     if (ms <= 0) endTurn("time");
   }
   const fmt = ms => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
@@ -290,11 +290,12 @@
     const c = $("#tlClock"), b = $("#tlBar");
     if (c) { c.textContent = fmt(ms); c.classList.toggle("low", ms <= 10000); }
     if (b) { b.style.width = (100 * ms / (T.cfg.time * 1000)).toFixed(2) + "%"; b.classList.toggle("low", ms <= 10000); }
+    const st = $(".tl-stage"); if (st) st.classList.toggle("tense", T.phase === "play" && !!T.turn && !T.turn.paused && ms <= 10000 && ms > 0);   // the last ten seconds: the room closes in
   }
   function endTurn(why) {
     if (T.phase !== "play") return;
     stopTick(); T.turn.ended = why; T.turn.paused = false; T.phase = "done"; T.endArm = 0;
-    sting(why === "full" ? "prize" : "hsTime");
+    sfx(why === "full" ? "full" : "timeup");
     G.rerender(); push();
   }
   function setTick(i, on) {
@@ -303,13 +304,13 @@
     if (t.mask[i] === on) return;
     t.mask[i] = on;
     if (on) t.order.push(i); else t.order = t.order.filter(k => k !== i);
-    if (on) sting("hsGot");
+    if (on) sfx(t.special === "power" ? "dull" : "light", t.order.length - 1);
     updCards(on ? i : -1);
     if (T.phase === "play" && got() === 10) { fullString(); return; }
     push();
   }
   function fullString() {
-    stopTick(); T.turn.ended = "full"; T.phase = "done"; sting("prize");
+    stopTick(); T.turn.ended = "full"; T.phase = "done"; sfx("full");
     G.rerender(); push();
   }
   /* What the turn is worth: the lights, doubled by a Surge; Call it adds 2 or takes away the shortfall. */
@@ -329,30 +330,32 @@
     }
     T.phase = "move"; T.moving = true; t.moved = 0; t.bonus = 0; G.rerender(); push();
     await sleep(700);
-    const hop = async dir => { tm.pos = Math.max(0, Math.min(B.N - 1, tm.pos + dir)); setBoard("tlB", t.ti); later(HOP_MS - 40, () => sting("hsTick")); later(HOP_MS * 0.6, liveRows); await sleep(HOP_MS + 140); };   // one hop at a time, the same speed on every device
+    const hop = async dir => { tm.pos = Math.max(0, Math.min(B.N - 1, tm.pos + dir)); setBoard("tlB", t.ti); later(HOP_MS - 40, () => sfx(dir > 0 ? "hop" : "back", t.moved)); later(HOP_MS * 0.6, liveRows); await sleep(HOP_MS + 140); };   // one hop at a time, the same speed on every device
     for (let k = 0; k < w.base && tm.pos < B.N - 1; k++) { if (T.phase !== "move") return; await hop(1); t.moved++; const m = $("#tlMv"); if (m) m.textContent = "+" + t.moved; }
     if (w.bonus && tm.pos < B.N - 1) {
       await sleep(500);
       const b = $("#tlBonus"); if (b) { b.innerHTML = w.bonus > 0 ? `Target hit · <b>+2 bonus</b>` : `Missed the call by ${-w.bonus} · <b>back ${-w.bonus}</b>`; b.classList.add("on"); }
+      sfx(w.bonus > 0 ? "hit" : "miss");
       await sleep(700);
       for (let k = 0; k < Math.abs(w.bonus) && tm.pos < B.N - 1; k++) { if (T.phase !== "move") return; await hop(Math.sign(w.bonus)); t.bonus += Math.sign(w.bonus); }
     }
     T.moving = false;
     if (tm.pos >= B.N - 1) {
       await sleep(600); if (T.phase !== "move") return;
-      T.winner = t.ti; T.phase = "win"; sting("prize"); G.rerender(); push(); later(3500, showPodium); return;
+      T.winner = t.ti; T.phase = "win"; sfx("win"); G.rerender(); push(); later(3500, showPodium); return;
     }
     const sp = specialAt(B, tm.pos);
     tm.next = sp;
     const l = $("#tlLand");
     if (l) { l.innerHTML = sp ? `${discSVG(sp, 34)}<span class="tl-landtx">Landed on <b>${SPECIAL[sp]}</b><small>${specialLine(sp).replace(/^./, c => c.toUpperCase())}</small></span>` : `<span>Next category:</span><span class="tl-nextlv">${lvDot(levelAt(B, tm.pos))}<b class="lv-${levelAt(B, tm.pos)}">${levelAt(B, tm.pos) === "h" ? "Harder" : "Easier"}</b></span>`; l.classList.add("on"); }
+    if (sp) sfx("land");
     T.phase = "moved"; refreshMove(); push();
   }
   const lvDot = (k, s = 24) => `<svg width="${s}" height="${s}" viewBox="-10 -10 20 20" aria-hidden="true"><circle r="8" fill="${LV[k].d}" stroke="${LV[k].c}" stroke-width="3"/></svg>`;
   const specialLine = k => k === "surge" ? "next turn counts double" : k === "power" ? "next turn is played in the dark" : "next turn, call your number";
   function nextTeam() {
     T.ti = nextPlay(T.ti);
-    T.phase = "ready"; pickTurn(); G.rerender(); push();
+    T.phase = "ready"; pickTurn(); G.rerender(); push(); sfx("upnext");
   }
   function finishPoints() { stopTick(); T.phase = "win"; T.winner = -1; G.rerender(); push(); later(2500, showPodium); }
   function placings() {                                          // 3, 2 and 1 for the top three (ties share)
@@ -375,7 +378,7 @@
   function undoPlacings() { if (!T.awarded) return; T.awarded.forEach(x => G.award(x.i, -x.pts)); T.awarded = null; G.rerender(); }
   function stopAll() { stopTick(); T.timers.forEach(clearTimeout); T.timers = []; T.moving = false; }
   function quit() { stopAll(); T.phase = "setup"; T.turn = null; T.endArm = 0; T.built = ""; G.rerender(); pushIdle(); }
-  function leave() { stopAll(); if (T.phase !== "title" && T.phase !== "setup") pushIdle(); T.phase = "title"; T.turn = null; T.endArm = 0; T.built = ""; T.rules = false; document.body.classList.remove("tl-on"); }
+  function leave() { stopAll(); T.intro = 0; if (T.phase !== "title" && T.phase !== "setup") pushIdle(); T.phase = "title"; T.turn = null; T.endArm = 0; T.built = ""; T.rules = false; document.body.classList.remove("tl-on"); }
 
   /* ================= phones ================= */
   const liveOn = () => !!(window.Live && G.live && G.live.code);
@@ -469,11 +472,33 @@
   const exitBtn = () => T.phase === "setup" ? `<button type="button" class="tl-x" id="tlExit" aria-label="Back">${XI}</button>`
     : `<button type="button" class="tl-x ${T.endArm ? "arm" : ""}" id="tlExit" aria-label="End the game">${T.endArm ? "End the game?" : XI}</button>`;
   const logo = (cls = "") => `<span class="tl-logo ${cls}">TEN LIGHTS</span>`;
-  const titleBulbs = () => Array.from({length: 10}, (_, i) => { const c = TITLE_COLS[i % 5]; return `<i class="tl-tb" style="--c:${c};--y:${[60, 92, 108, 92, 60][i % 5] * 0.4}"></i>`; }).join("");
+  const titleString = () => window.TLString ? TLString.svg({w: 1600, h: 250, n: 10, swags: 3, size: 46, top: 18, sag: 46, pad: 120, cls: "twinkle", id: "tlT", rope: 5}) : "";
+  /* The opening: press Start game and the string goes dark, then lights bulb by bulb, each with its note, and the
+     name flares on the last chord. Then How to play the first time in a session, otherwise straight to setup.
+     Any key or click skips it. */
+  const GAP = 160;
+  function intro() {
+    if (T.phase !== "title" || T.intro) return;
+    const box = document.querySelector(".tl-title"), svg = box && box.querySelector(".tls");
+    if (!box || !svg || matchMedia("(prefers-reduced-motion: reduce)").matches) return afterIntro();
+    T.intro = 1; T.introAt = Date.now(); box.classList.add("intro"); svg.classList.remove("twinkle");
+    const bs = [...svg.querySelectorAll(".tlsb")];
+    bs.forEach(b => b.classList.remove("on", "flash"));
+    sfx("intro", {delay: 0.25}, GAP / 1000);
+    bs.forEach((b, i) => later(250 + i * GAP, () => { if (T.intro) b.classList.add("on", "flash"); }));
+    later(250 + 10 * GAP, () => { if (!T.intro) return; box.classList.add("lit"); svg.classList.add("chase"); });
+    T.introEnd = later(250 + 10 * GAP + 1500, afterIntro);
+  }
+  function afterIntro() {
+    if (T.phase !== "title") return;
+    T.intro = 0; T.phase = "setup";
+    let seen = false; try { seen = sessionStorage.getItem("tl:guide") === "1"; } catch (e) {}
+    if (!seen) { T.rules = true; T.rulesPage = 0; try { sessionStorage.setItem("tl:guide", "1"); } catch (e) {} }
+    G.rerender();
+  }
   function vTitle() {
     return `<section class="game fit tl-shell"><div class="tl-title">
-      <svg class="tl-wire" viewBox="0 0 1280 140" preserveAspectRatio="none" aria-hidden="true"><path d="M-20 20 Q320 120 640 60 T1300 40" fill="none" stroke="#2B3060" stroke-width="4"/></svg>
-      <div class="tl-tbulbs" aria-hidden="true">${titleBulbs()}</div>
+      <div class="tl-tstring">${titleString()}</div>
       <h1 class="tl-logo xl">TEN LIGHTS</h1>
       <p class="tl-tag">Name all ten. Light the whole string.</p>
       <button type="button" class="tl-link tl-howto" id="tlRules">How to play</button>
@@ -489,13 +514,14 @@
     const out = tm ? teams().map((_, i) => i).filter(i => !membersOf(i).length) : [];
     const gate = (h, p, btn) => `<div class="tl-gate"><div><b>${h}</b><span>${p}</span></div>${btn}</div>`;
     let block = "";
-    if (!live && !T.devOffline) block = gate("Ten Lights is marked on phones", "Start a live session so each team can join on a phone. The answers then stay off the big screen.", `<button type="button" class="tl-btn sm" id="tlLive">Start a live session</button>`);
-    else if (live && !tm) block = gate("Play in teams", "Pip is scoring players one by one. Switch to teams so each team gets a marker.", `<button type="button" class="tl-btn sm" id="tlTeams">Play in teams</button>`);
+    const toPip = `<button type="button" class="tl-btn sm ghost" id="tlToPip">Back to Pip</button>`;
+    if (!live && !T.devOffline) block = gate("Ten Lights is marked on phones", "Start a live session in Pip and get each team joined on a phone, then come back here. The answers stay off the big screen.", toPip);
+    else if (live && !tm) block = gate("Ten Lights is played in teams", "Switch Pip to teams and put everyone on one, then come back here. Each team gets a marker.", toPip);
     else if (tm) {
       const opt = (v, l, cur) => `<option value="${v}" ${String(cur) === String(v) ? "selected" : ""}>${esc(l)}</option>`;
       const rows = teams().map((t, k) => {
         const m = membersOf(k), cur = markerOf(k), mf = markFor(k);
-        const nameIn = `<input class="tl-tname" data-tname="${k}" value="${esc(t.name)}" maxlength="24" aria-label="Name of team ${k + 1}" spellcheck="false">`;
+        const nameIn = `<b class="tl-tnm">${esc(t.name)}</b>`;
         if (!m.length) return `<div class="tl-mk out" style="--tc:${tc(k)}"><div class="tl-who2">${nameIn}<small>Nobody on a phone yet</small></div><em class="tl-sits">Sits out</em></div>`;
         const pool = act.length >= 2 ? act : on, prev = prevPlay2(k, pool);
         const forSel = `<select data-markfor="${k}">${opt("auto", `${teams()[prev].name} (default)`, mf)}${pool.filter(j => j !== k && j !== prev).map(j => opt(j, teams()[j].name, mf)).join("")}${pool.length > 2 ? opt("all", "All other teams", mf) : ""}</select>`;
@@ -503,18 +529,17 @@
           <label><span>Marker</span><select data-marker="${k}">${m.map(id => `<option value="${esc(id)}" ${id === cur ? "selected" : ""}>${esc(P[id].name || "Player")}</option>`).join("")}</select></label>
           <label><span>Marks for</span>${forSel}</label></div>`;
       }).join("");
-      block = `<div class="tl-field"><span class="tl-tlabel">Teams and markers <small class="tl-hint">click a name to change it</small>
-          <span class="tl-tools">${G.live.code ? `<button type="button" class="tl-codepill" id="tlLive">Join code <b>${esc(G.live.code)}</b></button>` : ""}<button type="button" class="tl-link" id="tlArrange">Move players</button></span></span>
+      block = `<div class="tl-field"><span class="tl-tlabel">Teams and markers <small class="tl-hint">teams and players are set up in Pip</small></span>
         <div class="tl-markers">${rows}</div></div>`;
     }
     let warn = "";
-    if (ok && (live || T.devOffline) && !ready) warn = `<div class="tl-alert"><b>At least two teams need someone on a phone.</b> Share the join code, then move players onto teams.</div>`;
+    if (ok && (live || T.devOffline) && !ready) warn = `<div class="tl-alert"><b>At least two teams need someone on a phone.</b> Get players joined and onto teams in Pip, then come back.</div>`;
     const foot = T.startArm && out.length && ready
       ? `<div class="tl-foot arm"><span class="tl-sit"><i></i><span>${out.map(i => `<b style="color:${tc(i)}">${esc(teams()[i].name)}</b>`).join(" and ")} ${out.length > 1 ? "have" : "has"} nobody on a phone, so ${out.length > 1 ? "they sit" : "it sits"} this game out.</span></span>
           <span class="tl-sp"></span><button type="button" class="tl-btn ghost" id="tlStartBack">Wait for them</button><button type="button" class="tl-btn" id="tlStartGo">Start without them</button></div>`
       : `<div class="tl-foot"><span>${ready ? `<b>${plural(on.length, "team")}</b> · ${esc(teams()[firstOf(on)].name)} ${/s$/i.test(teams()[firstOf(on)].name) ? "go" : "goes"} first` : ok ? "Waiting for teams to join" : "Ten Lights needs teams"}</span>
           <button type="button" class="tl-btn" id="tlStart" ${ready ? "" : "disabled"}>Start game</button></div>`;
-    return stage(`<div class="tl-setup">
+    return stage(`<div class="tl-sstring">${window.TLString ? TLString.svg({w: 1600, h: 150, n: 10, swags: 3, size: 30, top: 0, sag: 34, pad: 110, cls: "twinkle", id: "tlS", rope: 4}) : ""}</div><div class="tl-setup">
       <div class="tl-shead">${logo("md")}<button type="button" class="tl-link" id="tlRules">How to play</button></div>
       ${ok ? "" : `<p class="tl-warn">Ten Lights is a team game. ${G.onlineOn ? "Switch Pip to <b>Teams</b>." : "Press <b>Show teams</b> in the bottom bar."}</p>`}
       <div class="tl-card">${warn}
@@ -710,8 +735,6 @@
     if (ph === "title" || ph === "setup") {
       const html = (ph === "title" ? vTitle() : vSetup()) + (T.rules ? RULES() : "");
       if (html === T.lastSetup && root.querySelector(ph === "title" ? ".tl-shell" : ".tl-stage")) return;
-      const a = document.activeElement;
-      if (a && a.dataset && a.dataset.tname != null && root.contains(a)) { T.redo = true; return; }   // someone is typing a team name: redraw when they finish
       T.lastSetup = html; T.built = ""; root.innerHTML = html; wire(root); return;
     }
     T.lastSetup = "";
@@ -750,25 +773,21 @@
     if (t.special === "power") {
       box.querySelectorAll("[data-tick]").forEach(el => { el.classList.remove("on", "rest"); el.querySelector(".w").textContent = ""; });
       const lit = t.mask.map((b, i) => b ? i : -1).filter(i => i >= 0);
-      lit.forEach((i, k) => later(700 + k * 420, () => { const el = box.querySelector(`[data-tick="${i}"]`); if (el) { el.classList.add("on", "pop"); el.querySelector(".w").textContent = t.cat.a[i]; sting("hsGot"); } }));
+      lit.forEach((i, k) => later(700 + k * 420, () => { const el = box.querySelector(`[data-tick="${i}"]`); if (el) { el.classList.add("on", "pop"); el.querySelector(".w").textContent = t.cat.a[i]; sfx("light", k); } }));
       later(900 + lit.length * 420, () => box.querySelectorAll("[data-tick]").forEach(el => { const i = +el.dataset.tick; if (!t.mask[i]) { el.classList.add("rest"); el.querySelector(".w").textContent = t.cat.a[i]; } }));
     }
   }
   function wire(root) {
     const on = (id, f) => { const el = root.querySelector("#" + id); if (el) el.onclick = f; };
-    on("tlToSetup", () => { T.phase = "setup"; G.rerender(); });
+    on("tlToSetup", intro);
+    const tt = root.querySelector(".tl-title");
+    if (tt) tt.addEventListener("click", () => { if (T.intro && Date.now() - T.introAt > 300) { clearTimeout(T.introEnd); afterIntro(); } });
+    on("tlToPip", () => { T.phase = "title"; T.startArm = 0; location.hash = "#"; });
     on("tlStart", () => { const out = withPlayers().length >= 2 ? teams().length - withPlayers().length : 0; if (out && !T.startArm) { T.startArm = 1; G.rerender(); return; } newGame(); });
     on("tlStartGo", newGame); on("tlStartBack", () => { T.startArm = 0; G.rerender(); });
-    on("tlTeams", () => G.useTeams && G.useTeams()); on("tlArrange", () => G.arrange && G.arrange());
     on("tlGuideGo", () => { T.rules = false; T.phase = "setup"; G.rerender(); });
-    root.querySelectorAll("[data-tname]").forEach(inp => {
-      const done = () => { if (G.renameTeam) G.renameTeam(+inp.dataset.tname, inp.value.trim()); T.redo = false; setTimeout(() => G.rerender(), 0); };
-      inp.onchange = done; inp.onblur = () => { if (T.redo) { T.redo = false; setTimeout(() => G.rerender(), 0); } };
-      inp.onkeydown = e => { if (e.key === "Enter") inp.blur(); };
-    });
     on("tlGo", showCategory); on("tlEnd", () => endTurn("host")); on("tlPause", togglePause); on("tlMove", move);
     on("tlFinish", finishPoints); on("tlAgain", newGame); on("tlDone", quit); on("tlPodium", showPodium);
-    on("tlLive", () => G.openLive && G.openLive());
     on("tlRules", () => { T.rules = true; T.rulesPage = 0; G.rerender(); });
     const closeRules = () => { T.rules = false; G.rerender(); };
     on("tlRulesX", closeRules); on("tlRulesDone", closeRules);
@@ -789,6 +808,7 @@
   function turnPage(d) { T.rulesPage = Math.max(0, Math.min(GUIDE.length - 1, (T.rulesPage || 0) + d)); G.rerender(); }
   function onKey(e) {
     const k = e.key, go = f => { e.preventDefault(); f(); };
+    if (T.intro && T.phase === "title" && k !== " " && k !== "Enter") return go(() => { clearTimeout(T.introEnd); afterIntro(); });
     if (T.rules) {
       if (k === "ArrowRight" || k === "PageDown" || k === " ") return go(() => (T.rulesPage || 0) < GUIDE.length - 1 ? turnPage(1) : (T.rules = false, G.rerender()));
       if (k === "ArrowLeft" || k === "PageUp") return go(() => turnPage(-1));
@@ -799,7 +819,7 @@
     if (k === "Escape" && T.phase === "setup") return go(() => { if (T.startArm) T.startArm = 0; else T.phase = "title"; G.rerender(); });
     const ph = T.phase;
     if (k === " " || k === "Enter") {
-      if (ph === "title") return go(() => { T.phase = "setup"; G.rerender(); });
+      if (ph === "title") return go(() => T.intro ? (clearTimeout(T.introEnd), afterIntro()) : intro());
       if (ph === "ready") return go(showCategory);
       if (ph === "done") return go(move);
       if (ph === "moved") return go(nextTeam);

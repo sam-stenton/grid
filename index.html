@@ -8,15 +8,17 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Monoton&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#F6F5F1">
-<script src="js/settings.js?v=2026-12-06j"></script>
+<script src="js/settings.js?v=2026-12-06k"></script>
 <script src="js/chars.js?v=2026-12-01a"></script>
 <script src="js/mathfmt.js?v=2026-11-30d"></script>
 <script src="js/quiz.js?v=2026-12-01a"></script>
 <script src="js/hotseat-words.js?v=2026-12-05f"></script>
 <script src="js/hotseat-pics.js?v=2026-12-05a"></script>
-<script src="js/hotseat.js?v=2026-12-06j"></script>
-<script src="js/tenlights-cats.js?v=2026-12-06j"></script>
-<script src="js/tenlights.js?v=2026-12-06j"></script>
+<script src="js/hotseat.js?v=2026-12-06k"></script>
+<script src="js/tenlights-cats.js?v=2026-12-06k"></script>
+<script src="js/tl-string.js?v=2026-12-06k"></script>
+<script src="js/tenlights-sound.js?v=2026-12-06k"></script>
+<script src="js/tenlights.js?v=2026-12-06k"></script>
 <script src="js/onepct-questions.js?v=2026-12-05b"></script>
 <script src="js/onepct-art.js?v=2026-12-05b"></script>
 <script src="js/onepct-music.js?v=2026-12-05g"></script>
@@ -27,7 +29,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js" defer></script>
 <script src="js/firebase-config.js?v=2026-11-23a" defer></script>
 <script src="js/live.js?v=2026-12-01a" defer></script>
-<script src="js/sound.js?v=2026-12-06j" defer></script>
+<script src="js/sound.js?v=2026-12-06k" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <style>
 /* no double-tap zoom on phones and tablets (pinch still works); taps stay instant */
@@ -453,12 +455,10 @@ svg.plot text{fill:var(--muted);font-family:var(--body);font-size:12px}
 .pod-ov.spot{background:radial-gradient(ellipse 40% 70% at 30% -10%,var(--pglow),transparent 70%),var(--pbg)}
 .pod-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 .pod-box{position:relative;z-index:1}
-.pod-string{position:absolute;inset:0 0 auto 0;height:70px;display:none;justify-content:space-between;padding:0 1.5vw;pointer-events:none;z-index:1}
-.pod-ov.lights .pod-string{display:flex}
-.pod-string::before{content:"";position:absolute;left:0;right:0;top:8px;height:22px;border-bottom:3px solid #2B3060;border-radius:0 0 50% 50%/0 0 100% 100%}
-.pod-string i{position:relative;margin-top:calc(14px + var(--y));width:14px;height:20px;border-radius:50% 50% 46% 46%;background:var(--c);box-shadow:0 0 14px 4px color-mix(in srgb,var(--c) 60%,transparent);animation:podChase 1.4s var(--d) infinite}
-.pod-ov.party .pod-string i{animation-duration:.5s}
-@keyframes podChase{0%,100%{opacity:1}50%{opacity:.25;box-shadow:none}}
+.pod-string{position:absolute;inset:0 0 auto 0;display:none;pointer-events:none;z-index:1}
+.pod-ov.lights .pod-string{display:block}
+.pod-string .tls{width:100%;height:auto;max-height:130px}
+.pod-ov.party .pod-string .tls .on .g{animation-duration:.45s}
 .pod-ov.party .pod-col.p1 .pod-team b{animation:podGlow 1.2s ease-in-out infinite}
 @keyframes podGlow{50%{text-shadow:0 0 24px var(--pglow),0 0 6px #fff}}
 .pod-ov.party .pod-col.p1 .pod-block{animation:podRise .7s cubic-bezier(.3,1.1,.4,1) both .9s,podPulse 1.6s ease-in-out 1.6s infinite}
@@ -529,9 +529,7 @@ svg.plot text{fill:var(--muted);font-family:var(--body);font-size:12px}
 .hs-boxart .l{position:relative;font-family:'Anton',sans-serif;font-size:clamp(24px,2.5vw,38px);letter-spacing:3px;color:#FFC450;line-height:1}
 .tl-boxart{gap:clamp(10px,1.8vh,18px)}
 .tl-boxart .s{position:relative;width:72%}
-.tl-boxart .w{position:absolute;top:-10px;left:-4%;width:108%;height:28px}
-.tl-boxart .b{position:relative;display:flex;justify-content:space-between}
-.tl-boxart i{display:block;width:clamp(9px,.95vw,13px);height:clamp(12px,1.3vw,17px);border-radius:50% 50% 46% 46%;background:var(--c);box-shadow:0 0 9px 2px color-mix(in srgb,var(--c) 55%,transparent)}
+.tl-boxart .s .tls{width:100%;height:auto}
 .tl-boxart .l{font-family:'Monoton',sans-serif;font-size:clamp(17px,1.75vw,27px);color:#FFE08A;letter-spacing:.06em;text-shadow:0 0 10px rgba(255,200,80,.6);white-space:nowrap}
 .sc-edit{border:0;background:none;color:inherit;padding:0 4px;border-radius:8px;cursor:text}
 .sc-edit:hover{background:color-mix(in srgb,var(--tc) 16%,transparent)}
@@ -742,8 +740,8 @@ svg.argand .preview{stroke-dasharray:8 6;fill-opacity:.45}
 <link rel="stylesheet" href="css/maths.css?v=2026-11-30d">
 <link rel="stylesheet" href="css/quiz.css?v=2026-12-01a">
 <link rel="stylesheet" href="css/pip.css?v=2026-12-05b">
-<link rel="stylesheet" href="css/hotseat.css?v=2026-12-06j">
-<link rel="stylesheet" href="css/tenlights.css?v=2026-12-06j">
+<link rel="stylesheet" href="css/hotseat.css?v=2026-12-06k">
+<link rel="stylesheet" href="css/tenlights.css?v=2026-12-06k">
 <link rel="stylesheet" href="css/onepct.css?v=2026-12-05g">
 </head>
 <body>
@@ -1184,7 +1182,8 @@ function podiumShow(opts = {}) {
   const ov = $("#podDlg"); ov.hidden = false; ov.className = "pod-ov" + (th.lights ? " lights" : "") + (th.spot ? " spot" : "");
   ["bg", "pn", "ink", "gold", "mu", "font", "glow"].forEach(k => ov.style.setProperty("--p" + k, th[k]));
   const RAIN = ["#FF4D6D", "#FF7A45", "#FFA733", "#FFD23F", "#B5E655", "#4CD68A", "#34C6C9", "#4BA3FF", "#7C7CFF", "#C47CFF"];
-  $("#podString").innerHTML = th.lights ? Array.from({length: 26}, (_, k) => `<i style="--c:${RAIN[k % 10]};--y:${Math.round(Math.sin(k / 25 * Math.PI) * 14 + (k % 2) * 4)}px;--d:${(k % 3) * 0.45}s"></i>`).join("") : "";
+  $("#podString").innerHTML = th.lights && window.TLString ? TLString.svg({w: 2400, h: 150, n: 26, swags: 5, size: 30, top: 4, sag: 30, pad: 46, cls: "chase", id: "podS", rope: 4}) : "";
+  pod.snd = !!th.lights && window.TLSound ? TLSound.play : null;
   pod.fx = th.fx || (th.lights ? RAIN : [th.gold, "#FFFFFF", "#FF7A45", "#5BB8FF"]);
   podRenderStage1();
 }
@@ -1225,7 +1224,7 @@ function podFireworks(cols, ms) {
     for (let k = 0; k < n; k++) { const a = Math.PI * 2 * k / n + Math.random() * 0.15, v = (big ? 3.4 : 2.2 + Math.random() * 2.4) * dpr * (0.7 + Math.random() * 0.5);
       F.parts.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, fade: 0.009 + Math.random() * 0.007, c: Math.random() < 0.2 ? "#FFFFFF" : k % 3 ? c : c2, s: (1.4 + Math.random() * 1.5) * dpr}); }
   };
-  const rocket = big => { const x = W * (0.14 + Math.random() * 0.72), y = H * (0.1 + Math.random() * 0.32); F.parts.push({rocket: 1, big, x, y: H + 10, ty: y, vx: (Math.random() - 0.5) * 1.2 * dpr, vy: -(H + 10 - y) / 40, c: pick(), s: 2.4 * dpr, life: 1}); };
+  const rocket = big => { if (pod.snd && Math.random() < (big ? 1 : 0.7)) pod.snd("rocket"); const x = W * (0.14 + Math.random() * 0.72), y = H * (0.1 + Math.random() * 0.32); F.parts.push({rocket: 1, big, x, y: H + 10, ty: y, vx: (Math.random() - 0.5) * 1.2 * dpr, vy: -(H + 10 - y) / 40, c: pick(), s: 2.4 * dpr, life: 1}); };
   cancelAnimationFrame(F.raf);
   let last = 0;
   const frame = t => {
@@ -1280,6 +1279,7 @@ function podTransfer() {
       fly.remove();
       const max = Math.max(1, ...teams.map((_, i) => Math.max(before[i], after[i])));
       board.querySelectorAll(".pod-row").forEach(el => { const i = +el.dataset.row, v = L.slice(0, k + 1).some(y => y.i === i) ? after[i] : before[i]; el.querySelector(".pod-bar i").style.width = (100 * Math.max(0, v) / max).toFixed(1) + "%"; });
+      if (pod.snd) pod.snd("land2", k);
       const tot = row.querySelector("strong"); row.classList.add("hit"); let n = before[x.i]; const end = after[x.i];
       const step = () => { n += Math.sign(end - n); tot.textContent = minus(n); if (n !== end) podTimer(70, step); }; if (n !== end) step();
     };
@@ -1290,6 +1290,7 @@ function podTransfer() {
     const top = {}; rows.querySelectorAll(".pod-row").forEach(el => top[el.dataset.row] = el.getBoundingClientRect().top);
     const moved = {}; teams.forEach((_, i) => moved[i] = r0[i] - r1[i]);
     board.innerHTML = podBoardHTML(order1, after, r1, moved);
+    if (pod.snd && Object.values(moved).some(Boolean)) pod.snd("swap");
     board.querySelectorAll(".pod-row").forEach(el => { const dy = top[el.dataset.row] - el.getBoundingClientRect().top; if (dy) el.animate([{transform: `translateY(${dy}px)`}, {transform: "none"}], {duration: 800, easing: "cubic-bezier(.3,.9,.3,1)"}); });
     $("#podFoot").innerHTML = `<span class="pod-note">${esc(teams[order1[0]].name)} ${order1.length > 1 && after[order1[0]] === after[order1[1]] ? "share the lead" : "lead overall"}.</span>
       <button type="button" class="pod-link" id="podExit">${pod.opts.exitLabel || "Back to menu"}</button><button type="button" class="pod-btn" id="podAgain">${pod.opts.againLabel || "Play another round"}</button>`;
@@ -3070,9 +3071,6 @@ if (window.TenLights) TenLights.init({
   stopOthers: () => { if (pb.on) pbStop(); if (pk.on) pkStop(); },
   openLive: () => liveOpen(),
   podium: o => podiumShow(o),
-  renameTeam: (i, name) => { if (!teams[i]) return; teams[i].name = (name || "").slice(0, 24) || "Team " + (i + 1); saveTeams(); if (onlineOn) pushTeams(); renderScoreboard(); },
-  useTeams: () => onlineBoardClick({dataset: {og: "teams"}}),
-  arrange: () => teamDlgOpen(),
   reduceMotion: () => reduced || !!(window.GridSettings && GridSettings.reduceMotion()),
 });
 /* js/onepct.js runs Only the Few; it reaches the rest of Pip only through this. */
@@ -3160,7 +3158,7 @@ const CHEV_L = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 
 /* Games with their own look show it on their card: box art instead of an icon. */
 const BOXART = {
-  tenlights: () => `<div class="boxart tl-boxart"><div class="s"><svg class="w" viewBox="0 0 300 28" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4 Q75 24 150 12 T300 6" fill="none" stroke="#2B3060" stroke-width="2"/></svg><div class="b">${["#FF4D6D", "#FF7A45", "#FFA733", "#FFD23F", "#B5E655", "#4CD68A", "#34C6C9", "#4BA3FF", "#7C7CFF", "#C47CFF"].map((c, i) => `<i style="--c:${c};margin-top:${[6, 3, 0, 0, 3, 6, 3, 0, 0, 3][i]}px"></i>`).join("")}</div></div><span class="l">TEN LIGHTS</span></div>`,
+  tenlights: () => `<div class="boxart tl-boxart"><div class="s">${window.TLString ? TLString.svg({w: 300, h: 54, n: 10, swags: 2, size: 18, top: 3, sag: 8, pad: 16, cls: "twinkle", id: "tlBox", rope: 1.6}) : ""}</div><span class="l">TEN LIGHTS</span></div>`,
   hotseat: () => `<div class="boxart hs-boxart"><div class="c" aria-hidden="true"></div><svg viewBox="0 0 160 200" aria-hidden="true"><rect x="30" y="8" width="100" height="92" rx="14" fill="#FFC450"/><rect x="18" y="104" width="124" height="26" rx="10" fill="#E8452C"/><rect x="30" y="130" width="14" height="64" rx="5" fill="#E8452C"/><rect x="116" y="130" width="14" height="64" rx="5" fill="#E8452C"/></svg><span class="l">HOT SEAT</span></div>`,
 };
 function gameCard(k, g) {
@@ -3434,7 +3432,7 @@ function pbNewGame() {
   pb.winners = {}; pb.gameId = uid(); pb.cards = {}; pb.marks = {}; pb.stopArmed = false;
   if (window.Live && liveSess.code) Live.host.clearGame().then(pbWriteState);
 }
-const GRID_VERSION = "2026-12-06j";   // phones on an older copy of join.html reload when this changes
+const GRID_VERSION = "2026-12-06k";   // phones on an older copy of join.html reload when this changes
 function pbWriteState() {
   if (!pb.on || !window.Live || !liveSess.code) return;
   const D = bingoDist(), n = bingo.rolls.length;

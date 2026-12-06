@@ -20,10 +20,15 @@
 
 /* ---------- title card ---------- */
 .tl-title{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,4vh,36px)}
-.tl-wire{position:absolute;top:0;left:0;width:100%;height:clamp(80px,16vh,140px)}
-.tl-tbulbs{display:flex;gap:clamp(18px,2.6vw,34px);margin-top:calc(-1 * clamp(40px,10vh,120px))}
-.tl-tb{display:block;width:clamp(28px,4.4vh,44px);height:clamp(38px,6vh,60px);border-radius:50% 50% 46% 46%;background:var(--c);box-shadow:0 0 36px 10px color-mix(in srgb,var(--c) 60%,transparent);margin-top:calc(var(--y) * 1px * .9);animation:tlTwinkle 3.2s ease-in-out infinite;animation-delay:calc(var(--y) * -60ms)}
-@keyframes tlTwinkle{0%,100%{opacity:1}50%{opacity:.72}}
+.tl-tstring{position:absolute;top:0;left:0;right:0;pointer-events:none}
+.tl-tstring .tls{width:100%;height:auto;max-height:30vh;--tls-dark:#161A40}
+.tl-title .tl-logo.xl,.tl-title .tl-tag{transition:opacity .5s,text-shadow .5s,filter .5s}
+/* the opening: the string goes dark, lights bulb by bulb, then the name flares */
+.tl-title.intro .tl-logo.xl{opacity:.16;text-shadow:none;filter:saturate(.4)}
+.tl-title.intro .tl-tag,.tl-title.intro .tl-howto,.tl-title.intro .tl-corner{opacity:0;pointer-events:none;transition:opacity .3s}
+.tl-title.intro.lit .tl-logo.xl{opacity:1;filter:none;animation:tlFlare 1.4s ease-out both}
+@keyframes tlFlare{0%{text-shadow:0 0 0 rgba(255,200,80,0)}18%{text-shadow:0 0 50px rgba(255,220,130,1),0 0 120px rgba(255,180,60,.8);transform:scale(1.04)}100%{text-shadow:0 0 18px rgba(255,200,80,.7);transform:scale(1)}}
+.tl-title.intro{cursor:pointer}
 .tl-tag{margin:0;font-size:clamp(20px,3.4vh,30px);font-weight:700;color:var(--amber)}
 .tl-corner{position:absolute;right:clamp(24px,3vw,48px);bottom:clamp(20px,4vh,40px)}
 .tl-howto{position:absolute;right:clamp(24px,3vw,48px);top:clamp(20px,4vh,36px)}
@@ -167,7 +172,7 @@ body.tl-on{overflow:hidden}
 .tl-winbtns{display:flex;gap:12px}
 
 /* how to play */
-@media (prefers-reduced-motion:reduce){.tl-tb,.tl-pulse,.tl-cards.full .tl-card10.on .tl-bulb{animation:none}}
+@media (prefers-reduced-motion:reduce){.tl-pulse,.tl-cards.full .tl-card10.on .tl-bulb{animation:none}}
 
 /* How to play: a full-screen guide in pages */
 .tl-rules{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;gap:clamp(12px,2.4vh,22px);padding:clamp(18px,3.6vh,36px) clamp(20px,4vw,64px);background:radial-gradient(ellipse at 50% 0%,#1A2060 0%,var(--navy) 60%);color:var(--cream);font-family:'Plus Jakarta Sans',sans-serif;box-sizing:border-box}
@@ -304,3 +309,12 @@ h2 .tl-src{margin-left:6px;font-size:clamp(13px,1.8vh,16px);font-weight:600}
 .tl-row .nmw .nm{flex:none}
 .tl-row .nmw .gp{font-size:clamp(12px,1.7vh,15px);opacity:.75}
 .tl-rows.sm .nmw{flex-direction:row;align-items:baseline;gap:8px}
+
+/* ---------- round 8: the string over setup, and the last ten seconds ---------- */
+.tl-sstring{position:absolute;top:0;left:0;right:0;pointer-events:none;opacity:.85;z-index:1}
+.tl-sstring .tls{width:100%;height:auto;max-height:18vh;--tls-dark:#161A40}
+.tl-stage.setup .tl-setup{position:relative}
+.tl-stage::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .6s;box-shadow:inset 0 0 0 0 rgba(255,92,108,0);z-index:0}
+.tl-stage.tense::after{opacity:1;animation:tlTense 1s ease-in-out infinite}
+@keyframes tlTense{0%,100%{box-shadow:inset 0 0 90px 10px rgba(255,92,108,.10)}50%{box-shadow:inset 0 0 160px 30px rgba(255,92,108,.30)}}
+@media (prefers-reduced-motion:reduce){.tl-stage.tense::after{animation:none;box-shadow:inset 0 0 120px 20px rgba(255,92,108,.2)}}
