@@ -24,9 +24,10 @@
   const TCOL = ["#8E92FF", "#FF9B6B", "#59D69A", "#FFC24B", "#FF8FB8", "#5BC8DB"];   // Pip's six team lights, brightened for navy
   const LV = {e: {n: "Easy", c: "#5BB8FF", d: "#1F4474"}, h: {n: "Hard", c: "#FF4D6D", d: "#6E2238"}};
   const CREAM = "#FFF3D6", INK = "#0C1030";
-  const DEF = {mode: "race", size: "long", time: 40, markers: {}, markFor: {}, mix: "mostly"};
+  const DEF = {mode: "race", size: "long", time: 60, markers: {}, markFor: {}, mix: "mostly", level: "family"};
+  const LEVELS = [["family", "Family"], ["brainbox", "Brainbox"]];
+  const DIFF = {1: "Easy", 2: "Medium", 3: "Hard"};
   const SHOW_MS = 4500;   // the category shows big this long before the lights come up (a little thinking time)
-  const TIMES = [[30, "30 s"], [40, "40 s"], [60, "1 min"]];
   const SPECIAL = {surge: "Surge", power: "Power cut", call: "Call it"};
   const T = {
     phase: "title", cfg: null, teams: [], ti: 0, turn: null, turnNo: 0, used: new Set(), gid: "", seq: 0, seen: {},
@@ -47,8 +48,9 @@
   const plural = (n, w, ws) => `${n} ${n === 1 ? w : (ws || w + "s")}`;
   const isRace = () => T.cfg.mode === "race";
   const reduced = () => !!(G.reduceMotion && G.reduceMotion());
+  const HOP_MS = 430;
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  function loadCfg() { T.cfg = {...DEF, ...(G.store.get("tenlights", null) || {})}; }
+  function loadCfg() { T.cfg = {...DEF, ...(G.store.get("tenlights", null) || {})}; T.cfg.time = 60; if (!LEVELS.some(l => l[0] === T.cfg.level)) T.cfg.level = "family"; }   // every turn is one minute
   const saveCfg = () => G.store.set("tenlights", T.cfg);
   /* Category sets: on the Christmas menu most turns are Christmas with some General mixed in (setup's choice);
      on the party menu every turn is General. */
@@ -56,7 +58,7 @@
   const xmasDoor = () => (G.bank ? G.bank() : "christmas") === "christmas" && !!CATS().christmas;
   const MIX = [["xmas", "Christmas only"], ["mostly", "Mostly Christmas"], ["half", "Half and half"]];
   const mixShare = () => ({xmas: 0, mostly: 0.2, half: 0.5})[T.cfg.mix] ?? 0.2;
-  const bank = () => (xmasDoor() ? CATS().christmas : CATS().general || CATS().christmas) || {title: "Christmas", e: [], h: []};
+  const bank = () => (xmasDoor() ? CATS().christmas : CATS().general || CATS().christmas) || {title: "Christmas", list: []};
 
   /* ================= the board =================
      Concentric rectangular rings centred on a square board (viewBox 1000 × 1000). START is the bottom-right corner;
@@ -164,15 +166,27 @@
       const p = B.spaces[Math.min(B.N - 1, Math.max(0, t.pos))];
       const same = T.teams.filter(x => x && x.pos === t.pos).length, k = T.teams.slice(0, j).filter(x => x && x.pos === t.pos).length;
       const off = same > 1 ? (k - (same - 1) / 2) * B.r * 1.0 : 0;
-      g.style.transform = `translate(${(p.x + off).toFixed(1)}px,${(p.y + B.r * 0.25 + (same > 1 ? (k % 2) * B.r * 0.35 : 0)).toFixed(1)}px)`;
-      if (hop === j && !reduced()) g.querySelector(".pin").animate([{transform: "translateY(0)"}, {transform: `translateY(${-B.r * 1.3}px)`}, {transform: "translateY(0)"}], {duration: 300, easing: "ease-out"});
+      const nx = p.x + off, ny = p.y + B.r * 0.25 + (same > 1 ? (k % 2) * B.r * 0.35 : 0), to = `translate(${nx.toFixed(1)}px,${ny.toFixed(1)}px)`;
+      const was = (g.style.transform || "").match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/);
+      if (hop === j && was) {          // picked up, carried in an arc, and set down with a little squash, like a counter moved by hand
+        const ox = +was[1], oy = +was[2], lift = B.r * 1.9, dir = nx >= ox ? 1 : -1;
+        g.style.transition = "none"; g.style.transform = to;
+        g.animate(Array.from({length: 9}, (_, q) => { const f = q / 8, e = f * f * (3 - 2 * f); return {transform: `translate(${(ox + (nx - ox) * e).toFixed(1)}px,${(oy + (ny - oy) * e - lift * 4 * f * (1 - f)).toFixed(1)}px)`}; }), {duration: HOP_MS, easing: "linear"});
+        g.querySelector(".pin").animate([
+          {transform: "rotate(0) scale(1,1)"},
+          {transform: `rotate(${-8 * dir}deg) scale(.94,1.08)`, offset: 0.25},
+          {transform: `rotate(${6 * dir}deg) scale(1,1.02)`, offset: 0.7},
+          {transform: "rotate(0) scale(1.16,.8)", offset: 0.86},
+          {transform: "rotate(0) scale(.97,1.04)", offset: 0.94},
+          {transform: "rotate(0) scale(1,1)"}], {duration: HOP_MS + 90, easing: "ease-out"});
+      } else { if (hop === j) g.style.transition = ""; g.style.transform = to; }
     });
     root.querySelector(".finglow").setAttribute("opacity", Math.max(...T.teams.filter(Boolean).map(t => t.pos)) >= B.N - 1 ? 0.9 : 0);
     void n;
   }
 
   /* ================= the game ================= */
-  function canStart() { return G.teamMode() && teams().length >= 2 && bank().e.length && bank().h.length; }
+  function canStart() { return G.teamMode() && teams().length >= 2 && (bank().list || []).length; }
   function newGame() {
     if (!canStart()) return;
     if (G.stopOthers) G.stopOthers();
@@ -183,14 +197,23 @@
     T.phase = "ready"; T.endArm = 0;
     pickTurn(); G.rerender(); push();
   }
+  /* Which card difficulties a space draws. Family: blue = Easy, red = Medium. Brainbox: blue = Easy or Medium, red = Hard. */
+  const wants = lv => T.cfg.level === "brainbox" ? (lv === "h" ? [3] : [1, 2]) : (lv === "h" ? [2] : [1]);
   function draw(lv) {
     const gen = CATS().general;
-    const useGen = !xmasDoor() || (gen && (gen[lv] || []).length && Math.random() < mixShare());
-    const list = ((useGen ? gen : CATS().christmas) || bank())[lv] || [];
-    let pool = list.filter(c => !T.used.has(lv + c.t));
-    if (!pool.length) { list.forEach(c => T.used.delete(lv + c.t)); pool = list.slice(); }   // every category used: start again
+    const useGen = !xmasDoor() || (gen && Math.random() < mixShare());
+    const list = ((useGen ? gen : CATS().christmas) || bank()).list || [];
+    const want = wants(lv), fresh = c => !T.used.has(c.t);
+    const open = want.filter(d => list.some(c => c.d === d && fresh(c))), pickD = open[Math.floor(Math.random() * open.length)];   // a blend is half and half
+    let pool = list.filter(c => c.d === pickD && fresh(c));
+    if (!pool.length) {                                      // that difficulty is used up: borrow one step easier/harder, then start again
+      const near = want.includes(3) ? [2] : want.length > 1 ? [] : want.includes(2) ? [1] : [2];
+      pool = list.filter(c => near.includes(c.d) && fresh(c));
+      if (!pool.length) { list.filter(c => want.includes(c.d)).forEach(c => T.used.delete(c.t)); pool = list.filter(c => want.includes(c.d)); }
+      if (!pool.length) pool = list.slice();
+    }
     const c = pool[Math.floor(Math.random() * pool.length)];
-    T.used.add(lv + c.t);
+    T.used.add(c.t);
     return c;
   }
   function pickTurn() {
@@ -292,7 +315,7 @@
     }
     T.phase = "move"; T.moving = true; t.moved = 0; t.bonus = 0; G.rerender(); push();
     await sleep(700);
-    const hop = async dir => { tm.pos = Math.max(0, Math.min(B.N - 1, tm.pos + dir)); setBoard("tlB", t.ti); sting("hsTick"); await sleep(400); };   // one step at a time, the same speed on every device (reduce-motion only drops the bounce)
+    const hop = async dir => { tm.pos = Math.max(0, Math.min(B.N - 1, tm.pos + dir)); setBoard("tlB", t.ti); later(HOP_MS - 40, () => sting("hsTick")); later(HOP_MS * 0.6, liveRows); await sleep(HOP_MS + 170); };   // one hop at a time, the same speed on every device
     for (let k = 0; k < w.base && tm.pos < B.N - 1; k++) { if (T.phase !== "move") return; await hop(1); t.moved++; const m = $("#tlMv"); if (m) m.textContent = "+" + t.moved; }
     if (w.bonus && tm.pos < B.N - 1) {
       await sleep(500);
@@ -308,7 +331,7 @@
     const sp = specialAt(B, tm.pos);
     tm.next = sp;
     const l = $("#tlLand");
-    if (l) { l.innerHTML = sp ? `${discSVG(sp, 34)}<span>Landed on <b>${SPECIAL[sp]}</b> · ${specialLine(sp)}</span>` : `<span>Next category: <b class="lv-${levelAt(B, tm.pos)}">${LV[levelAt(B, tm.pos)].n}</b></span>`; l.classList.add("on"); }
+    if (l) { l.innerHTML = sp ? `${discSVG(sp, 34)}<span>Landed on <b>${SPECIAL[sp]}</b> · ${specialLine(sp)}</span>` : `<span>Next category: <b class="lv-${levelAt(B, tm.pos)}">${levelAt(B, tm.pos) === "h" ? "harder" : "easier"}</b></span>`; l.classList.add("on"); }
     T.phase = "moved"; refreshMove(); push();
   }
   const specialLine = k => k === "surge" ? "next turn counts double" : k === "power" ? "next turn is played in the dark" : "next turn, call your number";
@@ -407,7 +430,7 @@
 
   /* ================= views ================= */
   const keycap = k => `<span class="tl-key">${k}</span>`;
-  const chip = lv => `<span class="tl-chip lv-${lv}">${LV[lv].n}</span>`;
+  const chip = d => `<span class="tl-chip d${d}">${DIFF[d] || ""}</span>`;
   const exitBtn = () => `<button type="button" class="tl-x ${T.endArm ? "arm" : ""}" id="tlExit" aria-label="End the game">${T.endArm ? "End the game?" : "×"}</button>`;
   const logo = (cls = "") => `<span class="tl-logo ${cls}">TEN LIGHTS</span>`;
   const titleBulbs = () => Array.from({length: 10}, (_, i) => { const c = TITLE_COLS[i % 5]; return `<i class="tl-tb" style="--c:${c};--y:${[60, 92, 108, 92, 60][i % 5] * 0.4}"></i>`; }).join("");
@@ -452,30 +475,44 @@
       ${ok ? "" : `<p class="tl-warn">Ten Lights is a team game. ${G.onlineOn ? "Switch the bottom bar to <b>Teams</b>." : "Press <b>Show teams</b> in the bottom bar."}</p>`}
       <div class="tl-card">${warnBox}
         <div class="tl-field"><span>Mode</span>${seg("mode", [["race", "Race board"], ["points", "Points"]], C.mode)}</div>
-        ${C.mode === "race" ? `<div class="tl-field"><span>Board size</span>${seg("size", [["short", `Small · ${layout("short").N - 2}`], ["long", `Large · ${layout("long").N - 2}`]], C.size)}</div>` : ""}
-        <div class="tl-field"><span>Time per turn</span>${seg("time", TIMES, C.time)}</div>
+        ${C.mode === "race" ? `<div class="tl-field"><span>Board size</span>${seg("size", [["short", "Small"], ["long", "Large"]], C.size)}</div>` : ""}
+        <div class="tl-field"><span>Level</span>${seg("level", LEVELS, C.level)}<small class="tl-hint">${C.level === "brainbox" ? "Trickier cards: blue spaces are Easy or Medium, red spaces are Hard." : "Friendly cards for everyone: blue spaces are Easy, red spaces are Medium."}</small></div>
         ${xmasDoor() && CATS().general ? `<div class="tl-field"><span>Categories</span>${seg("mix", MIX, C.mix)}</div>` : ""}
         ${phoneRow}${note}
-        <div class="tl-foot"><span>${ok ? `<b>${plural(teams().length, "team")}</b> · ${esc(first)} ${/s$/i.test(first) ? "go" : "goes"} first${C.mode === "race" ? ` · ${B.N - 2} spaces` : ""}` : "Ten Lights needs teams"}</span>
+        <div class="tl-foot"><span>${ok ? `<b>${plural(teams().length, "team")}</b> · ${esc(first)} ${/s$/i.test(first) ? "go" : "goes"} first` : "Ten Lights needs teams"}</span>
           <button type="button" class="tl-btn" id="tlStart" ${ok ? "" : "disabled"}>Start game</button></div>
       </div>
     </div></section>`;
   }
   /* The stage: everything from the first turn to the winner, full screen in the Ten Lights look. */
   function stage(inner, cls = "") { return `<div class="tl-stage ${cls}">${exitBtn()}${inner}</div>`; }
+  /* A live leaderboard: teams in order, each showing how far ahead or behind they are. When a counter passes
+     another team the rows slide into their new order. */
   function standings(small) {
-    const rows = T.teams.map((t, i) => t && {i, name: (teams()[i] || {}).name || "Team " + (i + 1), v: isRace() ? t.pos : t.pts, next: t.next}).filter(Boolean);
-    return `<div class="tl-rows ${small ? "sm" : ""}" id="tlRows">${rows.map(r => `<div class="tl-row ${T.turn && T.turn.ti === r.i && (T.phase === "move" || T.phase === "moved") ? "cur" : ""}" data-row="${r.i}" style="--tc:${tc(r.i)}"><i class="tl-dot"></i><b class="nm">${esc(r.name)}</b>${r.next ? discSVG(r.next, 26) : ""}<b class="ps">${r.v}</b></div>`).join("")}</div>`;
+    const rows = T.teams.map((t, i) => t && {i, name: (teams()[i] || {}).name || "Team " + (i + 1), v: isRace() ? t.pos : t.pts, next: t.next}).filter(Boolean).sort((a, b) => b.v - a.v || a.i - b.i);
+    const unit = n => isRace() ? plural(n, "space") : plural(n, "point");
+    const gap = (r, k) => {
+      if (rows.every(x => x.v === r.v)) return "All level";
+      if (k === 0 || r.v === rows[0].v) { const second = rows.find(x => x.v < r.v); const tied = rows.filter(x => x.v === r.v).length > 1; return tied ? "Joint lead" : `Leads by ${unit(r.v - second.v)}`; }
+      return `${unit(rows[0].v - r.v)} behind`;
+    };
+    return `<div class="tl-rows ${small ? "sm" : ""}" id="tlRows">${rows.map((r, k) => `<div class="tl-row ${T.turn && T.turn.ti === r.i && (T.phase === "move" || T.phase === "moved") ? "cur" : ""}" data-row="${r.i}" style="--tc:${tc(r.i)}"><b class="pl">${1 + rows.filter(x => x.v > r.v).length}</b><i class="tl-dot"></i><b class="nm">${esc(r.name)}</b>${r.next ? discSVG(r.next, 26) : ""}<span class="gp">${gap(r, k)}</span></div>`).join("")}</div>`;
+  }
+  function liveRows() {                 // redraw the leaderboard and slide rows that changed place
+    const old = $("#tlRows"); if (!old) return;
+    const before = {}; old.querySelectorAll("[data-row]").forEach(el => before[el.dataset.row] = el.getBoundingClientRect().top);
+    old.outerHTML = standings(old.classList.contains("sm"));
+    $("#tlRows").querySelectorAll("[data-row]").forEach(el => { const d = before[el.dataset.row] - el.getBoundingClientRect().top; if (d) el.animate([{transform: `translateY(${d}px)`}, {transform: "none"}], {duration: 450, easing: "cubic-bezier(.3,.9,.3,1)"}); });
   }
   function vReady() {
     const t = T.turn, name = teams()[t.ti].name, B = layout(T.cfg.size), tm = T.teams[t.ti];
     const sp = t.special ? `<div class="tl-spec">${discSVG(t.special, 64)}<div><b>${SPECIAL[t.special]}</b><span>${t.special === "surge" ? "Every light counts double this turn." : t.special === "power" ? "Played in the dark: no clock and no answers on screen until the end." : "See the category, then call how many you'll get. Hit it for +2. Miss and go back."}</span></div></div>` : "";
-    const where = isRace() ? (tm.pos ? `Space ${tm.pos} of ${B.N - 2}` : "On START") : `Round ${Math.floor((T.turnNo - 1) / nPlay()) + 1}`;
+    const where = isRace() ? "" : `Round ${Math.floor((T.turnNo - 1) / nPlay()) + 1}`;
     return stage(`<div class="tl-top">${logo()}</div>
       <div class="tl-ready" style="--tc:${tc(t.ti)}">
         <span class="tl-kick">Next up</span>
         <h1 class="tl-team">${esc(name)}</h1>
-        <div class="tl-meta">${chip(t.lv)}<span>${where}</span></div>
+        <div class="tl-meta">${chip(t.cat.d)}${where ? `<span>${where}</span>` : ""}</div>
         ${sp}
       </div>
       ${onlineTeams() && !checkers().length ? `<div class="tl-alert">Nobody's phone is marking <b>${esc(name)}</b> this turn. Tick their answers on this laptop: keys 1–0, or tap.</div>` : ""}
@@ -488,14 +525,14 @@
       <div class="tl-show" style="--tc:${tc(t.ti)}">
         <span class="tl-kick"><b style="color:${tc(t.ti)}">${esc(name)}</b> · your category</span>
         <h1 class="tl-bigcat">${esc(t.cat.t)}</h1>${t.cat.s ? `<p class="tl-src big">${esc(t.cat.s)}</p>` : ""}
-        <div class="tl-meta">${chip(t.lv)}${t.special ? `<span>${SPECIAL[t.special]}</span>` : ""}</div>
+        <div class="tl-meta">${chip(t.cat.d)}${t.special ? `<span>${SPECIAL[t.special]}</span>` : ""}</div>
       </div>
       <div class="tl-track"><div class="tl-fill gold tl-showbar" style="animation-duration:${SHOW_MS}ms"></div></div>`, "show");
   }
   function vCall() {
     const t = T.turn, name = teams()[t.ti].name, left = Math.max(0, t.callEnds - Date.now());
     return stage(`<div class="tl-callhead">${discSVG("call", 96)}<div><h1>Call it</h1><b style="color:${tc(t.ti)}">${esc(name)}</b></div></div>
-      <h2 class="tl-cat">${esc(t.cat.t)} ${chip(t.lv)}</h2>${t.cat.s ? `<p class="tl-src">${esc(t.cat.s)}</p>` : ""}
+      <h2 class="tl-cat">${esc(t.cat.t)} ${chip(t.cat.d)}</h2>${t.cat.s ? `<p class="tl-src">${esc(t.cat.s)}</p>` : ""}
       <p class="tl-callmsg" id="tlCallMsg">${t.call ? `${esc(name)} call <b>${t.call}</b>` : left ? "How many can you name?" : "Time to call"}</p>
       <div class="tl-track"><div class="tl-fill gold" id="tlCallBar" style="width:${(left / 100).toFixed(1)}%"></div></div>
       <div class="tl-nums">${Array.from({length: 10}, (_, i) => `<button type="button" data-call="${i + 1}" class="${t.call === i + 1 ? "on" : ""}">${i + 1}</button>`).join("")}</div>`, "call");
@@ -526,12 +563,12 @@
       foot = `<div class="tl-sum">${head}<span>${sum}</span></div><button type="button" class="tl-btn" id="tlMove">${btn}${keycap("Space")}</button>`;
     }
     return stage(`<div class="tl-phead"><span class="tl-pteam" style="color:${tc(t.ti)}">${esc(name)}</span>${targetBox()}${right}</div>
-      <h2 class="tl-cat">${esc(t.cat.t)} ${chip(t.lv)}${t.special === "surge" ? `<span class="tl-chip surge">Surge ×2</span>` : ""}${t.cat.s ? `<span class="tl-src">${esc(t.cat.s)}</span>` : ""}</h2>
+      <h2 class="tl-cat">${esc(t.cat.t)} ${chip(t.cat.d)}${t.special === "surge" ? `<span class="tl-chip surge">Surge ×2</span>` : ""}${t.cat.s ? `<span class="tl-src">${esc(t.cat.s)}</span>` : ""}</h2>
       <div class="tl-cards ${dark ? "dark" : ""} ${t.ended === "full" ? "full" : ""}" id="tlCards">${cardsHTML()}</div>
       <div class="tl-pfoot">${foot}</div>`, `play ${dark ? "dark" : ""}`);
   }
   function legend() {
-    const L = k => `<span><svg width="20" height="20" viewBox="-10 -10 20 20"><circle r="8" fill="${LV[k].d}" stroke="${LV[k].c}" stroke-width="3"/></svg>${LV[k].n}</span>`;
+    const L = k => `<span><svg width="20" height="20" viewBox="-10 -10 20 20"><circle r="8" fill="${LV[k].d}" stroke="${LV[k].c}" stroke-width="3"/></svg>${k === "h" ? "Harder" : "Easier"}</span>`;
     return `<div class="tl-legend">${L("e")}${L("h")}${["surge", "power", "call"].map(k => `<span>${discSVG(k, 24)}${SPECIAL[k]}</span>`).join("")}</div>`;
   }
   function vMove() {
@@ -556,7 +593,7 @@
     const n = teams()[nextPlay(T.ti)];
     w.innerHTML = T.phase === "moved" ? `<button type="button" class="tl-btn" id="tlNext">${esc(n ? n.name : "Next team")} next${keycap("Space")}</button>` : "";
     const b = $("#tlNext"); if (b) b.onclick = nextTeam;
-    const rows = $("#tlRows"); if (rows) rows.outerHTML = standings();
+    liveRows();
   }
   function vWin() {
     const P = placings(), top = P.filter(p => p.place === 1), names = top.map(p => esc(teams()[p.i].name));
@@ -583,8 +620,9 @@
       <p class="tl-gtip">Someone popped out? Press <b>Pause</b> (or P) to stop the clock.</p>`},
     {t: "The board", art: () => `<div class="tl-gpair">${lvDisc("e")}${lvDisc("h")}</div>`, body: () => `<p>In the race, each light moves your pin <b>one space</b> along the string. First to <b>FINISH</b> wins.</p>
       <p>The space you land on picks your next category:</p>
-      <ul class="tl-gkey"><li>${lvDisc("e").replace('width="74" height="74"', 'width="30" height="30"')}<span><b class="lv-e">Blue</b> means an <b>Easy</b> category next turn.</span></li>
-        <li>${lvDisc("h").replace('width="74" height="74"', 'width="30" height="30"')}<span><b class="lv-h">Red</b> means a <b>Hard</b> category next turn.</span></li></ul>`},
+      <ul class="tl-gkey"><li>${lvDisc("e").replace('width="74" height="74"', 'width="30" height="30"')}<span><b class="lv-e">Blue</b> means an <b>easier</b> category next turn.</span></li>
+        <li>${lvDisc("h").replace('width="74" height="74"', 'width="30" height="30"')}<span><b class="lv-h">Red</b> means a <b>harder</b> one.</span></li></ul>
+      <p class="tl-gtip">How hard depends on the game's level. <b>Family</b>: blue is Easy, red is Medium. <b>Brainbox</b>: blue is Easy or Medium, red is Hard.</p>`},
     {t: "Surge", art: () => discSVG("surge", 120), body: () => `<p>Land on a Surge and your <b>next turn's lights count double</b>.</p>
       <p class="tl-gex">Get 4 answers, move 8 spaces.</p>`},
     {t: "Power cut", art: () => discSVG("power", 120), body: () => `<p>Land on a Power cut and your next turn is played <b>in the dark</b>: no clock on screen and no answers showing.</p>
@@ -716,6 +754,6 @@
     render(root) { render(root); },
     leave,
     onPlayers() { if (G && G.isCurrent() && (T.phase === "setup")) G.rerender(); if (T.turn && T.phase !== "title" && T.phase !== "setup") push(); },
-    _T: T, _layout: layout,
+    _T: T, _layout: layout, _draw: draw,
   };
 })();
