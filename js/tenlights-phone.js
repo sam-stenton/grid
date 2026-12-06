@@ -46,9 +46,14 @@
     flush(c);
     const chk = (st.chk || []).includes(uid), team = `<b style="color:${esc(st.col || "#FFE08A")}">${esc(st.team || "")}</b>`;
     let body;
-    if (st.phase === "wait" || !st.team) body = `<div class="tlp-box"><span class="tlp-logo">TEN LIGHTS</span><p>Watch the board.</p></div>`;
-    else if (!chk) body = `<div class="tlp-box"><span class="tlp-logo">TEN LIGHTS</span><p>${team} ${st.phase === "ready" ? "are up next" : "are answering"}.</p><p class="mu">Watch the board.</p></div>`;
-    else if (st.phase === "ready") body = `<div class="tlp-box"><span class="tlp-logo">TEN LIGHTS</span><p>${team} are up next.</p><p class="mu">You're ticking their answers. The list appears here when the category goes up.</p></div>`;
+    const rdy = st.rdy && st.rdy === uid && st.phase === "ready";
+    if (rdy) body = `<div class="tlp-box"><span class="tlp-logo">TEN LIGHTS</span><p>${team}, you're up next.</p><p class="mu">Get your team together, then tap Ready to bring up your category.</p><button type="button" class="tlp-ready ${P.readySent === st.askKey ? "sent" : ""}" id="tlpReady" ${P.readySent === st.askKey ? "disabled" : ""}>${P.readySent === st.askKey ? "Starting…" : "We're ready"}</button></div>`;
+    else if (st.phase === "wait" || !st.team) body = `<div class="tlp-box"><span class="tlp-logo">TEN LIGHTS</span><p>Watch the board.</p></div>`;
+    else if (!chk) body = `<div class="tlp-box"><span class="tlp-logo">TEN LIGHTS</span><p>${team} ${st.phase === "ready" || st.phase === "show" ? "are up next" : "are answering"}.</p><p class="mu">Watch the board.</p></div>`;
+    else if (st.phase === "ready") body = `<div class="tlp-box"><span class="tlp-logo">TEN LIGHTS</span><p>${team} are up next.</p><p class="mu">You're marking their answers. The ten answers appear here as soon as their category goes up.</p></div>`;
+    else if (st.phase === "show") body = `<div class="tlp-head"><span>${team} · get ready to mark</span></div><h1 class="tlp-cat">${esc(st.cat || "")}</h1>
+        <p class="tlp-ask">The clock starts in a moment. Here are the answers:</p>
+        <div class="tlp-list pre">${(st.ans || []).map((a, i) => `<div class="tlp-row" style="--c:${RAIN[i]}"><i></i><span>${esc(a)}</span></div>`).join("")}</div>`;
     else if (st.phase === "call") {
       body = `<div class="tlp-head"><span>Call it · ${team}</span></div><h1 class="tlp-cat">${esc(st.cat || "")}</h1>
         <p class="tlp-ask">${st.call ? `They called <b>${st.call}</b>` : "How many do they say they'll get?"}</p>
@@ -64,6 +69,8 @@
     app.innerHTML = `<div class="tlp">${body}</div>`;
     app.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { const i = +b.dataset.t, m = mask(S.state); vib(m[i] ? 20 : [30, 30, 60]); send(c, `${i}${m[i] ? "-" : "+"}`); });
     app.querySelectorAll("[data-call]").forEach(b => b.onclick = () => { vib(40); send(c, "c" + b.dataset.call); });
+    const r = app.querySelector("#tlpReady");
+    if (r) r.onclick = () => { vib(40); P.readySent = st.askKey; send(c, "ready"); };
     const e = app.querySelector("#tlpEnd");
     if (e) e.onclick = () => { if (P.endArm) { P.endArm = 0; send(c, "end"); return; } P.endArm = 1; c.render(); setTimeout(() => { if (P.endArm) { P.endArm = 0; c.render(); } }, 3000); };
     clearInterval(P.tick); P.tick = null;
