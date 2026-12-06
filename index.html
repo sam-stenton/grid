@@ -14,9 +14,9 @@
 <script src="js/quiz.js?v=2026-12-01a"></script>
 <script src="js/hotseat-words.js?v=2026-12-05f"></script>
 <script src="js/hotseat-pics.js?v=2026-12-05a"></script>
-<script src="js/hotseat.js?v=2026-12-06e"></script>
-<script src="js/tenlights-cats.js?v=2026-12-06e"></script>
-<script src="js/tenlights.js?v=2026-12-06e"></script>
+<script src="js/hotseat.js?v=2026-12-06f"></script>
+<script src="js/tenlights-cats.js?v=2026-12-06f"></script>
+<script src="js/tenlights.js?v=2026-12-06f"></script>
 <script src="js/onepct-questions.js?v=2026-12-05b"></script>
 <script src="js/onepct-art.js?v=2026-12-05b"></script>
 <script src="js/onepct-music.js?v=2026-12-05g"></script>
@@ -445,6 +445,16 @@ svg.plot text{fill:var(--muted);font-family:var(--body);font-size:12px}
 .reveal h3{font-size:40px}
 .reveal.win{border-color:var(--good)} .reveal.lose{border-color:var(--bad)}
 
+/* ---------- round podium ---------- */
+.ldlg-box.pod-box{width:min(760px,100%);align-items:stretch}
+.pod-box h2{margin:0;font-size:clamp(26px,3vw,38px)}
+.pod-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:end;min-height:200px}
+.pod-step{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:clamp(16px,1.8vw,22px)}
+.pod-block{width:100%;border:2px solid var(--ink);border-radius:12px 12px 0 0;background:#f4c542;color:#1b1b1f;display:grid;place-items:center;font-weight:800;font-size:clamp(20px,2.4vw,30px)}
+.pod-step.s1 .pod-block{height:140px}.pod-step.s2 .pod-block{height:100px;background:#d9dde4}.pod-step.s3 .pod-block{height:70px;background:#e8b98a}
+.pod-table{width:100%;border-collapse:collapse;font-size:17px}
+.pod-table th,.pod-table td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+.pod-acts{display:flex;flex-wrap:wrap;gap:10px}
 /* ---------- award ---------- */
 .award-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px;border:2px dashed var(--ink);border-radius:12px;background:var(--surface)}
 .award-row.done{border-style:solid;border-color:var(--good)}
@@ -679,8 +689,8 @@ svg.argand .preview{stroke-dasharray:8 6;fill-opacity:.45}
 <link rel="stylesheet" href="css/maths.css?v=2026-11-30d">
 <link rel="stylesheet" href="css/quiz.css?v=2026-12-01a">
 <link rel="stylesheet" href="css/pip.css?v=2026-12-05b">
-<link rel="stylesheet" href="css/hotseat.css?v=2026-12-06e">
-<link rel="stylesheet" href="css/tenlights.css?v=2026-12-06e">
+<link rel="stylesheet" href="css/hotseat.css?v=2026-12-06f">
+<link rel="stylesheet" href="css/tenlights.css?v=2026-12-06f">
 <link rel="stylesheet" href="css/onepct.css?v=2026-12-05g">
 </head>
 <body>
@@ -692,11 +702,13 @@ svg.argand .preview{stroke-dasharray:8 6;fill-opacity:.45}
   <span class="spacer"></span>
   <div class="mode" role="group" aria-label="Play mode"><button class="btn ghost" id="offBtn" type="button" aria-pressed="true">Offline</button><button class="btn ghost live-btn" id="liveBtn" type="button" aria-haspopup="dialog" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg> Online</button></div>
   
+  <button class="btn ghost" id="podBtn" type="button" hidden title="End this round: rank the teams and give podium points">Podium</button>
   <button class="btn ghost iconbtn" id="fsBtn" type="button" aria-label="Full screen" title="Full screen"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   <button class="btn ghost iconbtn" id="setBtn" type="button" aria-label="Settings" title="Settings: appearance, music and sound" aria-haspopup="dialog"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
 <main id="app"></main>
 <footer class="scoreboard" id="scoreboard" aria-label="Team scores"></footer>
+<div class="ldlg" id="podDlg" hidden><div class="ldlg-box pod-box" role="dialog" aria-modal="true" aria-labelledby="podTitle" id="podBox"></div></div>
 <div class="ldlg" id="teamDlg" hidden><div class="ldlg-box" role="dialog" aria-modal="true" aria-labelledby="tdTitle" id="teamBox"></div></div>
 <div class="ldlg" id="liveDlg" hidden><div class="ldlg-box" role="dialog" aria-modal="true" aria-labelledby="ldTitle" id="liveBox"></div></div>
 
@@ -903,6 +915,7 @@ function saveOnline() { store.set("online", online); }
 function applyMode() { teams = onlineOn ? online.teams : offlineTeams; teamMode = onlineOn ? online.group === "teams" : offlineTeamMode; }
 function saveTeams() { if (onlineOn) saveOnline(); else store.set("teams", teams); }
 function renderScoreboard() {
+  if (typeof podBtnRender === "function") podBtnRender();
   const sb = $("#scoreboard");
   if (onlineOn) { sb.classList.remove("off"); return renderOnlineBoard(sb); }
   sb.classList.toggle("off", !teamMode);
@@ -1073,6 +1086,46 @@ $("#teamDlg").addEventListener("click", e => {
   if (mv) { online.of[mv.dataset.move] = +mv.dataset.to; saveOnline(); pushTeams(); renderScoreboard(); teamDlgRender(); }
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#teamDlg").hidden) teamDlgClose(); });
+
+/* ---------- standard podium ----------
+   Every game round ends the same way: teams are ranked on what they scored in the round, then the round's points
+   are swapped for podium points. The lowest team gets 1, the winner gets as many points as there are teams, and tied
+   teams share the higher place (a team that scored nothing in the round gets 1). Game points show live on the scoreboard during the round; the podium replaces them.
+   The round starts when a game opens (or after the last podium). Leaving a game with points still on the board opens it. */
+const round = {base: null, game: ""};
+const podOn = () => teamMode && teams.length >= 2;
+function roundStart(game) { round.base = teams.map(t => t.score); round.game = game; }
+function roundDeltas() { return teams.map((t, i) => t.score - (round.base && round.base[i] != null ? round.base[i] : t.score)); }
+function podiumPlaces() {
+  const d = roundDeltas(), n = teams.length;
+  return teams.map((t, i) => { const above = d.filter(x => x > d[i]).length, last = d[i] <= 0 && d.some(x => x > 0); return {i, round: d[i], place: last ? n : above + 1, pts: last ? 1 : n - above}; })
+              .sort((a, b) => a.place - b.place || a.i - b.i);
+}
+function podBtnRender() { try { const b = $("#podBtn"); if (b) b.hidden = !(current && podOn()); } catch (_) {} }   // current is set up later in the file
+let podAfter = null;
+function podOpen(after) { if (!podOn()) { if (after) after(); return; } podAfter = after || null; $("#podDlg").hidden = false; podRender(); }
+function podClose(go) { $("#podDlg").hidden = true; const f = podAfter; podAfter = null; if (go && f) f(); }
+function podRender() {
+  const box = $("#podBox"), list = podiumPlaces(), scored = list.some(x => x.round);
+  const top = list.filter(x => x.place <= 3), steps = [2, 1, 3].map(pl => top.filter(x => x.place === pl));
+  box.innerHTML = `<h2 id="podTitle">Round podium</h2>
+    ${scored ? `<div class="pod-steps">${steps.map((g, k) => g.length ? `<div class="pod-step s${[2,1,3][k]}">${g.map(x => `<b style="color:${TC[x.i]}">${esc(teams[x.i].name)}</b>`).join("")}<div class="pod-block"><span>${ordinal([2,1,3][k])}</span></div></div>` : `<div class="pod-step empty"></div>`).join("")}</div>
+    <table class="pod-table"><thead><tr><th>Place</th><th>Team</th><th>This round</th><th>Podium points</th></tr></thead><tbody>
+      ${list.map(x => `<tr><td>${ordinal(x.place)}</td><td style="color:${TC[x.i]}"><b>${esc(teams[x.i].name)}</b></td><td>${minus(x.round)}</td><td><b>+${x.pts}</b></td></tr>`).join("")}
+    </tbody></table>
+    <p class="hint">The round's points are swapped for podium points: ${teams.length} for the winner down to 1 for last. Tied teams share the higher place, and a team that scored nothing this round gets 1.</p>`
+    : `<p class="hint">Nobody has scored this round yet, so there's no podium to give.</p>`}
+    <div class="row pod-acts">${scored ? `<button type="button" class="btn primary" id="podAdd">Add podium points</button><button type="button" class="btn" id="podKeep">Keep the round's points</button>` : ""}<button type="button" class="btn ghost" id="podCancel">${podAfter ? "Leave without a podium" : "Close"}</button></div>`;
+  const f = $("#podAdd") || $("#podCancel"); if (f) f.focus();
+}
+$("#podDlg").addEventListener("click", e => {
+  if (e.target.id === "podDlg") return podClose(false);
+  if (e.target.closest("#podAdd")) { podiumPlaces().forEach(x => { if (x.pts - x.round) award(x.i, x.pts - x.round); }); renderScoreboard(); roundStart(current); if (window.Sound) Sound.sting("prize"); return podClose(true); }
+  if (e.target.closest("#podKeep")) { roundStart(current); return podClose(true); }
+  if (e.target.closest("#podCancel")) return podClose(true);
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#podDlg").hidden) podClose(false); });
+$("#podBtn").addEventListener("click", () => podOpen());
 
 /* award rows inside games */
 const awardLog = {};
@@ -3185,7 +3238,7 @@ function pbNewGame() {
   pb.winners = {}; pb.gameId = uid(); pb.cards = {}; pb.marks = {}; pb.stopArmed = false;
   if (window.Live && liveSess.code) Live.host.clearGame().then(pbWriteState);
 }
-const GRID_VERSION = "2026-12-06e";   // phones on an older copy of join.html reload when this changes
+const GRID_VERSION = "2026-12-06f";   // phones on an older copy of join.html reload when this changes
 function pbWriteState() {
   if (!pb.on || !window.Live || !liveSess.code) return;
   const D = bingoDist(), n = bingo.rolls.length;
@@ -3299,14 +3352,23 @@ function announce(text, big) {
 let current = "";
 let currentView = "";
 function rerender() { const g = GAMES[current]; if (g) g.render($("#app")); else VIEWS[currentView].render($("#app")); }
+let routeOk = false;
 function route() {
   const id = location.hash.slice(1);
+  if (!routeOk && current && id !== current && round.game === current && podOn() && roundDeltas().some(Boolean)) {   // leaving a game mid-round: podium first
+    const to = location.hash, from = current; history.replaceState(null, "", "#" + from);
+    return podOpen(() => { routeOk = true; location.hash = to; });
+  }
+  routeOk = false;
+  const prev = current;
   clearTimers(); keyHandler = null; onAwarded = null; $("#app").onclick = null; $("#app").onkeydown = null; bingo.busy = false; bingo.skip = null; bingoStop(); skunk.busy = false;
   if (id === "wall" && wall.phase === "playing") wall.phase = "ready";
   if (window.HotSeat && current === "hotseat" && id !== "hotseat") HotSeat.leave();   // leaving starts Hot Seat fresh next time
   if (window.TenLights && current === "tenlights" && id !== "tenlights") TenLights.leave();
   if (window.OnePct && current === "onepct" && id !== "onepct") { OnePct.leave(); document.body.classList.remove("of-on"); }
   current = GAMES[id] ? id : "";
+  if (current && current !== prev) roundStart(current);
+  podBtnRender();
   currentView = current ? "" : (VIEWS[id] ? id : (id.startsWith("classroom") ? "classroom" : ""));
   if (!current && currentView) lastShelf = "#" + currentView;
   let back = null;
