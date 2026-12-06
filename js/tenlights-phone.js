@@ -48,11 +48,16 @@
     let body;
     const rdy = st.rdy && st.rdy === uid && st.phase === "ready";
     if (rdy) body = `<div class="tlp-box"><span class="tlp-logo">TEN LIGHTS</span><p>${team}, you're up next.</p><p class="mu">Get your team together, then tap Ready to bring up your category.</p><button type="button" class="tlp-ready ${P.readySent === st.askKey ? "sent" : ""}" id="tlpReady" ${P.readySent === st.askKey ? "disabled" : ""}>${P.readySent === st.askKey ? "Starting…" : "We're ready"}</button></div>`;
+    else if (st.phase === "show" && st.own === uid && !chk) {
+      const can = st.pass && !st.passed && st.passEnds, sent = P.passSent === st.askKey;
+      body = `<div class="tlp-box"><span class="tlp-logo">TEN LIGHTS</span><p class="mu">${team}, your category</p><h1 class="tlp-cat">${esc(st.cat || "")}</h1>
+        ${can ? `<button type="button" class="tlp-pass on" id="tlpPass" ${sent ? "disabled" : ""}><span class="sw"><i></i></span><span><b>${sent ? "Passing…" : "Use your pass"}</b><small>Swap for a new category. One pass a game.</small></span></button>`
+          : `<div class="tlp-pass"><span class="sw"><i></i></span><span><b>${st.passed ? "Pass used" : st.pass ? "Pass" : "Pass used"}</b><small>${st.passed ? "Here's your new category." : st.pass ? "Still yours for later." : "You've used your pass this game."}</small></span></div>`}</div>`;
+    }
     else if (st.phase === "wait" || !st.team) body = `<div class="tlp-box"><span class="tlp-logo">TEN LIGHTS</span><p>Watch the board.</p></div>`;
     else if (!chk) body = `<div class="tlp-box"><span class="tlp-logo">TEN LIGHTS</span><p>${team} ${st.phase === "ready" || st.phase === "show" ? "are up next" : "are answering"}.</p><p class="mu">Watch the board.</p></div>`;
     else if (st.phase === "ready") body = `<div class="tlp-box"><span class="tlp-logo">TEN LIGHTS</span><p>${team} are up next.</p><p class="mu">You're marking their answers. The ten answers appear here as soon as their category goes up.</p></div>`;
-    else if (st.phase === "show") body = `<div class="tlp-head"><span>${team} · get ready to mark</span></div><h1 class="tlp-cat">${esc(st.cat || "")}</h1>${st.src ? `<p class="tlp-src">${esc(st.src)}</p>` : ""}
-        <p class="tlp-ask">The clock starts in a moment. Here are the answers:</p>
+    else if (st.phase === "show") body = `<div class="tlp-head"><span>${team} · you're marking</span></div><p class="tlp-ask big">You can begin marking when the timer starts.</p><h1 class="tlp-cat">${esc(st.cat || "")}</h1>${st.src ? `<p class="tlp-src">${esc(st.src)}</p>` : ""}
         <div class="tlp-list pre">${(st.ans || []).map((a, i) => `<div class="tlp-row" style="--c:${RAIN[i]}"><i></i><span>${esc(a)}</span></div>`).join("")}</div>`;
     else if (st.phase === "call") {
       body = `<div class="tlp-head"><span>Call it · ${team}</span></div><h1 class="tlp-cat">${esc(st.cat || "")}</h1>${st.src ? `<p class="tlp-src">${esc(st.src)}</p>` : ""}
@@ -64,15 +69,17 @@
       body = `<div class="tlp-head"><span>${team} · ${done ? "time's up" : "you tick"}</span>${clock}</div>
         <h1 class="tlp-cat">${esc(st.cat || "")}</h1>${st.src ? `<p class="tlp-src">${esc(st.src)}</p>` : ""}
         <div class="tlp-list">${(st.ans || []).map((a, i) => `<button type="button" class="tlp-row ${m[i] ? "on" : ""} ${st.call && i === st.call - 1 ? "tg" : ""}" data-t="${i}" style="--c:${RAIN[i]}"><i></i><span>${esc(a)}</span></button>`).join("")}</div>
-        <div class="tlp-foot"><span class="tlp-n"><b>${n}</b>${st.call ? `/${st.call} called` : " lit"}</span>${done ? `<span class="mu">Tick any they got at the buzzer.</span>` : `<button type="button" class="tlp-end ${P.endArm ? "arm" : ""}" id="tlpEnd">${P.endArm ? "Tap again to end" : "End turn"}</button>`}</div>`;
+        <div class="tlp-foot"><span class="tlp-n"><b>${n}</b>${st.call ? `/${st.call} called` : " lit"}</span>${done ? `<span class="mu">Tick any they got at the buzzer.</span>` : `<button type="button" class="tlp-end ${st.paused ? "arm" : ""}" id="tlpPause">${st.paused ? "Carry on" : "Pause"}</button>`}</div>`;
     }
     app.innerHTML = `<div class="tlp">${body}</div>`;
     app.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { const i = +b.dataset.t, m = mask(S.state); vib(m[i] ? 20 : [30, 30, 60]); send(c, `${i}${m[i] ? "-" : "+"}`); });
     app.querySelectorAll("[data-call]").forEach(b => b.onclick = () => { vib(40); send(c, "c" + b.dataset.call); });
     const r = app.querySelector("#tlpReady");
     if (r) r.onclick = () => { vib(40); P.readySent = st.askKey; send(c, "ready"); };
-    const e = app.querySelector("#tlpEnd");
-    if (e) e.onclick = () => { if (P.endArm) { P.endArm = 0; send(c, "end"); return; } P.endArm = 1; c.render(); setTimeout(() => { if (P.endArm) { P.endArm = 0; c.render(); } }, 3000); };
+    const pz = app.querySelector("#tlpPause");
+    if (pz) pz.onclick = () => { vib(30); send(c, "pause"); };
+    const ps = app.querySelector("#tlpPass");
+    if (ps) ps.onclick = () => { vib([30, 40, 30]); P.passSent = st.askKey; send(c, "pass"); };
     clearInterval(P.tick); P.tick = null;
     if (st.phase === "play" && st.endsAt && chk) P.tick = setInterval(() => { const el = document.getElementById("tlpClock"); if (!el) return; el.textContent = fmt(st.endsAt - Date.now()); el.classList.toggle("low", st.endsAt - Date.now() <= 10000); }, 250);
   }

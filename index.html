@@ -8,15 +8,15 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Monoton&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#F6F5F1">
-<script src="js/settings.js?v=2026-12-05b"></script>
+<script src="js/settings.js?v=2026-12-06j"></script>
 <script src="js/chars.js?v=2026-12-01a"></script>
 <script src="js/mathfmt.js?v=2026-11-30d"></script>
 <script src="js/quiz.js?v=2026-12-01a"></script>
 <script src="js/hotseat-words.js?v=2026-12-05f"></script>
 <script src="js/hotseat-pics.js?v=2026-12-05a"></script>
-<script src="js/hotseat.js?v=2026-12-06i"></script>
-<script src="js/tenlights-cats.js?v=2026-12-06i"></script>
-<script src="js/tenlights.js?v=2026-12-06i"></script>
+<script src="js/hotseat.js?v=2026-12-06j"></script>
+<script src="js/tenlights-cats.js?v=2026-12-06j"></script>
+<script src="js/tenlights.js?v=2026-12-06j"></script>
 <script src="js/onepct-questions.js?v=2026-12-05b"></script>
 <script src="js/onepct-art.js?v=2026-12-05b"></script>
 <script src="js/onepct-music.js?v=2026-12-05g"></script>
@@ -27,9 +27,11 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js" defer></script>
 <script src="js/firebase-config.js?v=2026-11-23a" defer></script>
 <script src="js/live.js?v=2026-12-01a" defer></script>
-<script src="js/sound.js?v=2026-12-05b" defer></script>
+<script src="js/sound.js?v=2026-12-06j" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <style>
+/* no double-tap zoom on phones and tablets (pinch still works); taps stay instant */
+html,body,*{touch-action:manipulation}
 /* Layout idea: an exercise-book grid as the stage, scoreboard docked along the bottom like a sports ticker; built to be read from the back of a classroom. */
 :root{
   --paper:#F5F7FB; --surface:#FFFFFF; --ink:#131A2C; --muted:#56607A; --line:#D5DBE7;
@@ -449,7 +451,18 @@ svg.plot text{fill:var(--muted);font-family:var(--body);font-size:12px}
 .pod-ov{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 30% 0%,var(--pglow),transparent 60%),var(--pbg);color:var(--pink);font-family:var(--pfont);display:flex}
 .pod-ov[hidden]{display:none}
 .pod-ov.spot{background:radial-gradient(ellipse 40% 70% at 30% -10%,var(--pglow),transparent 70%),var(--pbg)}
-.pod-ov.lights::before{content:"";position:absolute;inset:0 0 auto 0;height:10px;background:repeating-linear-gradient(90deg,#5BB8FF 0 14px,transparent 14px 40px,#FF4D6D 40px 54px,transparent 54px 80px,#FFE08A 80px 94px,transparent 94px 120px);opacity:.8;animation:podTw 1.6s steps(2) infinite}
+.pod-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.pod-box{position:relative;z-index:1}
+.pod-string{position:absolute;inset:0 0 auto 0;height:70px;display:none;justify-content:space-between;padding:0 1.5vw;pointer-events:none;z-index:1}
+.pod-ov.lights .pod-string{display:flex}
+.pod-string::before{content:"";position:absolute;left:0;right:0;top:8px;height:22px;border-bottom:3px solid #2B3060;border-radius:0 0 50% 50%/0 0 100% 100%}
+.pod-string i{position:relative;margin-top:calc(14px + var(--y));width:14px;height:20px;border-radius:50% 50% 46% 46%;background:var(--c);box-shadow:0 0 14px 4px color-mix(in srgb,var(--c) 60%,transparent);animation:podChase 1.4s var(--d) infinite}
+.pod-ov.party .pod-string i{animation-duration:.5s}
+@keyframes podChase{0%,100%{opacity:1}50%{opacity:.25;box-shadow:none}}
+.pod-ov.party .pod-col.p1 .pod-team b{animation:podGlow 1.2s ease-in-out infinite}
+@keyframes podGlow{50%{text-shadow:0 0 24px var(--pglow),0 0 6px #fff}}
+.pod-ov.party .pod-col.p1 .pod-block{animation:podRise .7s cubic-bezier(.3,1.1,.4,1) both .9s,podPulse 1.6s ease-in-out 1.6s infinite}
+@keyframes podPulse{50%{box-shadow:0 0 90px var(--pglow),0 0 0 3px var(--pgold) inset}}
 @keyframes podTw{50%{opacity:.35}}
 .pod-box{flex:1;display:flex;flex-direction:column;padding:clamp(18px,3.4vh,40px) clamp(24px,3.6vw,56px);gap:clamp(10px,2vh,22px);box-sizing:border-box;min-height:0}
 .pod-head{text-align:center}.pod-kick{font-weight:800;color:var(--pgold);letter-spacing:.08em;text-transform:uppercase;font-size:clamp(13px,1.8vh,16px)}
@@ -514,10 +527,12 @@ svg.plot text{fill:var(--muted);font-family:var(--body);font-size:12px}
 .hs-boxart .c{position:absolute;top:-10px;left:50%;width:70%;height:115%;transform:translateX(-50%);background:linear-gradient(180deg,rgba(255,196,80,.34),rgba(255,196,80,0));clip-path:polygon(40% 0,60% 0,100% 100%,0 100%)}
 .hs-boxart svg{position:relative;height:42%;width:auto}
 .hs-boxart .l{position:relative;font-family:'Anton',sans-serif;font-size:clamp(24px,2.5vw,38px);letter-spacing:3px;color:#FFC450;line-height:1}
-.tl-boxart .w{position:absolute;top:0;left:0;width:100%;height:40px}
-.tl-boxart .b{display:flex;gap:clamp(7px,.9vw,12px);margin-top:-6px}
-.tl-boxart i{display:block;width:clamp(12px,1.3vw,18px);height:clamp(16px,1.75vw,24px);border-radius:50% 50% 46% 46%;background:var(--c);box-shadow:0 0 10px 2px color-mix(in srgb,var(--c) 55%,transparent)}
-.tl-boxart .l{font-family:'Monoton',sans-serif;font-size:clamp(22px,2.4vw,36px);color:#FFE08A;letter-spacing:.06em;text-shadow:0 0 10px rgba(255,200,80,.6)}
+.tl-boxart{gap:clamp(10px,1.8vh,18px)}
+.tl-boxart .s{position:relative;width:72%}
+.tl-boxart .w{position:absolute;top:-10px;left:-4%;width:108%;height:28px}
+.tl-boxart .b{position:relative;display:flex;justify-content:space-between}
+.tl-boxart i{display:block;width:clamp(9px,.95vw,13px);height:clamp(12px,1.3vw,17px);border-radius:50% 50% 46% 46%;background:var(--c);box-shadow:0 0 9px 2px color-mix(in srgb,var(--c) 55%,transparent)}
+.tl-boxart .l{font-family:'Monoton',sans-serif;font-size:clamp(17px,1.75vw,27px);color:#FFE08A;letter-spacing:.06em;text-shadow:0 0 10px rgba(255,200,80,.6);white-space:nowrap}
 .sc-edit{border:0;background:none;color:inherit;padding:0 4px;border-radius:8px;cursor:text}
 .sc-edit:hover{background:color-mix(in srgb,var(--tc) 16%,transparent)}
 .sc-in{width:4.2ch;font:inherit;font-family:var(--num,inherit);font-weight:800;font-size:22px;text-align:right;border:2px solid var(--tc);border-radius:8px;background:var(--surface);color:var(--ink);padding:0 4px}
@@ -694,7 +709,7 @@ svg.argand .preview{stroke-dasharray:8 6;fill-opacity:.45}
 .td-dots{display:flex;gap:4px;flex:0 0 auto}
 .td-dots button{width:22px;height:22px;border-radius:50%;border:2px solid var(--surface);background:var(--tc);padding:0;cursor:pointer;box-shadow:0 0 0 1px var(--line)}
 .td-dots button:hover,.td-dots button:focus-visible{transform:scale(1.2)}
-.ldlg{position:fixed;inset:0;background:rgba(8,12,22,.55);display:grid;place-items:center;z-index:60;padding:16px}
+.ldlg{position:fixed;inset:0;background:rgba(8,12,22,.55);display:grid;place-items:center;z-index:86;padding:16px}
 .ldlg[hidden]{display:none}
 .ldlg-box{background:var(--surface);color:var(--ink);border:2px solid var(--ink);border-radius:20px;width:min(1100px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:clamp(18px,2.4vw,32px);display:flex;flex-direction:column;gap:18px;box-shadow:8px 8px 0 var(--ink)}
 .ldlg-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
@@ -727,8 +742,8 @@ svg.argand .preview{stroke-dasharray:8 6;fill-opacity:.45}
 <link rel="stylesheet" href="css/maths.css?v=2026-11-30d">
 <link rel="stylesheet" href="css/quiz.css?v=2026-12-01a">
 <link rel="stylesheet" href="css/pip.css?v=2026-12-05b">
-<link rel="stylesheet" href="css/hotseat.css?v=2026-12-06i">
-<link rel="stylesheet" href="css/tenlights.css?v=2026-12-06i">
+<link rel="stylesheet" href="css/hotseat.css?v=2026-12-06j">
+<link rel="stylesheet" href="css/tenlights.css?v=2026-12-06j">
 <link rel="stylesheet" href="css/onepct.css?v=2026-12-05g">
 </head>
 <body>
@@ -746,7 +761,7 @@ svg.argand .preview{stroke-dasharray:8 6;fill-opacity:.45}
 </header>
 <main id="app"></main>
 <footer class="scoreboard" id="scoreboard" aria-label="Team scores"></footer>
-<div class="pod-ov" id="podDlg" hidden><div class="pod-box" role="dialog" aria-modal="true" aria-labelledby="podTitle" id="podBox"></div></div>
+<div class="pod-ov" id="podDlg" hidden><canvas class="pod-fx" id="podFx" aria-hidden="true"></canvas><div class="pod-string" id="podString" aria-hidden="true"></div><div class="pod-box" role="dialog" aria-modal="true" aria-labelledby="podTitle" id="podBox"></div></div>
 <div class="ldlg" id="teamDlg" hidden><div class="ldlg-box" role="dialog" aria-modal="true" aria-labelledby="tdTitle" id="teamBox"></div></div>
 <div class="ldlg" id="liveDlg" hidden><div class="ldlg-box" role="dialog" aria-modal="true" aria-labelledby="ldTitle" id="liveBox"></div></div>
 
@@ -1168,6 +1183,9 @@ function podiumShow(opts = {}) {
   const th = POD_THEMES[opts.theme || current] || POD_THEMES._;
   const ov = $("#podDlg"); ov.hidden = false; ov.className = "pod-ov" + (th.lights ? " lights" : "") + (th.spot ? " spot" : "");
   ["bg", "pn", "ink", "gold", "mu", "font", "glow"].forEach(k => ov.style.setProperty("--p" + k, th[k]));
+  const RAIN = ["#FF4D6D", "#FF7A45", "#FFA733", "#FFD23F", "#B5E655", "#4CD68A", "#34C6C9", "#4BA3FF", "#7C7CFF", "#C47CFF"];
+  $("#podString").innerHTML = th.lights ? Array.from({length: 26}, (_, k) => `<i style="--c:${RAIN[k % 10]};--y:${Math.round(Math.sin(k / 25 * Math.PI) * 14 + (k % 2) * 4)}px;--d:${(k % 3) * 0.45}s"></i>`).join("") : "";
+  pod.fx = th.fx || (th.lights ? RAIN : [th.gold, "#FFFFFF", "#FF7A45", "#5BB8FF"]);
   podRenderStage1();
 }
 function podRenderStage1() {
@@ -1179,9 +1197,9 @@ function podRenderStage1() {
     <div class="pod-main">
       <div class="pod-stage" id="podStage">
         <div class="pod-steps">${steps.map((g, k) => { const pl = [2, 1, 3][k]; return `<div class="pod-col p${pl}">${g.map(x => `
-          <div class="pod-team" data-team="${x.i}" style="--tc:${TC_HEX[x.i]}"><b>${esc(teams[x.i].name)}</b><span>${x.round} ${esc(unit)}</span><i class="pod-chip" data-chip="${x.i}">+${x.pts}</i></div>`).join("")}
+          <div class="pod-team" data-team="${x.i}" style="--tc:${TC_HEX[x.i]}"><b>${esc(teams[x.i].name)}</b><span>${x.round} ${esc(x.round === 1 ? unit.replace(/s$/, "") : unit)}</span><i class="pod-chip" data-chip="${x.i}">+${x.pts}</i></div>`).join("")}
           ${g.length ? `<div class="pod-block"><span>${ordinal(pl)}</span></div>` : `<div class="pod-block ghost"></div>`}</div>`; }).join("")}</div>
-        ${L.filter(x => x.place > 3).length ? `<div class="pod-rest">${L.filter(x => x.place > 3).map(x => `<div class="pod-team row" data-team="${x.i}" style="--tc:${TC_HEX[x.i]}"><em>${ordinal(x.place)}</em><b>${esc(teams[x.i].name)}</b><span>${x.round} ${esc(unit)}</span><i class="pod-chip" data-chip="${x.i}">+${x.pts}</i></div>`).join("")}</div>` : ""}
+        ${L.filter(x => x.place > 3).length ? `<div class="pod-rest">${L.filter(x => x.place > 3).map(x => `<div class="pod-team row" data-team="${x.i}" style="--tc:${TC_HEX[x.i]}"><em>${ordinal(x.place)}</em><b>${esc(teams[x.i].name)}</b><span>${x.round} ${esc(x.round === 1 ? unit.replace(/s$/, "") : unit)}</span><i class="pod-chip" data-chip="${x.i}">+${x.pts}</i></div>`).join("")}</div>` : ""}
       </div>
       <div class="pod-board" id="podBoard" hidden></div>
     </div>
@@ -1189,9 +1207,46 @@ function podRenderStage1() {
       <span class="pod-note">${scored ? `${L.length} for the winner, down to 1 for last. These go on the overall leaderboard.` : "Nobody scored this round."}</span>
       ${scored ? `<button type="button" class="pod-link" id="podSkip">Don't add these</button><button type="button" class="pod-btn" id="podGo">Add to the leaderboard</button>` : `<button type="button" class="pod-btn" id="podExit">${pod.opts.exitLabel || "Back to menu"}</button>`}
     </footer>`;
-  if (window.Sound) Sound.sting("prize");
-  if (scored) podTimer(3400, podTransfer);
+  if (scored) {                          // a moment for the winner: fireworks in the game's colours, and the lights go wild
+    const win = L.filter(x => x.place === 1).map(x => TC_HEX[x.i]);
+    podTimer(1250, () => { $("#podDlg").classList.add("party"); podFireworks([...pod.fx, ...win], 4600); });
+    podTimer(5600, podTransfer);
+  }
 }
+/* Fireworks on a canvas behind the podium: rockets climb and burst, the sparks fall and fade. Off with Reduce motion. */
+const podFxState = {raf: 0, parts: [], until: 0};
+function podFireworks(cols, ms) {
+  const cv = $("#podFx"); if (!cv || reduced || (window.GridSettings && GridSettings.reduceMotion())) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.width = innerWidth * dpr, H = cv.height = innerHeight * dpr, g = cv.getContext("2d"), F = podFxState;
+  F.parts = []; F.until = performance.now() + ms; let next = 0, shots = 0;
+  const pick = () => cols[Math.floor(Math.random() * cols.length)];
+  const burst = (x, y, c, big) => {
+    const n = (big ? 90 : 52) + Math.floor(Math.random() * 20), c2 = pick();
+    for (let k = 0; k < n; k++) { const a = Math.PI * 2 * k / n + Math.random() * 0.15, v = (big ? 3.4 : 2.2 + Math.random() * 2.4) * dpr * (0.7 + Math.random() * 0.5);
+      F.parts.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, fade: 0.009 + Math.random() * 0.007, c: Math.random() < 0.2 ? "#FFFFFF" : k % 3 ? c : c2, s: (1.4 + Math.random() * 1.5) * dpr}); }
+  };
+  const rocket = big => { const x = W * (0.14 + Math.random() * 0.72), y = H * (0.1 + Math.random() * 0.32); F.parts.push({rocket: 1, big, x, y: H + 10, ty: y, vx: (Math.random() - 0.5) * 1.2 * dpr, vy: -(H + 10 - y) / 40, c: pick(), s: 2.4 * dpr, life: 1}); };
+  cancelAnimationFrame(F.raf);
+  let last = 0;
+  const frame = t => {
+    const k = last ? Math.min(3, (t - last) / 16.7) : 1; last = t;          // the same speed at any frame rate
+    g.globalCompositeOperation = "destination-out"; g.fillStyle = `rgba(0,0,0,${Math.min(0.6, 0.2 * k)})`; g.fillRect(0, 0, W, H);
+    g.globalCompositeOperation = "lighter";
+    if (t < F.until && t > next) { rocket(false); if (Math.random() < 0.4) rocket(false); shots++; next = t + 330 + Math.random() * 380; }
+    if (t >= F.until && shots >= 0) { rocket(true); rocket(true); shots = -1; }
+    const was = F.parts; F.parts = [];                                          // bursts made this frame land in the fresh list
+    F.parts = F.parts.concat(was.filter(p => {
+      if (p.rocket) { p.x += p.vx * k; p.y += p.vy * k; if (p.y <= p.ty) { burst(p.x, p.y, p.c, p.big); return false; } g.globalAlpha = 1; }
+      else { p.x += p.vx * k; p.y += p.vy * k; const d = Math.pow(0.975, k); p.vx *= d; p.vy = p.vy * d + 0.05 * dpr * k; p.life -= p.fade * k; g.globalAlpha = Math.max(0, p.life) * (0.75 + Math.random() * 0.25); }
+      g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, p.s, 0, 6.3); g.fill();
+      return p.life > 0 && p.y < H + 30;
+    }));
+    g.globalAlpha = 1;
+    if (F.parts.length || t < F.until) F.raf = requestAnimationFrame(frame); else g.clearRect(0, 0, W, H);
+  };
+  F.raf = requestAnimationFrame(frame);
+}
+function podFxStop() { cancelAnimationFrame(podFxState.raf); podFxState.parts = []; const cv = $("#podFx"); if (cv) cv.getContext("2d").clearRect(0, 0, cv.width, cv.height); $("#podDlg").classList.remove("party"); }
 function podBoardHTML(order, totals, ranks, moved) {
   const max = Math.max(1, ...order.map(i => totals[i]));
   return `<h3>Overall leaderboard</h3><div class="pod-rows">${order.map((i, k) => `
@@ -1222,7 +1277,7 @@ function podTransfer() {
     Object.assign(fly.style, {left: a.left + "px", top: a.top + "px"});
     chip.classList.add("spent");
     fly.animate([{transform: "translate(0,0) scale(1)"}, {transform: `translate(${(b.left - a.left) / 2}px,${(b.top - a.top) / 2 - 80}px) scale(1.3)`, offset: .5}, {transform: `translate(${b.left - a.left}px,${b.top - a.top}px) scale(.8)`, opacity: .2}], {duration: 750, easing: "cubic-bezier(.5,0,.3,1)"}).onfinish = () => {
-      fly.remove(); if (window.Sound) Sound.sting("hsTick");
+      fly.remove();
       const max = Math.max(1, ...teams.map((_, i) => Math.max(before[i], after[i])));
       board.querySelectorAll(".pod-row").forEach(el => { const i = +el.dataset.row, v = L.slice(0, k + 1).some(y => y.i === i) ? after[i] : before[i]; el.querySelector(".pod-bar i").style.width = (100 * Math.max(0, v) / max).toFixed(1) + "%"; });
       const tot = row.querySelector("strong"); row.classList.add("hit"); let n = before[x.i]; const end = after[x.i];
@@ -1243,7 +1298,7 @@ function podTransfer() {
 }
 function podFinish(which) {
   pod.timers.forEach(clearTimeout); pod.timers = []; document.querySelectorAll(".pod-chip.fly").forEach(e => e.remove());
-  $("#podDlg").hidden = true; $("#podBox").classList.remove("two"); pod.open = false;
+  $("#podDlg").hidden = true; $("#podBox").classList.remove("two"); pod.open = false; podFxStop();
   const o = pod.opts || {}; pod.opts = null;
   if (which === "again") { roundStart(current); if (o.onAgain) o.onAgain(); else rerender(); }
   else if (which === "exit") { if (o.onExit) o.onExit(); else { routeOk = true; location.hash = $("#homeBtn").getAttribute("href") || "#"; } }
@@ -3015,6 +3070,9 @@ if (window.TenLights) TenLights.init({
   stopOthers: () => { if (pb.on) pbStop(); if (pk.on) pkStop(); },
   openLive: () => liveOpen(),
   podium: o => podiumShow(o),
+  renameTeam: (i, name) => { if (!teams[i]) return; teams[i].name = (name || "").slice(0, 24) || "Team " + (i + 1); saveTeams(); if (onlineOn) pushTeams(); renderScoreboard(); },
+  useTeams: () => onlineBoardClick({dataset: {og: "teams"}}),
+  arrange: () => teamDlgOpen(),
   reduceMotion: () => reduced || !!(window.GridSettings && GridSettings.reduceMotion()),
 });
 /* js/onepct.js runs Only the Few; it reaches the rest of Pip only through this. */
@@ -3102,7 +3160,7 @@ const CHEV_L = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 
 /* Games with their own look show it on their card: box art instead of an icon. */
 const BOXART = {
-  tenlights: () => `<div class="boxart tl-boxart"><svg class="w" viewBox="0 0 345 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8 Q86 34 172 18 T345 10" fill="none" stroke="#2B3060" stroke-width="2"/></svg><div class="b">${["#FF4D6D", "#FF7A45", "#FFA733", "#FFD23F", "#B5E655", "#4CD68A", "#34C6C9", "#4BA3FF", "#7C7CFF", "#C47CFF"].map((c, i) => `<i style="--c:${c};margin-top:${[10, 4, 0, 0, 4, 10, 4, 0, 0, 4][i]}px"></i>`).join("")}</div><span class="l">TEN LIGHTS</span></div>`,
+  tenlights: () => `<div class="boxart tl-boxart"><div class="s"><svg class="w" viewBox="0 0 300 28" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4 Q75 24 150 12 T300 6" fill="none" stroke="#2B3060" stroke-width="2"/></svg><div class="b">${["#FF4D6D", "#FF7A45", "#FFA733", "#FFD23F", "#B5E655", "#4CD68A", "#34C6C9", "#4BA3FF", "#7C7CFF", "#C47CFF"].map((c, i) => `<i style="--c:${c};margin-top:${[6, 3, 0, 0, 3, 6, 3, 0, 0, 3][i]}px"></i>`).join("")}</div></div><span class="l">TEN LIGHTS</span></div>`,
   hotseat: () => `<div class="boxart hs-boxart"><div class="c" aria-hidden="true"></div><svg viewBox="0 0 160 200" aria-hidden="true"><rect x="30" y="8" width="100" height="92" rx="14" fill="#FFC450"/><rect x="18" y="104" width="124" height="26" rx="10" fill="#E8452C"/><rect x="30" y="130" width="14" height="64" rx="5" fill="#E8452C"/><rect x="116" y="130" width="14" height="64" rx="5" fill="#E8452C"/></svg><span class="l">HOT SEAT</span></div>`,
 };
 function gameCard(k, g) {
@@ -3376,7 +3434,7 @@ function pbNewGame() {
   pb.winners = {}; pb.gameId = uid(); pb.cards = {}; pb.marks = {}; pb.stopArmed = false;
   if (window.Live && liveSess.code) Live.host.clearGame().then(pbWriteState);
 }
-const GRID_VERSION = "2026-12-06i";   // phones on an older copy of join.html reload when this changes
+const GRID_VERSION = "2026-12-06j";   // phones on an older copy of join.html reload when this changes
 function pbWriteState() {
   if (!pb.on || !window.Live || !liveSess.code) return;
   const D = bingoDist(), n = bingo.rolls.length;

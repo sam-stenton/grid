@@ -32,3 +32,16 @@ body.tlp-on #app{max-width:none;padding:0}
 .tlp-ready.sent{opacity:.6}
 .tlp-list.pre .tlp-row{opacity:.85;cursor:default}
 .tlp-src{margin:-6px 0 8px;font-size:13px;font-weight:600;color:#B9B6D6}
+.tlp-ask.big{margin:2px 0 4px;font-size:19px;color:var(--gold)}
+#tlpPause.arm{background:var(--gold);color:var(--navy)}
+/* the pass: a big switch, lit while the team still has it */
+.tlp-pass{margin-top:10px;width:100%;display:flex;align-items:center;gap:16px;padding:16px 18px;border-radius:18px;border:1px solid rgba(255,243,214,.12);background:var(--pn);color:var(--mu);font-family:inherit;text-align:left;opacity:.7}
+.tlp-pass b{display:block;font-size:20px;color:var(--cream)}
+.tlp-pass small{display:block;font-size:14px;font-weight:600;color:var(--mu);margin-top:2px}
+.tlp-pass .sw{flex:none;position:relative;width:64px;height:36px;border-radius:999px;background:#2A2F5C}
+.tlp-pass .sw i{position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;background:#6B6F94;transition:transform .3s}
+.tlp-pass.on{opacity:1;border-color:rgba(255,224,138,.5);box-shadow:0 0 28px rgba(255,224,138,.18);-webkit-tap-highlight-color:transparent}
+.tlp-pass.on .sw{background:rgba(255,224,138,.3)}
+.tlp-pass.on .sw i{transform:translateX(28px);background:var(--gold);box-shadow:0 0 12px var(--gold)}
+.tlp-pass.on b{color:var(--gold)}
+.tlp-pass:disabled{opacity:.6}

@@ -50,17 +50,16 @@
           ${look("dark", "Dark", "Easier on the eyes with the lights down.", mini("dark"))}
           ${look("auto", "Match this computer", "Follows the computer's own light or dark setting.", `<div class="set-auto">${mini("dark")}${mini("light")}</div>`)}
         </div></section>
-      <section class="set-sec"><h3>Music and sound</h3>
+      <section class="set-sec"><h3>Sound</h3>
         <div class="set-row"><label for="setVol" class="txt"><b>Volume</b></label><input id="setVol" type="range" min="0" max="100" step="5" value="${s.volume}"><output for="setVol" id="setVolOut">${s.volume}%</output></div>
-        ${sw("lobby", "Lobby music", "Home page and the join screen.", "lobby")}
-        ${sw("game", "Game music", "A quieter loop during games, low enough to talk over.", "focus")}
-        ${sw("fx", "Sound effects", "A chime when someone joins, a sting when a prize is won.", "prize")}
+        ${sw("game", "Only the Few music", "The music beds in Only the Few. Pip's other games are silent for now.")}
+        ${sw("fx", "Only the Few sound effects", "The stings in Only the Few.")}
       </section>
       <section class="set-sec"><h3>Display</h3>
         ${sw("glow", "Highlights", "A soft lift on the number just called, the newest player and winners.")}
         ${sw("motion", "Reduce motion", "Dice land without rolling and nothing pulses.")}
       </section>
-      <p class="set-foot">Saved on this computer. Music starts after your first click on the page, as browsers require.</p>`;
+      <p class="set-foot">Saved on this computer.</p>`;
   }
   function open() {
     const d = document.getElementById("setDlg"); if (!d) return;

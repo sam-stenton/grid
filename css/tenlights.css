@@ -256,3 +256,51 @@ h2 .tl-src{margin-left:6px;font-size:clamp(13px,1.8vh,16px);font-weight:600}
 .tl-setup .tl-note{font-size:14px;line-height:1.4}
 @media (max-width:900px){.tl-grid,.tl-markers{grid-template-columns:1fr}}
 .tl-landtx{display:flex;flex-direction:column;gap:2px}.tl-landtx small{font-size:.78em;font-weight:600;color:var(--mu)}
+/* round 7: full-screen setup, team names, gates, the pass switch, level lights, a centred close cross */
+.tl-stage.setup{padding:0}
+.tl-stage.setup .tl-setup{flex:1;min-height:0;justify-content:center;background:radial-gradient(ellipse at 50% 0%,#1A2060 0%,var(--navy) 62%)}
+.tl-stage.setup .tl-shead{width:min(1180px,100%);padding-right:44px}
+.tl-stage.setup .tl-alert{max-width:none;text-align:left;align-self:stretch}
+.tl-x{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-width:0;padding:0;opacity:.6}
+.tl-x svg{display:block}
+.tl-x.arm{width:auto;padding:0 14px}
+.tl-gx{display:grid;place-items:center;padding:0}
+.tl-gx svg{width:18px;height:18px;display:block}
+.tl-ghead .tl-btn.sm{margin-left:auto}
+.tl-ghead .tl-btn.sm+.tl-gx{margin-left:14px}
+.tl-who2{display:flex;flex-direction:column;gap:2px;min-width:0;align-self:center}
+.tl-who2 small{font-size:12px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:6px}
+.tl-tname{width:100%;min-width:0;border:1px solid transparent;background:transparent;border-radius:8px;padding:3px 6px;font:800 16px 'Plus Jakarta Sans',sans-serif;color:var(--tc);cursor:text}
+.tl-tname:hover{border-color:rgba(255,243,214,.18)}
+.tl-tname:focus{outline:0;border-color:var(--tc);background:rgba(255,255,255,.05)}
+.tl-mk.out{grid-template-columns:1fr auto;opacity:.6}
+.tl-sits{font-style:normal;font-size:13px;font-weight:700;color:var(--mu);align-self:center}
+.tl-field>span.tl-tlabel{display:flex;align-items:center;gap:6px}
+.tl-tools{margin-left:auto;display:flex;align-items:center;gap:14px}
+.tl-codepill{border:1px solid rgba(255,224,138,.35);background:transparent;color:var(--mu);border-radius:999px;padding:4px 12px;font:700 13px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+.tl-codepill b{color:var(--gold);letter-spacing:.12em;margin-left:4px}
+.tl-tools .tl-link{font-size:14px}
+.tl-gate{display:flex;align-items:center;gap:18px;padding:16px 18px;border-radius:14px;background:#0F1338;border:1px solid rgba(255,224,138,.28)}
+.tl-gate>div{flex:1;display:flex;flex-direction:column;gap:3px}
+.tl-gate b{color:var(--gold);font-size:17px}
+.tl-gate span{color:var(--mu);font-size:15px;line-height:1.4}
+.tl-foot.arm{justify-content:flex-start;padding:12px 14px;border-radius:14px;background:rgba(255,224,138,.07);border:1px solid rgba(255,224,138,.25);animation:tlArm .35s ease-out both}
+.tl-foot.arm .tl-sit{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--cream);font-size:16px}
+.tl-foot.arm .tl-sit i{width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold);flex:none}
+@keyframes tlArm{from{opacity:0;transform:translateY(6px)}}
+/* the pass: a small switch, lit while the team still has it */
+.tl-pass{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);opacity:.55;white-space:nowrap}
+.tl-pass i{position:relative;width:28px;height:16px;border-radius:999px;background:#2A2F5C;transition:background .3s}
+.tl-pass i::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#6B6F94;transition:transform .3s,background .3s}
+.tl-pass.on{opacity:1;color:var(--gold)}
+.tl-pass.on i{background:rgba(255,224,138,.3)}
+.tl-pass.on i::after{transform:translateX(12px);background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.tl-pass.big{font-size:22px;gap:14px}.tl-pass.big i{width:84px;height:46px}.tl-pass.big i::after{width:38px;height:38px;top:4px;left:4px}.tl-pass.big.on i::after{transform:translateX(38px)}
+.tl-row.cur .tl-pass,.tl-row.cur .tl-pass.on{color:var(--navy)}
+.tl-rows.sm .tl-pass{font-size:10px}
+.tl-passnote{display:flex;align-items:center;justify-content:center;gap:12px;margin:6px 0 0;color:var(--mu);font-size:clamp(15px,2.2vh,19px)}
+.tl-lv{display:inline-flex;flex:none}
+.tl-row .nmw{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}
+.tl-row .nmw .nm{flex:none}
+.tl-row .nmw .gp{font-size:clamp(12px,1.7vh,15px);opacity:.75}
+.tl-rows.sm .nmw{flex-direction:row;align-items:baseline;gap:8px}
