@@ -24,7 +24,7 @@
   const TCOL = ["#8E92FF", "#FF9B6B", "#59D69A", "#FFC24B", "#FF8FB8", "#5BC8DB"];   // Pip's six team lights, brightened for navy
   const LV = {e: {n: "Easy", c: "#5BB8FF", d: "#1F4474"}, h: {n: "Hard", c: "#FF4D6D", d: "#6E2238"}};
   const CREAM = "#FFF3D6", INK = "#0C1030";
-  const DEF = {mode: "race", size: "long", time: 40, markers: {}, markFor: {}};
+  const DEF = {mode: "race", size: "long", time: 40, markers: {}, markFor: {}, mix: "mostly"};
   const SHOW_MS = 4500;   // the category shows big this long before the lights come up (a little thinking time)
   const TIMES = [[30, "30 s"], [40, "40 s"], [60, "1 min"]];
   const SPECIAL = {surge: "Surge", power: "Power cut", call: "Call it"};
@@ -50,7 +50,13 @@
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   function loadCfg() { T.cfg = {...DEF, ...(G.store.get("tenlights", null) || {})}; }
   const saveCfg = () => G.store.set("tenlights", T.cfg);
-  const bank = () => (window.TenLightsCats || {}).christmas || {title: "Christmas", e: [], h: []};
+  /* Category sets: on the Christmas menu most turns are Christmas with some General mixed in (setup's choice);
+     on the party menu every turn is General. */
+  const CATS = () => window.TenLightsCats || {};
+  const xmasDoor = () => (G.bank ? G.bank() : "christmas") === "christmas" && !!CATS().christmas;
+  const MIX = [["xmas", "Christmas only"], ["mostly", "Mostly Christmas"], ["half", "Half and half"]];
+  const mixShare = () => ({xmas: 0, mostly: 0.2, half: 0.5})[T.cfg.mix] ?? 0.2;
+  const bank = () => (xmasDoor() ? CATS().christmas : CATS().general || CATS().christmas) || {title: "Christmas", e: [], h: []};
 
   /* ================= the board =================
      Concentric rectangular rings centred on a square board (viewBox 1000 × 1000). START is the bottom-right corner;
@@ -178,7 +184,9 @@
     pickTurn(); G.rerender(); push();
   }
   function draw(lv) {
-    const list = bank()[lv] || [];
+    const gen = CATS().general;
+    const useGen = !xmasDoor() || (gen && (gen[lv] || []).length && Math.random() < mixShare());
+    const list = ((useGen ? gen : CATS().christmas) || bank())[lv] || [];
     let pool = list.filter(c => !T.used.has(lv + c.t));
     if (!pool.length) { list.forEach(c => T.used.delete(lv + c.t)); pool = list.slice(); }   // every category used: start again
     const c = pool[Math.floor(Math.random() * pool.length)];
@@ -367,7 +375,7 @@
     if (!t) return G.hostSetState(base).catch(() => {});
     const name = (teams()[t.ti] || {}).name || "Team " + (t.ti + 1);
     const st = {...base, team: name, col: tc(t.ti), lv: t.lv, special: t.special || "", chk: checkers(), rdy: ph === "ready" ? readyUid() : "", askKey: t.key0 + T.seq, call: t.call || 0};
-    if (ph === "show" || ph === "call" || ph === "play" || ph === "done") { st.cat = t.cat.t; st.ans = t.cat.a; st.mask = t.mask.map(b => b ? 1 : 0).join(""); st.endsAt = ph === "play" && !t.paused ? t.endsAt : 0; st.paused = t.paused ? 1 : 0; st.callEnds = ph === "call" ? t.callEnds : 0; st.ended = t.ended || ""; }
+    if (ph === "show" || ph === "call" || ph === "play" || ph === "done") { st.cat = t.cat.t; st.src = t.cat.s || ""; st.ans = t.cat.a; st.mask = t.mask.map(b => b ? 1 : 0).join(""); st.endsAt = ph === "play" && !t.paused ? t.endsAt : 0; st.paused = t.paused ? 1 : 0; st.callEnds = ph === "call" ? t.callEnds : 0; st.ended = t.ended || ""; }
     G.hostSetState(st).catch(() => {});
   }
   function pushIdle() { if (liveOn()) G.hostSetState({game: null, phase: "lobby"}).catch(() => {}); }
@@ -446,6 +454,7 @@
         <div class="tl-field"><span>Mode</span>${seg("mode", [["race", "Race board"], ["points", "Points"]], C.mode)}</div>
         ${C.mode === "race" ? `<div class="tl-field"><span>Board size</span>${seg("size", [["short", `Small · ${layout("short").N - 2}`], ["long", `Large · ${layout("long").N - 2}`]], C.size)}</div>` : ""}
         <div class="tl-field"><span>Time per turn</span>${seg("time", TIMES, C.time)}</div>
+        ${xmasDoor() && CATS().general ? `<div class="tl-field"><span>Categories</span>${seg("mix", MIX, C.mix)}</div>` : ""}
         ${phoneRow}${note}
         <div class="tl-foot"><span>${ok ? `<b>${plural(teams().length, "team")}</b> · ${esc(first)} ${/s$/i.test(first) ? "go" : "goes"} first${C.mode === "race" ? ` · ${B.N - 2} spaces` : ""}` : "Ten Lights needs teams"}</span>
           <button type="button" class="tl-btn" id="tlStart" ${ok ? "" : "disabled"}>Start game</button></div>
@@ -478,7 +487,7 @@
     return stage(`<div class="tl-top">${logo()}</div>
       <div class="tl-show" style="--tc:${tc(t.ti)}">
         <span class="tl-kick"><b style="color:${tc(t.ti)}">${esc(name)}</b> · your category</span>
-        <h1 class="tl-bigcat">${esc(t.cat.t)}</h1>
+        <h1 class="tl-bigcat">${esc(t.cat.t)}</h1>${t.cat.s ? `<p class="tl-src big">${esc(t.cat.s)}</p>` : ""}
         <div class="tl-meta">${chip(t.lv)}${t.special ? `<span>${SPECIAL[t.special]}</span>` : ""}</div>
       </div>
       <div class="tl-track"><div class="tl-fill gold tl-showbar" style="animation-duration:${SHOW_MS}ms"></div></div>`, "show");
@@ -486,7 +495,7 @@
   function vCall() {
     const t = T.turn, name = teams()[t.ti].name, left = Math.max(0, t.callEnds - Date.now());
     return stage(`<div class="tl-callhead">${discSVG("call", 96)}<div><h1>Call it</h1><b style="color:${tc(t.ti)}">${esc(name)}</b></div></div>
-      <h2 class="tl-cat">${esc(t.cat.t)} ${chip(t.lv)}</h2>
+      <h2 class="tl-cat">${esc(t.cat.t)} ${chip(t.lv)}</h2>${t.cat.s ? `<p class="tl-src">${esc(t.cat.s)}</p>` : ""}
       <p class="tl-callmsg" id="tlCallMsg">${t.call ? `${esc(name)} call <b>${t.call}</b>` : left ? "How many can you name?" : "Time to call"}</p>
       <div class="tl-track"><div class="tl-fill gold" id="tlCallBar" style="width:${(left / 100).toFixed(1)}%"></div></div>
       <div class="tl-nums">${Array.from({length: 10}, (_, i) => `<button type="button" data-call="${i + 1}" class="${t.call === i + 1 ? "on" : ""}">${i + 1}</button>`).join("")}</div>`, "call");
@@ -517,7 +526,7 @@
       foot = `<div class="tl-sum">${head}<span>${sum}</span></div><button type="button" class="tl-btn" id="tlMove">${btn}${keycap("Space")}</button>`;
     }
     return stage(`<div class="tl-phead"><span class="tl-pteam" style="color:${tc(t.ti)}">${esc(name)}</span>${targetBox()}${right}</div>
-      <h2 class="tl-cat">${esc(t.cat.t)} ${chip(t.lv)}${t.special === "surge" ? `<span class="tl-chip surge">Surge ×2</span>` : ""}</h2>
+      <h2 class="tl-cat">${esc(t.cat.t)} ${chip(t.lv)}${t.special === "surge" ? `<span class="tl-chip surge">Surge ×2</span>` : ""}${t.cat.s ? `<span class="tl-src">${esc(t.cat.s)}</span>` : ""}</h2>
       <div class="tl-cards ${dark ? "dark" : ""} ${t.ended === "full" ? "full" : ""}" id="tlCards">${cardsHTML()}</div>
       <div class="tl-pfoot">${foot}</div>`, `play ${dark ? "dark" : ""}`);
   }

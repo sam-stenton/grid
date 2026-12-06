@@ -51,18 +51,18 @@
     else if (st.phase === "wait" || !st.team) body = `<div class="tlp-box"><span class="tlp-logo">TEN LIGHTS</span><p>Watch the board.</p></div>`;
     else if (!chk) body = `<div class="tlp-box"><span class="tlp-logo">TEN LIGHTS</span><p>${team} ${st.phase === "ready" || st.phase === "show" ? "are up next" : "are answering"}.</p><p class="mu">Watch the board.</p></div>`;
     else if (st.phase === "ready") body = `<div class="tlp-box"><span class="tlp-logo">TEN LIGHTS</span><p>${team} are up next.</p><p class="mu">You're marking their answers. The ten answers appear here as soon as their category goes up.</p></div>`;
-    else if (st.phase === "show") body = `<div class="tlp-head"><span>${team} · get ready to mark</span></div><h1 class="tlp-cat">${esc(st.cat || "")}</h1>
+    else if (st.phase === "show") body = `<div class="tlp-head"><span>${team} · get ready to mark</span></div><h1 class="tlp-cat">${esc(st.cat || "")}</h1>${st.src ? `<p class="tlp-src">${esc(st.src)}</p>` : ""}
         <p class="tlp-ask">The clock starts in a moment. Here are the answers:</p>
         <div class="tlp-list pre">${(st.ans || []).map((a, i) => `<div class="tlp-row" style="--c:${RAIN[i]}"><i></i><span>${esc(a)}</span></div>`).join("")}</div>`;
     else if (st.phase === "call") {
-      body = `<div class="tlp-head"><span>Call it · ${team}</span></div><h1 class="tlp-cat">${esc(st.cat || "")}</h1>
+      body = `<div class="tlp-head"><span>Call it · ${team}</span></div><h1 class="tlp-cat">${esc(st.cat || "")}</h1>${st.src ? `<p class="tlp-src">${esc(st.src)}</p>` : ""}
         <p class="tlp-ask">${st.call ? `They called <b>${st.call}</b>` : "How many do they say they'll get?"}</p>
         <div class="tlp-nums">${Array.from({length: 10}, (_, i) => `<button type="button" data-call="${i + 1}" class="${st.call === i + 1 ? "on" : ""}" ${st.call ? "disabled" : ""}>${i + 1}</button>`).join("")}</div>`;
     } else {
       const m = mask(st), n = m.filter(Boolean).length, done = st.phase === "done";
       const clock = done ? "" : st.endsAt ? `<b class="tlp-clock" id="tlpClock">${fmt(st.endsAt - Date.now())}</b>` : st.paused ? `<b class="tlp-clock">Paused</b>` : "";
       body = `<div class="tlp-head"><span>${team} · ${done ? "time's up" : "you tick"}</span>${clock}</div>
-        <h1 class="tlp-cat">${esc(st.cat || "")}</h1>
+        <h1 class="tlp-cat">${esc(st.cat || "")}</h1>${st.src ? `<p class="tlp-src">${esc(st.src)}</p>` : ""}
         <div class="tlp-list">${(st.ans || []).map((a, i) => `<button type="button" class="tlp-row ${m[i] ? "on" : ""} ${st.call && i === st.call - 1 ? "tg" : ""}" data-t="${i}" style="--c:${RAIN[i]}"><i></i><span>${esc(a)}</span></button>`).join("")}</div>
         <div class="tlp-foot"><span class="tlp-n"><b>${n}</b>${st.call ? `/${st.call} called` : " lit"}</span>${done ? `<span class="mu">Tick any they got at the buzzer.</span>` : `<button type="button" class="tlp-end ${P.endArm ? "arm" : ""}" id="tlpEnd">${P.endArm ? "Tap again to end" : "End turn"}</button>`}</div>`;
     }
