@@ -480,7 +480,7 @@
   function intro() {
     if (T.phase !== "title" || T.intro) return;
     const box = document.querySelector(".tl-title"), svg = box && box.querySelector(".tls");
-    if (!box || !svg || matchMedia("(prefers-reduced-motion: reduce)").matches) return afterIntro();
+    if (!box || !svg) return afterIntro();   // reduced motion still gets the intro: bulbs switching on is not movement (the flare and glow pulses are off)
     T.intro = 1; T.introAt = Date.now(); box.classList.add("intro"); svg.classList.remove("twinkle");
     const bs = [...svg.querySelectorAll(".tlsb")];
     bs.forEach(b => b.classList.remove("on", "flash"));
