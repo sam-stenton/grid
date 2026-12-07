@@ -6,28 +6,37 @@
 (function () {
   "use strict";
   const N = [587.33, 659.25, 739.99, 880, 987.77, 1174.66, 1318.51, 1479.98, 1760, 1975.53];
-  let ac = null, bus = null, verb = null, nb = null, xmas = true;
+  let ac = null, bus = null, wbus = null, comp = null, verb = null, nb = null, xmas = true;
   const on = () => !window.GridSettings || GridSettings.get("fx") !== false;
   function ready() {
     if (!on()) return null;
     if (!ac) {
       const a = window.Sound && Sound.audio ? Sound.audio() : null; if (!a) return null;
       ac = a.ctx;
-      bus = ac.createGain(); bus.gain.value = 0.8;
-      const comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4;
-      bus.connect(comp); comp.connect(a.master);
+      comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4;
+      comp.connect(a.master);
       verb = ac.createConvolver();
       const n = ac.sampleRate * 2.2, ir = ac.createBuffer(2, n, ac.sampleRate);
       for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.6); }
       verb.buffer = ir; const vg = ac.createGain(); vg.gain.value = 0.28; verb.connect(vg); vg.connect(comp);
+      newBus();
       nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const w = nb.getChannelData(0); for (let i = 0; i < w.length; i++) w[i] = Math.random() * 2 - 1;
     }
     if (ac.state === "suspended") ac.resume();
     return ac;
   }
+  /* every sound goes through the current bus pair, so hush() can cut off sounds already scheduled (a skipped intro) */
+  function newBus() { bus = ac.createGain(); bus.gain.value = 0.8; bus.connect(comp); wbus = ac.createGain(); wbus.connect(verb); }
+  function hush() {
+    if (!ac || !bus) return;
+    const b = bus, w = wbus, n = ac.currentTime;
+    [b, w].forEach(g => { g.gain.cancelScheduledValues(n); g.gain.setValueAtTime(g.gain.value, n); g.gain.linearRampToValueAtTime(0, n + 0.12); });
+    setTimeout(() => { try { b.disconnect(); w.disconnect(); } catch (e) {} }, 400);
+    newBus();
+  }
   ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => { if (document.body.classList.contains("tl-on") || location.hash === "#tenlights") ready(); }, true));
   const rnd = (a, b) => a + Math.random() * (b - a);
-  function dest(node, wet) { node.connect(bus); if (wet) { const s = ac.createGain(); s.gain.value = wet; node.connect(s); s.connect(verb); } }
+  function dest(node, wet) { node.connect(bus); if (wet) { const s = ac.createGain(); s.gain.value = wet; node.connect(s); s.connect(wbus); } }
   function env(g, t, v, a, len) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + len); }
   function bell(t, f, v = 0.22, len = 1.8, wet = 0.8) {
     const g = ac.createGain(); g.gain.value = v; dest(g, wet);
@@ -92,6 +101,34 @@
     rocket: t => { tone(t, 900, "sine", 0.025, 0.5, 0.3, 2600); pop(t + 0.5); },
     land2: (t, k) => { bell(t, N[Math.max(0, 8 - k)], 0.12, 0.6); for (let c = 1; c <= 3; c++) wood(t + c * 0.07, 2400, 0.07); },
     swap: t => whoosh(t, 0.6, true, 0.12),
+    /* the opening: a sign struggling to come on, bulbs switched on one by one over a rising swell, then the hit */
+    buzz: (t, len = 0.12) => {
+      const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.07, t + 0.006); g.gain.setValueAtTime(0.07, t + len); g.gain.linearRampToValueAtTime(0.0001, t + len + 0.02);
+      const f = ac.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1100; f.Q.value = 1.4; f.connect(g); dest(g, 0.15);
+      [100, 150, 200.5].forEach(fr => { const o = ac.createOscillator(); o.type = "sawtooth"; o.frequency.value = fr; o.connect(f); o.start(t); o.stop(t + len + 0.05); });
+      noise(t, 0.02, {type: "highpass", f: 3500, v: 0.18, wet: 0.05}); noise(t + len, 0.015, {type: "highpass", f: 3000, v: 0.1, wet: 0.05});
+      for (let x = 0; x < len; x += rnd(0.02, 0.05)) noise(t + x, 0.008, {type: "highpass", f: 5000, v: rnd(0.03, 0.09), wet: 0.05});
+    },
+    flick: (t, i = 0) => {
+      noise(t, 0.012, {type: "highpass", f: 2800, v: 0.32, wet: 0.05}); thud(t, 90, 0.18);
+      noise(t + 0.01, 0.16, {f: 2400 + i * 260, q: 5, v: 0.06, a: 0.01, wet: 0.3});
+      tone(t + 0.01, 100, "sawtooth", 0.018, 0.22, 0.1);
+      if (i >= 4) bell(t + 0.015, N[i], 0.025 + (i - 4) * 0.012, 1.2, 0.9);   // the chimes creep in as the string fills
+    },
+    riser: (t, len = 2) => {
+      noise(t, len, {f: 300, f2: 5200, q: 2.2, v: 0.09, a: len * 0.95, wet: 0.5});
+      const fl = ac.createBiquadFilter(); fl.type = "lowpass"; fl.frequency.setValueAtTime(200, t); fl.frequency.exponentialRampToValueAtTime(1800, t + len);
+      const e = ac.createGain(); e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(0.07, t + len); e.gain.linearRampToValueAtTime(0.0001, t + len + 0.03);
+      fl.connect(e); dest(e, 0.3);
+      [55, 55.4, 82.4].forEach(f => { const o = ac.createOscillator(); o.type = "sawtooth"; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 2, t + len); o.connect(fl); o.start(t); o.stop(t + len + 0.05); });
+    },
+    climax: t => {
+      thud(t, 42, 0.8); noise(t, 0.5, {type: "lowpass", f: 600, v: 0.3, wet: 0.6});
+      brass(t, [73.42, 146.83, 220, 293.66, 369.99, 587.33], 2.1, 0.13, 0.6);
+      cymbal(t, 2.8, 0.11); shimmer(t + 0.05, 1.8, 0.09);
+      [0, 5, 9].forEach((i, k) => bell(t + k * 0.03, N[i], 0.16, 3));
+    },
+    tagflick: t => { noise(t, 0.01, {type: "highpass", f: 3200, v: 0.16, wet: 0.05}); tone(t, 100, "sawtooth", 0.012, 0.06, 0.05); },
   };
   /* play(name, ...args): after `delay` seconds when the first argument is {delay} */
   function play(name, ...args) {
@@ -99,5 +136,5 @@
     let d = 0; if (args[0] && typeof args[0] === "object") d = args.shift().delay || 0;
     try { S[name](ac.currentTime + 0.02 + d, ...args); } catch (e) {}
   }
-  window.TLSound = {play, setXmas(v) { xmas = !!v; }, ready: () => !!ready(), _S: S};
+  window.TLSound = {play, hush, setXmas(v) { xmas = !!v; }, ready: () => !!ready(), _S: S};
 })();

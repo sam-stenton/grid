@@ -472,25 +472,57 @@
   const exitBtn = () => T.phase === "setup" ? `<button type="button" class="tl-x" id="tlExit" aria-label="Back">${XI}</button>`
     : `<button type="button" class="tl-x ${T.endArm ? "arm" : ""}" id="tlExit" aria-label="End the game">${T.endArm ? "End the game?" : XI}</button>`;
   const logo = (cls = "") => `<span class="tl-logo ${cls}">TEN LIGHTS</span>`;
-  const titleString = () => window.TLString ? TLString.svg({w: 1600, h: 250, n: 10, swags: 3, size: 46, top: 18, sag: 46, pad: 120, cls: "twinkle", id: "tlT", rope: 5}) : "";
+  const titleString = () => window.TLString ? TLString.svg({w: 1600, h: 280, n: 10, swags: 3, size: 46, top: 18, sag: 58, pad: 120, cls: "twinkle", id: "tlT", rope: 5}) : "";
   /* The opening: press Start game and the string goes dark, then lights bulb by bulb, each with its note, and the
      name flares on the last chord. Then How to play the first time in a session, otherwise straight to setup.
      Any key or click skips it. */
-  const GAP = 160;
+  /* The opening, about seven seconds. Start game goes full screen; the sign struggles to come on like a TV
+     hunting for a signal (buzz and crackle on every flash); then the ten bulbs switch on one by one, faster and
+     faster over a rising swell, chimes creeping in; on the last one the name slams on with the big chord and holds;
+     the slogan flickers in and stays. Any key or click skips it. Reduce motion drops the flicker and the shake. */
   function intro() {
     if (T.phase !== "title" || T.intro) return;
-    const box = document.querySelector(".tl-title"), svg = box && box.querySelector(".tls");
-    if (!box || !svg) return afterIntro();   // reduced motion still gets the intro: bulbs switching on is not movement (the flare and glow pulses are off)
-    T.intro = 1; T.introAt = Date.now(); box.classList.add("intro"); svg.classList.remove("twinkle");
+    const box = document.querySelector(".tl-title"), svg = box && box.querySelector(".tls"), logo = box && box.querySelector(".tl-logo.xl"), tag = box && box.querySelector(".tl-tag");
+    if (!box || !svg || !logo) return afterIntro();
+    try { const de = document.documentElement; if (!document.fullscreenElement && de.requestFullscreen) de.requestFullscreen().catch(() => {}); } catch (e) {}
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    T.intro = 1; T.introAt = Date.now();
+    box.closest(".tl-shell").classList.add("full"); box.classList.add("intro"); svg.classList.remove("twinkle");
     const bs = [...svg.querySelectorAll(".tlsb")];
     bs.forEach(b => b.classList.remove("on", "flash"));
-    sfx("intro", {delay: 0.25}, GAP / 1000);
-    bs.forEach((b, i) => later(250 + i * GAP, () => { if (T.intro) b.classList.add("on", "flash"); }));
-    later(250 + 10 * GAP, () => { if (!T.intro) return; box.classList.add("lit"); svg.classList.add("chase"); });
-    T.introEnd = later(250 + 10 * GAP + 1500, afterIntro);
+    const at = (ms, f) => later(ms, () => { if (T.intro) f(); });
+    const snd = (ms, n, ...a) => sfx(n, {delay: ms / 1000}, ...a);
+    let t = 350;
+    /* 1. the sign hunting for a signal */
+    if (!calm) {
+      const bursts = [[60], [35], [170], [30, 1], [55], [240, 1], [40], [95], [30, 1], [120]];
+      bursts.forEach(([len, big], k) => {
+        const on = t, x = (Math.random() - 0.5) * 18, sk = (Math.random() - 0.5) * 14, cut = Math.random() < 0.45 ? Math.round(Math.random() * 55) : 0;
+        at(on, () => { logo.classList.add("sig"); logo.style.transform = `translateX(${x.toFixed(1)}px) skewX(${sk.toFixed(1)}deg)`; logo.style.clipPath = cut ? `inset(${cut}% 0 ${Math.max(0, 45 - cut)}% 0)` : ""; if (big) box.classList.add("jolt"); });
+        at(on + len, () => { logo.classList.remove("sig"); logo.style.transform = ""; logo.style.clipPath = ""; box.classList.remove("jolt"); });
+        snd(on, "buzz", len / 1000);
+        t = on + len + 40 + Math.round(Math.random() * (k < 4 ? 260 : 150));
+      });
+      t += 380;
+    }
+    /* 2. the string switches on, faster and faster, over a swell */
+    let gap = 300; const start = t;
+    bs.forEach((b, i) => { at(t, () => b.classList.add("on", "flash")); snd(t, "flick", i); if (i < 9) { t += gap; gap = Math.round(gap * 0.87); } });
+    const hit = t + 380;
+    snd(start, "riser", (hit - start) / 1000);
+    /* 3. the hit: the name slams on and holds */
+    snd(hit, "climax");
+    at(hit, () => { logo.classList.remove("sig"); logo.style.transform = ""; logo.style.clipPath = ""; box.classList.add("lit"); svg.classList.add("chase"); });
+    /* 4. the slogan flickers in and stays */
+    if (tag) {
+      const ft = hit + 1300;
+      [[0, 1], [70, 0], [150, 1], [200, 0], [330, 1]].forEach(([d, on]) => { at(ft + d, () => tag.classList.toggle("in", !!on)); if (on) snd(ft + d, "tagflick"); });
+    }
+    T.introLen = hit + 3300; T.introEnd = later(T.introLen, afterIntro);
   }
   function afterIntro() {
     if (T.phase !== "title") return;
+    if (T.intro && Date.now() - T.introAt < (T.introLen || 0) - 400 && window.TLSound && TLSound.hush) TLSound.hush();   // skipped: cut the rest of the music
     T.intro = 0; T.phase = "setup";
     let seen = false; try { seen = sessionStorage.getItem("tl:guide") === "1"; } catch (e) {}
     if (!seen) { T.rules = true; T.rulesPage = 0; try { sessionStorage.setItem("tl:guide", "1"); } catch (e) {} }
@@ -501,7 +533,7 @@
       <div class="tl-tstring">${titleString()}</div>
       <h1 class="tl-logo xl">TEN LIGHTS</h1>
       <p class="tl-tag">Name all ten. Light the whole string.</p>
-      <button type="button" class="tl-link tl-howto" id="tlRules">How to play</button>
+      <button type="button" class="tl-btn ghost tl-howto" id="tlRules">How to play</button>
       <button type="button" class="tl-btn tl-corner" id="tlToSetup">Start game${keycap("Space")}</button>
     </div></section>`;
   }
