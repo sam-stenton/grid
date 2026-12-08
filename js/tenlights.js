@@ -485,7 +485,7 @@
     const box = document.querySelector(".tl-title"), svg = box && box.querySelector(".tls"), logo = box && box.querySelector(".tl-logo.xl"), tag = box && box.querySelector(".tl-tag");
     if (!box || !svg || !logo) return afterIntro();
     try { const de = document.documentElement; if (!document.fullscreenElement && de.requestFullscreen) de.requestFullscreen().catch(() => {}); } catch (e) {}
-    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const calm = !!(window.GridSettings && GridSettings.get("motion") === "reduce");   // Pip's own switch; the computer-wide setting doesn't stop the show
     T.intro = 1; T.introAt = Date.now();
     box.closest(".tl-shell").classList.add("full"); box.classList.add("intro"); svg.classList.remove("twinkle");
     const bs = [...svg.querySelectorAll(".tlsb")];
@@ -494,11 +494,11 @@
     const snd = (ms, n, ...a) => sfx(n, {delay: ms / 1000}, ...a);
     let t = 350;
     /* 1. the sign hunting for a signal */
-    if (!calm) {
+    {                                              // the flicker plays even with Reduce motion (only the jitter is dropped)
       const bursts = [[60], [35], [170], [30, 1], [55], [240, 1], [40], [95], [30, 1], [120]];
       bursts.forEach(([len, big], k) => {
         const on = t, x = (Math.random() - 0.5) * 18, sk = (Math.random() - 0.5) * 14, cut = Math.random() < 0.45 ? Math.round(Math.random() * 55) : 0;
-        at(on, () => { logo.classList.add("sig"); logo.style.transform = `translateX(${x.toFixed(1)}px) skewX(${sk.toFixed(1)}deg)`; logo.style.clipPath = cut ? `inset(${cut}% 0 ${Math.max(0, 45 - cut)}% 0)` : ""; if (big) box.classList.add("jolt"); });
+        at(on, () => { logo.classList.add("sig"); if (!calm) { logo.style.transform = `translateX(${x.toFixed(1)}px) skewX(${sk.toFixed(1)}deg)`; logo.style.clipPath = cut ? `inset(${cut}% 0 ${Math.max(0, 45 - cut)}% 0)` : ""; } if (big) box.classList.add("jolt"); });
         at(on + len, () => { logo.classList.remove("sig"); logo.style.transform = ""; logo.style.clipPath = ""; box.classList.remove("jolt"); });
         snd(on, "buzz", len / 1000);
         t = on + len + 40 + Math.round(Math.random() * (k < 4 ? 260 : 150));

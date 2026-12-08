@@ -8,17 +8,17 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Monoton&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#F6F5F1">
-<script src="js/settings.js?v=2026-12-07a"></script>
+<script src="js/settings.js?v=2026-12-08a"></script>
 <script src="js/chars.js?v=2026-12-01a"></script>
 <script src="js/mathfmt.js?v=2026-11-30d"></script>
 <script src="js/quiz.js?v=2026-12-01a"></script>
 <script src="js/hotseat-words.js?v=2026-12-05f"></script>
 <script src="js/hotseat-pics.js?v=2026-12-05a"></script>
-<script src="js/hotseat.js?v=2026-12-07a"></script>
-<script src="js/tenlights-cats.js?v=2026-12-07a"></script>
-<script src="js/tl-string.js?v=2026-12-07a"></script>
-<script src="js/tenlights-sound.js?v=2026-12-07a"></script>
-<script src="js/tenlights.js?v=2026-12-07a"></script>
+<script src="js/hotseat.js?v=2026-12-08a"></script>
+<script src="js/tenlights-cats.js?v=2026-12-08a"></script>
+<script src="js/tl-string.js?v=2026-12-08a"></script>
+<script src="js/tenlights-sound.js?v=2026-12-08a"></script>
+<script src="js/tenlights.js?v=2026-12-08a"></script>
 <script src="js/onepct-questions.js?v=2026-12-05b"></script>
 <script src="js/onepct-art.js?v=2026-12-05b"></script>
 <script src="js/onepct-music.js?v=2026-12-05g"></script>
@@ -29,7 +29,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js" defer></script>
 <script src="js/firebase-config.js?v=2026-11-23a" defer></script>
 <script src="js/live.js?v=2026-12-01a" defer></script>
-<script src="js/sound.js?v=2026-12-07a" defer></script>
+<script src="js/sound.js?v=2026-12-08a" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <style>
 /* no double-tap zoom on phones and tablets (pinch still works); taps stay instant */
@@ -449,63 +449,116 @@ svg.plot text{fill:var(--muted);font-family:var(--body);font-size:12px}
 .reveal h3{font-size:40px}
 .reveal.win{border-color:var(--good)} .reveal.lose{border-color:var(--bad)}
 
-/* ---------- round podium (full screen, in the game's colours: --pbg, --ppn, --pink, --pgold, --pmu, --pfont, --pglow) ---------- */
-.pod-ov{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 30% 0%,var(--pglow),transparent 60%),var(--pbg);color:var(--pink);font-family:var(--pfont);display:flex}
+/* ---------- round podium: "Showtime" (full screen, in the game's colours: --pbg, --ppn, --pink, --pgold, --pmu, --pfont, --pglow) ----------
+   Spotlights sweep while a drum roll builds; the places come up from the bottom; the room goes dark; 1st slams up
+   with a flash, WINNERS, fireworks and confetti, and the winning team's players bounce under their name. Then the
+   podium steps aside, in line with the overall leaderboard, and each team's points fly across like comets. */
+.pod-ov{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% -10%,var(--pglow),transparent 60%),var(--pbg);color:var(--pink);font-family:var(--pfont);display:flex;overflow:hidden;isolation:isolate}
 .pod-ov[hidden]{display:none}
-.pod-ov.spot{background:radial-gradient(ellipse 40% 70% at 30% -10%,var(--pglow),transparent 70%),var(--pbg)}
-.pod-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
-.pod-box{position:relative;z-index:1}
-.pod-string{position:absolute;inset:0 0 auto 0;display:none;pointer-events:none;z-index:1}
+.pod-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
+.pod-string{position:absolute;inset:0 0 auto 0;display:none;pointer-events:none;z-index:5}
 .pod-ov.lights .pod-string{display:block}
 .pod-string .tls{width:100%;height:auto;max-height:130px}
 .pod-ov.party .pod-string .tls .on .g{animation-duration:.45s}
-.pod-ov.party .pod-col.p1 .pod-team b{animation:podGlow 1.2s ease-in-out infinite}
-@keyframes podGlow{50%{text-shadow:0 0 24px var(--pglow),0 0 6px #fff}}
-.pod-ov.party .pod-col.p1 .pod-block{animation:podRise .7s cubic-bezier(.3,1.1,.4,1) both .9s,podPulse 1.6s ease-in-out 1.6s infinite}
-@keyframes podPulse{50%{box-shadow:0 0 90px var(--pglow),0 0 0 3px var(--pgold) inset}}
-@keyframes podTw{50%{opacity:.35}}
-.pod-box{flex:1;display:flex;flex-direction:column;padding:clamp(18px,3.4vh,40px) clamp(24px,3.6vw,56px);gap:clamp(10px,2vh,22px);box-sizing:border-box;min-height:0}
-.pod-head{text-align:center}.pod-kick{font-weight:800;color:var(--pgold);letter-spacing:.08em;text-transform:uppercase;font-size:clamp(13px,1.8vh,16px)}
+.pod-beams{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity 1s}
+.pod-ov.on .pod-beams{opacity:1}
+.pod-beams i{position:absolute;bottom:-12%;width:34vw;height:135%;background:linear-gradient(0deg,color-mix(in srgb,var(--pgold) 26%,transparent),transparent 85%);clip-path:polygon(42% 100%,58% 100%,100% 0,0 0);transform-origin:50% 100%;opacity:.8}
+.pod-beams i:first-child{left:4%;animation:podSweepL 3s ease-in-out infinite alternate}.pod-beams i:last-child{right:4%;animation:podSweepR 3.4s ease-in-out infinite alternate}
+@keyframes podSweepL{from{transform:rotate(-25deg)}to{transform:rotate(30deg)}}@keyframes podSweepR{from{transform:rotate(25deg)}to{transform:rotate(-30deg)}}
+.pod-ov.tense .pod-beams i{animation:none;transition:transform .8s}.pod-ov.tense .pod-beams i:first-child{transform:rotate(21deg)}.pod-ov.tense .pod-beams i:last-child{transform:rotate(-21deg)}
+.pod-ov.two .pod-beams{opacity:.35}
+.pod-ov::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse at 50% 60%,transparent 18%,rgba(0,0,0,.78) 72%);opacity:0;transition:opacity .8s}
+.pod-ov.tense::before{opacity:1}
+.pod-ov::after{content:"";position:absolute;inset:0;z-index:8;pointer-events:none;background:#fff;opacity:0}
+.pod-ov.boom::after{animation:podWhite .6s ease-out}
+.pod-ov.boom .pod-box{animation:podShake .5s}
+@keyframes podWhite{0%{opacity:.75}100%{opacity:0}}
+@keyframes podShake{0%,100%{transform:none}15%{transform:translate(-14px,7px)}30%{transform:translate(12px,-9px)}45%{transform:translate(-9px,-5px)}60%{transform:translate(7px,7px)}80%{transform:translate(-3px,0)}}
+.pod-box{position:relative;z-index:4;flex:1;display:flex;flex-direction:column;padding:clamp(70px,13vh,120px) clamp(24px,3.6vw,56px) clamp(16px,3vh,32px);gap:clamp(10px,2vh,20px);box-sizing:border-box;min-height:0}
+.pod-ov:not(.lights) .pod-box{padding-top:clamp(18px,3.4vh,40px)}
+.pod-head{text-align:center;transition:opacity .5s,transform .5s;animation:podDrop .7s cubic-bezier(.3,1.4,.5,1) both}
+.pod-kick{font-weight:800;color:var(--pgold);letter-spacing:.2em;text-transform:uppercase;font-size:clamp(12px,1.7vh,15px)}
 .pod-head h2{margin:4px 0 0;font-size:clamp(34px,6vh,64px);font-weight:800;line-height:1}
-.pod-main{flex:1;display:grid;grid-template-columns:1fr;gap:clamp(20px,3vw,48px);min-height:0;align-items:end}
-.pod-box.two .pod-main{grid-template-columns:1fr 1fr;align-items:center}
-.pod-stage{display:flex;flex-direction:column;gap:14px;align-self:end}
-.pod-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,1.4vw,18px);align-items:end;max-width:900px;width:100%;margin:0 auto}
-.pod-col{display:flex;flex-direction:column;align-items:stretch;gap:8px}
-.pod-team{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;animation:podDrop .6s cubic-bezier(.3,1.4,.5,1) both}
-.pod-col.p3 .pod-team{animation-delay:.3s}.pod-col.p2 .pod-team{animation-delay:.75s}.pod-col.p1 .pod-team{animation-delay:1.2s}
-.pod-team b{font-size:clamp(20px,3.4vh,34px);color:color-mix(in srgb,var(--tc) 65%,#fff);font-weight:800;line-height:1.1}
+.pod-ov.won .pod-head{opacity:0;transform:translateY(-20px)}
+.pod-main{flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(24px,4vw,64px);min-height:0;align-items:end}
+.pod-box.two .pod-main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
+.pod-stage{display:flex;flex-direction:column;gap:clamp(8px,1.6vh,16px);align-self:end;min-width:0}
+.pod-box.two .pod-stage{align-self:center}
+.pod-steps{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:clamp(10px,1.4vw,20px);align-items:end;max-width:1000px;width:100%;margin:0 auto}
+.pod-col{display:flex;flex-direction:column;align-items:stretch;min-width:0}
+.pod-team{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;margin-bottom:clamp(6px,1.2vh,12px);opacity:0;transform:translateY(-14vh)}
+.pod-col.in .pod-team{animation:podLand .7s cubic-bezier(.3,1.5,.5,1) .3s forwards}
+.pod-team b{font-size:clamp(22px,4vh,40px);color:color-mix(in srgb,var(--tc) 65%,#fff);font-weight:800;line-height:1.05;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod-col.p1 .pod-team b{font-size:clamp(30px,6vh,60px)}
+.pod-col.p1.in .pod-team b{animation:podGlow 1.1s ease-in-out infinite alternate}
 .pod-team span{font-size:clamp(13px,1.9vh,17px);color:var(--pmu);font-weight:700}
-.pod-chip{font-style:normal;font-weight:800;font-size:clamp(18px,2.8vh,26px);background:var(--pgold);color:#111;border-radius:999px;padding:2px 14px;margin-top:4px;animation:podPop .5s 1.8s cubic-bezier(.3,1.6,.5,1) both;display:inline-block}
-.pod-chip.spent{visibility:hidden}
-.pod-chip.fly{position:fixed;z-index:95;margin:0;animation:none;pointer-events:none}
-.pod-block{border-radius:16px 16px 0 0;background:linear-gradient(180deg,var(--ppn),rgba(0,0,0,.15));border:2px solid var(--pgold);border-bottom:0;display:grid;place-items:center;font-weight:800;font-size:clamp(26px,4.4vh,46px);color:var(--pgold);transform-origin:bottom;animation:podRise .7s cubic-bezier(.3,1.1,.4,1) both}
-.pod-col.p1 .pod-block{height:clamp(120px,24vh,230px);animation-delay:.9s;box-shadow:0 0 60px var(--pglow)}.pod-col.p2 .pod-block{height:clamp(85px,16vh,160px);animation-delay:.45s}.pod-col.p3 .pod-block{height:clamp(60px,11vh,110px)}
+.pod-chip{font-style:normal;font-weight:800;font-size:clamp(18px,2.8vh,26px);background:var(--pgold);color:#111;border-radius:999px;padding:2px 14px;margin-top:4px;box-shadow:0 0 18px color-mix(in srgb,var(--pgold) 50%,transparent);transition:opacity .3s,transform .3s}
+.pod-chip.spent{opacity:0;transform:scale(.3)}
+.pod-fly{position:fixed;z-index:95;left:0;top:0;pointer-events:none;font-weight:800;font-family:var(--pfont);display:grid;place-items:center;min-width:76px;height:46px;padding:0 18px;border-radius:999px;background:var(--pgold);color:#111;font-size:28px;box-shadow:0 0 34px 10px color-mix(in srgb,var(--pgold) 70%,transparent)}
+.pod-block{border-radius:18px 18px 0 0;background:linear-gradient(180deg,color-mix(in srgb,var(--ppn) 80%,#fff 8%),var(--ppn));border:3px solid var(--pgold);border-bottom:0;display:grid;place-items:center;font-weight:800;font-size:clamp(28px,5vh,56px);color:var(--pgold);transform-origin:bottom;transform:scaleY(0);transition:height .9s cubic-bezier(.3,1,.4,1)}
+.pod-col.in .pod-block{animation:podRise .7s cubic-bezier(.3,1.3,.4,1) forwards}
+.pod-col.p1.in .pod-block{animation:podRise .5s cubic-bezier(.3,1.6,.4,1) forwards,podPulse 1.2s ease-in-out .6s infinite alternate}
+.pod-col.p1 .pod-block{height:clamp(110px,21vh,220px)}.pod-col.p2 .pod-block{height:clamp(80px,15vh,155px)}.pod-col.p3 .pod-block{height:clamp(55px,10vh,105px)}
+.pod-box.two .pod-col.p1 .pod-block{height:clamp(90px,17vh,170px)}.pod-box.two .pod-col.p2 .pod-block{height:clamp(66px,12.5vh,125px)}.pod-box.two .pod-col.p3 .pod-block{height:clamp(46px,8.5vh,85px)}
+.pod-box.two .pod-col.p1 .pod-team b{font-size:clamp(24px,4.4vh,44px)}
 .pod-block.ghost{border-color:transparent;background:rgba(255,255,255,.03)}
-.pod-box.two .pod-col.p1 .pod-block{height:clamp(90px,17vh,170px)}.pod-box.two .pod-col.p2 .pod-block{height:clamp(65px,12vh,120px)}.pod-box.two .pod-col.p3 .pod-block{height:clamp(45px,8vh,80px)}
-.pod-rest{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px}
-.pod-team.row{flex-direction:row;gap:10px;animation-delay:1.5s}.pod-team.row em{font-style:normal;color:var(--pmu);font-weight:800}.pod-team.row b{font-size:18px}
-@keyframes podRise{from{transform:scaleY(0)}}
+.pod-rest{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;opacity:0;transform:translateY(30px);transition:all .6s cubic-bezier(.3,1.4,.5,1)}
+.pod-rest.in{opacity:1;transform:none}
+.pod-team.row{flex-direction:row;gap:10px;margin:0;opacity:1;transform:none}.pod-team.row em{font-style:normal;color:var(--pmu);font-weight:800}.pod-team.row b{font-size:clamp(17px,2.4vh,22px)}.pod-team.row .pod-chip{margin:0;font-size:18px}
+/* the winners' players, bouncing under their name */
+.pod-crew{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 14px;margin-top:clamp(4px,1vh,10px);max-width:min(560px,90vw)}
+.pod-mate{display:flex;flex-direction:column;align-items:center;gap:3px;opacity:0;transform:translateY(30px) scale(.2)}
+.pod-mate svg{width:clamp(38px,6.4vh,62px);height:clamp(38px,6.4vh,62px);filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}
+.pod-mate span{font-size:clamp(11px,1.6vh,14px);font-weight:800;color:var(--pink);background:rgba(0,0,0,.35);padding:1px 8px;border-radius:999px;white-space:nowrap}
+.pod-crew.in .pod-mate{animation:podPopIn .5s cubic-bezier(.3,1.6,.5,1) calc(var(--k) * .12s) forwards,podBounce .62s ease-in-out calc(.5s + var(--k) * .12s) infinite alternate}
+.pod-crew.in .pod-mate:nth-child(2n) svg{animation:podWig .9s ease-in-out infinite alternate}
+.pod-box.two .pod-mate svg{width:clamp(30px,4.6vh,46px);height:clamp(30px,4.6vh,46px)}
+@keyframes podPopIn{to{opacity:1;transform:none}}
+@keyframes podBounce{0%{opacity:1;transform:translateY(0) scale(1.06,.94)}35%{transform:translateY(-10px) scale(.97,1.04)}100%{opacity:1;transform:translateY(-18px) scale(1)}}
+@keyframes podWig{from{transform:rotate(-10deg)}to{transform:rotate(10deg)}}
+.pod-slam{position:absolute;z-index:7;inset:0;display:grid;place-items:center;pointer-events:none}
+.pod-slam span{font-family:'Monoton',var(--pfont);font-size:clamp(70px,15vw,230px);color:var(--pgold);opacity:0;text-shadow:0 0 40px var(--pglow),0 0 12px #fff;letter-spacing:.04em}
+.pod-slam.in span{animation:podSlam 1.9s cubic-bezier(.2,1.3,.4,1) forwards}
+@keyframes podSlam{0%{opacity:0;transform:scale(3)}18%{opacity:1;transform:scale(1)}70%{opacity:1;transform:scale(1.05)}100%{opacity:0;transform:scale(1.6)}}
+@keyframes podRise{from{transform:scaleY(0)}to{transform:none}}
+@keyframes podLand{to{opacity:1;transform:none}}
 @keyframes podDrop{from{opacity:0;transform:translateY(-30px)}}
-@keyframes podPop{from{transform:scale(0)}}
-.pod-board{align-self:center;animation:podIn .6s cubic-bezier(.3,.9,.3,1) both}
-.pod-board h3{margin:0 0 12px;font-size:clamp(18px,2.6vh,24px);color:var(--pgold);font-weight:800}
-@keyframes podIn{from{opacity:0;transform:translateX(40px)}}
+@keyframes podGlow{from{text-shadow:0 0 6px var(--pglow)}to{text-shadow:0 0 22px var(--pglow)}}
+@keyframes podPulse{from{box-shadow:0 0 24px var(--pglow)}to{box-shadow:0 0 90px var(--pglow),inset 0 0 40px color-mix(in srgb,var(--pgold) 25%,transparent)}}
+/* the overall leaderboard */
+.pod-board{align-self:center;min-width:0;animation:podIn .9s cubic-bezier(.3,1.1,.4,1) both}
+.pod-board h3{margin:0 0 12px;font-size:clamp(13px,1.8vh,16px);letter-spacing:.2em;text-transform:uppercase;color:var(--pgold);font-weight:800}
+@keyframes podIn{from{opacity:0;transform:translateX(50vw)}}
 .pod-rows{display:flex;flex-direction:column;gap:clamp(8px,1.3vh,12px)}
-.pod-row{display:grid;grid-template-columns:44px minmax(90px,.9fr) 2fr 64px 46px;align-items:center;gap:12px;background:var(--ppn);border-radius:14px;padding:clamp(8px,1.4vh,14px) 16px;border-left:5px solid var(--tc)}
+.pod-row{position:relative;display:grid;grid-template-columns:44px minmax(90px,.9fr) 2fr 70px;align-items:center;gap:14px;background:var(--ppn);border:2px solid transparent;border-radius:14px;padding:clamp(9px,1.6vh,16px) 18px}
 .pod-row em{font-style:normal;font-weight:800;color:var(--pmu);font-size:18px}
-.pod-row b{font-size:clamp(17px,2.5vh,22px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pod-bar{height:16px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
-.pod-bar i{display:block;height:100%;border-radius:999px;background:var(--tc);transition:width .9s cubic-bezier(.3,.9,.3,1)}
-.pod-row strong{font-size:clamp(20px,3vh,28px);text-align:right;font-variant-numeric:tabular-nums}
-.pod-row.hit strong{color:var(--pgold)}
-.pod-move{font-weight:800;font-size:15px}.pod-move.up{color:#5FD89A}.pod-move.down{color:#FF7A84}
-.pod-foot{display:flex;align-items:center;justify-content:flex-end;gap:14px;flex-wrap:wrap}
+.pod-row b{font-size:clamp(18px,2.8vh,26px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:color-mix(in srgb,var(--tc) 65%,#fff)}
+.pod-bar{height:clamp(12px,1.8vh,18px);border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.pod-bar i{display:block;height:100%;border-radius:999px;background:var(--tc);box-shadow:0 0 14px var(--tc);transition:width .8s cubic-bezier(.3,1.2,.4,1)}
+.pod-row strong{font-size:clamp(22px,3.6vh,36px);text-align:right;font-variant-numeric:tabular-nums}
+.pod-row strong.tick{animation:podTick .18s}
+@keyframes podTick{0%{transform:scale(1.5);color:var(--pgold)}100%{transform:none}}
+.pod-row.hit{animation:podHit .9s}
+@keyframes podHit{0%{background:var(--tc);border-color:#fff;box-shadow:0 0 40px var(--tc);transform:scale(1.03)}100%{background:var(--ppn);border-color:transparent;box-shadow:none;transform:none}}
+.pod-plus{position:absolute;right:-6px;top:-14px;font-style:normal;font-weight:800;font-size:clamp(22px,3.4vh,32px);color:var(--pgold);text-shadow:0 0 14px var(--pglow);animation:podPlus 1.3s forwards;pointer-events:none}
+@keyframes podPlus{0%{opacity:0;transform:translateY(12px) scale(.5)}20%{opacity:1;transform:scale(1.3)}100%{opacity:0;transform:translateY(-40px)}}
+.pod-move{position:absolute;right:-58px;font-weight:800;font-size:15px;padding:3px 9px;border-radius:999px;animation:podPopIn .4s cubic-bezier(.3,1.6,.5,1) .8s both;opacity:0;transform:scale(.2)}
+.pod-move.up{background:#5FD89A;color:#05361C}.pod-move.down{background:#FF6B78;color:#fff}
+.pod-box.two .pod-board{margin-right:58px}
+.pod-row.lead{border-color:var(--pgold);background:color-mix(in srgb,var(--pgold) 14%,var(--ppn));box-shadow:0 0 36px var(--pglow)}
+.pod-crown{position:absolute;left:-20px;top:-30px;font-size:clamp(30px,4.6vh,44px);animation:podCrown .8s cubic-bezier(.3,1.6,.5,1) both;transform-origin:bottom}
+@keyframes podCrown{0%{transform:translateY(-160px) rotate(-30deg);opacity:0}100%{transform:rotate(-18deg);opacity:1}}
+.pod-banner{position:absolute;z-index:9;left:0;right:0;top:38%;display:flex;flex-direction:column;align-items:center;padding:clamp(14px,3vh,30px) 0;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--pbg) 94%,transparent) 15%,color-mix(in srgb,var(--pbg) 94%,transparent) 85%,transparent);transform:scaleY(0);opacity:0;transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .3s;pointer-events:none}
+.pod-banner.in{transform:none;opacity:1}
+.pod-banner span{font-weight:800;letter-spacing:.4em;font-size:clamp(14px,2.2vh,22px);color:var(--pgold);opacity:.85}
+.pod-banner b{font-family:'Monoton',var(--pfont);font-weight:400;font-size:clamp(56px,11vh,120px);line-height:1.1;color:var(--pgold);text-shadow:0 0 30px var(--pglow);animation:podGlow 1.1s ease-in-out infinite alternate}
+.pod-foot{display:flex;align-items:center;justify-content:flex-end;gap:14px;flex-wrap:wrap;position:relative;z-index:5}
 .pod-note{margin-right:auto;color:var(--pmu);font-weight:600;font-size:clamp(14px,2vh,17px)}
 .pod-btn{border:0;border-radius:14px;padding:14px 26px;background:var(--pgold);color:#111;font:800 18px var(--pfont);cursor:pointer}
 .pod-link{border:0;background:none;color:var(--pmu);font:700 16px var(--pfont);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .pod-btn:focus-visible,.pod-link:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
-@media (max-width:900px){.pod-box.two .pod-main{grid-template-columns:1fr}}
+[data-motion="reduce"] .pod-ov *{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}
+@media (max-width:900px){.pod-box.two .pod-main{grid-template-columns:1fr}.pod-box.two .pod-board{margin-right:0}.pod-move{right:6px;top:-10px}}
 /* ---------- award ---------- */
 .award-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px;border:2px dashed var(--ink);border-radius:12px;background:var(--surface)}
 .award-row.done{border-style:solid;border-color:var(--good)}
@@ -734,14 +787,14 @@ svg.argand .preview{stroke-dasharray:8 6;fill-opacity:.45}
   .tile{font-size:16px;padding:6px}
 }
 @media (prefers-reduced-motion:reduce){
-  :not(.of-stage):not(.of-stage *),:not(.of-stage *)::before,:not(.of-stage *)::after{animation:none!important;transition:none!important}
+  :not(:is(.of-stage,.tl-shell,.tl-stage,.tl-rules,.pod-ov)):not(:is(.of-stage,.tl-shell,.tl-stage,.tl-rules,.pod-ov) *),:not(:is(.of-stage,.tl-shell,.tl-stage,.tl-rules,.pod-ov) *)::before,:not(:is(.of-stage,.tl-shell,.tl-stage,.tl-rules,.pod-ov) *)::after{animation:none!important;transition:none!important}   /* the game stages keep their show: Pip's own Reduce motion switch still stops it */
 }
 </style>
 <link rel="stylesheet" href="css/maths.css?v=2026-11-30d">
 <link rel="stylesheet" href="css/quiz.css?v=2026-12-01a">
-<link rel="stylesheet" href="css/pip.css?v=2026-12-05b">
-<link rel="stylesheet" href="css/hotseat.css?v=2026-12-07a">
-<link rel="stylesheet" href="css/tenlights.css?v=2026-12-07a">
+<link rel="stylesheet" href="css/pip.css?v=2026-12-08a">
+<link rel="stylesheet" href="css/hotseat.css?v=2026-12-08a">
+<link rel="stylesheet" href="css/tenlights.css?v=2026-12-08a">
 <link rel="stylesheet" href="css/onepct.css?v=2026-12-05g">
 </head>
 <body>
@@ -759,7 +812,7 @@ svg.argand .preview{stroke-dasharray:8 6;fill-opacity:.45}
 </header>
 <main id="app"></main>
 <footer class="scoreboard" id="scoreboard" aria-label="Team scores"></footer>
-<div class="pod-ov" id="podDlg" hidden><canvas class="pod-fx" id="podFx" aria-hidden="true"></canvas><div class="pod-string" id="podString" aria-hidden="true"></div><div class="pod-box" role="dialog" aria-modal="true" aria-labelledby="podTitle" id="podBox"></div></div>
+<div class="pod-ov" id="podDlg" hidden><div class="pod-beams" aria-hidden="true"><i></i><i></i></div><canvas class="pod-fx" id="podFx" aria-hidden="true"></canvas><div class="pod-string" id="podString" aria-hidden="true"></div><div class="pod-box" role="dialog" aria-modal="true" aria-labelledby="podTitle" id="podBox"></div></div>
 <div class="ldlg" id="teamDlg" hidden><div class="ldlg-box" role="dialog" aria-modal="true" aria-labelledby="tdTitle" id="teamBox"></div></div>
 <div class="ldlg" id="liveDlg" hidden><div class="ldlg-box" role="dialog" aria-modal="true" aria-labelledby="ldTitle" id="liveBox"></div></div>
 
@@ -1164,7 +1217,7 @@ const POD_THEMES = {
   hotseat:   {bg: "#0E1024", pn: "#1A1D3A", ink: "#FFF3DC", gold: "#FFC450", mu: "#B5B3CC", font: "'Plus Jakarta Sans',sans-serif", glow: "rgba(255,196,80,.45)", spot: 1},
   onepct:    {bg: "#0D1024", pn: "#151937", ink: "#F6F1E4", gold: "#E5B65A", mu: "#A9ACCB", font: "'Plus Jakarta Sans',sans-serif", glow: "rgba(229,182,90,.35)"},
 };
-const pod = {open: false, after: null, opts: null, list: null, base: null, stage: 0, timers: []};
+const pod = {open: false, after: null, opts: null, list: null, base: null, stage: 0, timers: [], flying: []};
 function podTimer(ms, f) { pod.timers.push(setTimeout(f, ms)); }
 function podPlaces(scores) {              // scores: per team, null = sat this one out
   const idx = teams.map((_, i) => i).filter(i => scores[i] != null), n = idx.length, any = idx.some(i => scores[i] > 0);
@@ -1184,80 +1237,167 @@ function podiumShow(opts = {}) {
   const RAIN = ["#FF4D6D", "#FF7A45", "#FFA733", "#FFD23F", "#B5E655", "#4CD68A", "#34C6C9", "#4BA3FF", "#7C7CFF", "#C47CFF"];
   $("#podString").innerHTML = th.lights && window.TLString ? TLString.svg({w: 2400, h: 150, n: 26, swags: 5, size: 30, top: 4, sag: 30, pad: 46, cls: "chase", id: "podS", rope: 4}) : "";
   pod.snd = !!th.lights && window.TLSound ? TLSound.play : null;
-  pod.fx = th.fx || (th.lights ? RAIN : [th.gold, "#FFFFFF", "#FF7A45", "#5BB8FF"]);
+  pod.fx = th.fx || (th.lights ? RAIN : [th.gold, "#FFFFFF", "#FF7A45", "#5BB8FF"]); pod.gold = th.gold;
+  podFxStop(); pod.flying.forEach(f => f.remove()); pod.flying = [];
   podRenderStage1();
 }
+/* The winners' players: everyone on the winning team(s) in the live session, with the character they picked. */
+function podCrew(winners) {
+  if (!onlineOn || !liveSess || !liveSess.players) return "";
+  const ids = winners.flatMap(i => membersOf(i)).slice(0, 14);
+  if (!ids.length) return "";
+  return `<div class="pod-crew" id="podCrew">${ids.map((id, k) => { const p = liveSess.players[id] || {}; return `<div class="pod-mate" style="--k:${k}">${AV(p, id, 64)}<span>${esc(p.name || "Player")}</span></div>`; }).join("")}</div>`;
+}
+const podCalm = () => !!(window.GridSettings && GridSettings.get("motion") === "reduce");   // Pip's own Reduce motion switch; a computer-wide setting doesn't stop the party
 function podRenderStage1() {
   const L = pod.list, unit = pod.opts.unit || "points", title = pod.opts.title || (GAMES[current] ? GAMES[current].title : "This round");
   const steps = [2, 1, 3].map(pl => L.filter(x => x.place === pl));
-  const scored = L.some(x => x.round);
+  const scored = L.some(x => x.round), winners = L.filter(x => x.place === 1).map(x => x.i);
+  const u = n => esc(n === 1 ? unit.replace(/s$/, "") : unit);
+  $("#podBox").classList.remove("two");
   $("#podBox").innerHTML = `
     <header class="pod-head"><span class="pod-kick">${esc(title)}</span><h2 id="podTitle">${pod.opts.heading || "Round podium"}</h2></header>
     <div class="pod-main">
       <div class="pod-stage" id="podStage">
-        <div class="pod-steps">${steps.map((g, k) => { const pl = [2, 1, 3][k]; return `<div class="pod-col p${pl}">${g.map(x => `
-          <div class="pod-team" data-team="${x.i}" style="--tc:${TC_HEX[x.i]}"><b>${esc(teams[x.i].name)}</b><span>${x.round} ${esc(x.round === 1 ? unit.replace(/s$/, "") : unit)}</span><i class="pod-chip" data-chip="${x.i}">+${x.pts}</i></div>`).join("")}
+        <div class="pod-steps">${steps.map((g, k) => { const pl = [2, 1, 3][k]; return `<div class="pod-col p${pl}" data-pl="${pl}">${g.map(x => `
+          <div class="pod-team" data-team="${x.i}" style="--tc:${TC_HEX[x.i]}"><b>${esc(teams[x.i].name)}</b><span>${x.round} ${u(x.round)}</span><i class="pod-chip" data-chip="${x.i}">+${x.pts}</i></div>`).join("")}
+          ${pl === 1 && scored ? podCrew(winners) : ""}
           ${g.length ? `<div class="pod-block"><span>${ordinal(pl)}</span></div>` : `<div class="pod-block ghost"></div>`}</div>`; }).join("")}</div>
-        ${L.filter(x => x.place > 3).length ? `<div class="pod-rest">${L.filter(x => x.place > 3).map(x => `<div class="pod-team row" data-team="${x.i}" style="--tc:${TC_HEX[x.i]}"><em>${ordinal(x.place)}</em><b>${esc(teams[x.i].name)}</b><span>${x.round} ${esc(x.round === 1 ? unit.replace(/s$/, "") : unit)}</span><i class="pod-chip" data-chip="${x.i}">+${x.pts}</i></div>`).join("")}</div>` : ""}
+        ${L.filter(x => x.place > 3).length ? `<div class="pod-rest" id="podRest">${L.filter(x => x.place > 3).map(x => `<div class="pod-team row" data-team="${x.i}" style="--tc:${TC_HEX[x.i]}"><em>${ordinal(x.place)}</em><b>${esc(teams[x.i].name)}</b><span>${x.round} ${u(x.round)}</span><i class="pod-chip" data-chip="${x.i}">+${x.pts}</i></div>`).join("")}</div>` : ""}
       </div>
       <div class="pod-board" id="podBoard" hidden></div>
     </div>
+    <div class="pod-slam" id="podSlam" aria-hidden="true"><span>${winners.length > 1 ? "WINNERS" : "WINNERS"}</span></div>
+    <div class="pod-banner" id="podBanner" aria-hidden="true"><span></span><b></b></div>
     <footer class="pod-foot" id="podFoot">
       <span class="pod-note">${scored ? `${L.length} for the winner, down to 1 for last. These go on the overall leaderboard.` : "Nobody scored this round."}</span>
       ${scored ? `<button type="button" class="pod-link" id="podSkip">Don't add these</button><button type="button" class="pod-btn" id="podGo">Add to the leaderboard</button>` : `<button type="button" class="pod-btn" id="podExit">${pod.opts.exitLabel || "Back to menu"}</button>`}
     </footer>`;
-  if (scored) {                          // a moment for the winner: fireworks in the game's colours, and the lights go wild
-    const win = L.filter(x => x.place === 1).map(x => TC_HEX[x.i]);
-    podTimer(1250, () => { $("#podDlg").classList.add("party"); podFireworks([...pod.fx, ...win], 4600); });
-    podTimer(5600, podTransfer);
-  }
+  const ov = $("#podDlg"), col = pl => ov.querySelector(`.pod-col.p${pl}`), snd = (n, ...a) => { if (pod.snd) pod.snd(n, ...a); };
+  if (!scored) { podRevealAll(); return; }
+  /* the show: 4th and below, 3rd, 2nd, the room goes dark, then 1st */
+  const has = pl => !!ov.querySelector(`.pod-col.p${pl} .pod-team`);
+  podTimer(80, () => { ov.classList.add("on"); snd("roll", 2.4); });
+  podTimer(900, () => { const r = $("#podRest"); if (r) { r.classList.add("in"); snd("land2", 6); } });
+  podTimer(1600, () => { col(3).classList.add("in"); if (has(3)) snd("land2", 3); });
+  podTimer(2900, () => { col(2).classList.add("in"); if (has(2)) snd("land2", 1); });
+  podTimer(3900, () => { ov.classList.add("tense"); snd("riser", 1.6); snd("roll", 1.6); });
+  podTimer(5500, () => {
+    ov.classList.remove("tense"); ov.classList.add("boom", "won", "party"); col(1).classList.add("in"); snd("climax");
+    $("#podSlam").classList.add("in");
+    const wc = winners.map(i => TC_HEX[i]);
+    podRockets(10, [...wc, ...pod.fx.slice(0, 5)], true); podConfetti(170, [...wc, pod.gold, "#FFFFFF", ...pod.fx.slice(0, 3)]);
+  });
+  podTimer(6100, () => ov.classList.remove("boom"));
+  podTimer(6600, () => { const c = $("#podCrew"); if (c) c.classList.add("in"); });
+  podTimer(7300, () => { const wc = winners.map(i => TC_HEX[i]); podConfetti(90, [...wc, pod.gold, "#FFFFFF"], "left"); podConfetti(90, [...wc, pod.gold, "#FFFFFF"], "right"); snd("win"); });
+  podTimer(8200, () => podRockets(6, [...pod.fx], false));
+  podTimer(11000, podTransfer);
 }
-/* Fireworks on a canvas behind the podium: rockets climb and burst, the sparks fall and fade. Off with Reduce motion. */
-const podFxState = {raf: 0, parts: [], until: 0};
-function podFireworks(cols, ms) {
-  const cv = $("#podFx"); if (!cv || reduced || (window.GridSettings && GridSettings.reduceMotion())) return;
-  const dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.width = innerWidth * dpr, H = cv.height = innerHeight * dpr, g = cv.getContext("2d"), F = podFxState;
-  F.parts = []; F.until = performance.now() + ms; let next = 0, shots = 0;
-  const pick = () => cols[Math.floor(Math.random() * cols.length)];
-  const burst = (x, y, c, big) => {
-    const n = (big ? 90 : 52) + Math.floor(Math.random() * 20), c2 = pick();
-    for (let k = 0; k < n; k++) { const a = Math.PI * 2 * k / n + Math.random() * 0.15, v = (big ? 3.4 : 2.2 + Math.random() * 2.4) * dpr * (0.7 + Math.random() * 0.5);
-      F.parts.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, fade: 0.009 + Math.random() * 0.007, c: Math.random() < 0.2 ? "#FFFFFF" : k % 3 ? c : c2, s: (1.4 + Math.random() * 1.5) * dpr}); }
-  };
-  const rocket = big => { if (pod.snd && Math.random() < (big ? 1 : 0.7)) pod.snd("rocket"); const x = W * (0.14 + Math.random() * 0.72), y = H * (0.1 + Math.random() * 0.32); F.parts.push({rocket: 1, big, x, y: H + 10, ty: y, vx: (Math.random() - 0.5) * 1.2 * dpr, vy: -(H + 10 - y) / 40, c: pick(), s: 2.4 * dpr, life: 1}); };
-  cancelAnimationFrame(F.raf);
-  let last = 0;
+/* skip to the end of the show (a button pressed early, or nothing scored) */
+function podRevealAll() {
+  const ov = $("#podDlg");
+  ov.classList.remove("tense", "boom"); ov.classList.add("on");
+  ov.querySelectorAll(".pod-col").forEach(c => c.classList.add("in"));
+  const r = $("#podRest"); if (r) r.classList.add("in");
+  const c = $("#podCrew"); if (c) c.classList.add("in");
+  if (pod.list.some(x => x.round)) ov.classList.add("won", "party");
+}
+
+/* ---------- the podium's sky: fireworks, confetti, and the sparks chips leave behind. Off only with Pip's Reduce motion. ---------- */
+const podFxState = {raf: 0, parts: [], W: 0, H: 0, dpr: 1};
+function podFxRun() {
+  const cv = $("#podFx"), F = podFxState; if (!cv || F.raf) return;
+  const g = cv.getContext("2d"); let last = 0;
   const frame = t => {
-    const k = last ? Math.min(3, (t - last) / 16.7) : 1; last = t;          // the same speed at any frame rate
-    g.globalCompositeOperation = "destination-out"; g.fillStyle = `rgba(0,0,0,${Math.min(0.6, 0.2 * k)})`; g.fillRect(0, 0, W, H);
-    g.globalCompositeOperation = "lighter";
-    if (t < F.until && t > next) { rocket(false); if (Math.random() < 0.4) rocket(false); shots++; next = t + 330 + Math.random() * 380; }
-    if (t >= F.until && shots >= 0) { rocket(true); rocket(true); shots = -1; }
-    const was = F.parts; F.parts = [];                                          // bursts made this frame land in the fresh list
+    F.dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = innerWidth * F.dpr, H = innerHeight * F.dpr; if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    F.W = W; F.H = H;
+    const k = last ? Math.min(3, (t - last) / 16.7) : 1; last = t;
+    g.clearRect(0, 0, W, H);
+    const was = F.parts; F.parts = [];
     F.parts = F.parts.concat(was.filter(p => {
-      if (p.rocket) { p.x += p.vx * k; p.y += p.vy * k; if (p.y <= p.ty) { burst(p.x, p.y, p.c, p.big); return false; } g.globalAlpha = 1; }
-      else { p.x += p.vx * k; p.y += p.vy * k; const d = Math.pow(0.975, k); p.vx *= d; p.vy = p.vy * d + 0.05 * dpr * k; p.life -= p.fade * k; g.globalAlpha = Math.max(0, p.life) * (0.75 + Math.random() * 0.25); }
+      if (p.conf) {
+        p.x += p.vx * k; p.y += p.vy * k; p.vy = Math.min(p.vy + 0.09 * F.dpr * k, 3.2 * F.dpr); p.vx *= Math.pow(0.99, k); p.r += p.vr * k;
+        g.globalCompositeOperation = "source-over"; g.globalAlpha = 1; g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.scale(1, Math.cos(p.r * 2.3)); g.fillStyle = p.c; g.fillRect(-p.s, -p.s * 0.45, p.s * 2, p.s * 0.9); g.restore();
+        return p.y < H + 40;
+      }
+      g.globalCompositeOperation = "lighter";
+      if (p.rocket) { p.x += p.vx * k; p.y += p.vy * k; if (p.y <= p.ty) { podBurst(p.x, p.y, p.c, p.big); return false; } g.globalAlpha = 1; }
+      else { p.x += p.vx * k; p.y += p.vy * k; const d = Math.pow(0.975, k); p.vx *= d; p.vy = p.vy * d + (p.g == null ? 0.05 : p.g) * F.dpr * k; p.life -= p.fade * k; g.globalAlpha = Math.max(0, p.life) * (0.75 + Math.random() * 0.25); }
       g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, p.s, 0, 6.3); g.fill();
       return p.life > 0 && p.y < H + 30;
     }));
-    g.globalAlpha = 1;
-    if (F.parts.length || t < F.until) F.raf = requestAnimationFrame(frame); else g.clearRect(0, 0, W, H);
+    g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
+    if (F.parts.length) F.raf = requestAnimationFrame(frame); else { g.clearRect(0, 0, W, H); F.raf = 0; }
   };
   F.raf = requestAnimationFrame(frame);
 }
-function podFxStop() { cancelAnimationFrame(podFxState.raf); podFxState.parts = []; const cv = $("#podFx"); if (cv) cv.getContext("2d").clearRect(0, 0, cv.width, cv.height); $("#podDlg").classList.remove("party"); }
-function podBoardHTML(order, totals, ranks, moved) {
+const podDpr = () => Math.min(2, window.devicePixelRatio || 1);
+function podBurst(x, y, c, big) {
+  const d = podDpr(), n = (big ? 100 : 56) + Math.floor(Math.random() * 20), c2 = pod.fx[Math.floor(Math.random() * pod.fx.length)];
+  for (let k = 0; k < n; k++) { const a = Math.PI * 2 * k / n + Math.random() * 0.15, v = (big ? 3.8 : 2.4 + Math.random() * 2.4) * d * (0.7 + Math.random() * 0.5);
+    podFxState.parts.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, fade: 0.009 + Math.random() * 0.007, c: Math.random() < 0.2 ? "#FFFFFF" : k % 3 ? c : c2, s: (1.5 + Math.random() * 1.6) * d}); }
+  podFxRun();
+}
+function podRockets(n, cols, big) {
+  if (podCalm()) return;
+  for (let k = 0; k < n; k++) podTimer(k * (200 + Math.random() * 220), () => {
+    const d = podDpr(), W = innerWidth * d, H = innerHeight * d, x = W * (0.1 + Math.random() * 0.8), y = H * (0.1 + Math.random() * 0.32);
+    if (pod.snd && (big || Math.random() < 0.6)) pod.snd("rocket");
+    podFxState.parts.push({rocket: 1, big, x, y: H + 10, ty: y, vx: (Math.random() - 0.5) * 1.2 * d, vy: -(H + 10 - y) / 40, c: cols[k % cols.length], s: 2.6 * d, life: 1});
+    podFxRun();
+  });
+}
+function podConfetti(n, cols, from = "top") {
+  if (podCalm()) return;
+  const d = podDpr(), W = innerWidth * d, H = innerHeight * d;
+  for (let k = 0; k < n; k++) podFxState.parts.push(from === "top"
+    ? {conf: 1, x: Math.random() * W, y: -20 - Math.random() * H * 0.4, vx: (Math.random() - 0.5) * 2 * d, vy: (1 + Math.random() * 2) * d, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.25, s: (5 + Math.random() * 5) * d, c: cols[k % cols.length]}
+    : {conf: 1, x: from === "left" ? 0 : W, y: H * 0.8, vx: (from === "left" ? 1 : -1) * (6 + Math.random() * 10) * d, vy: -(10 + Math.random() * 10) * d, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3, s: (5 + Math.random() * 5) * d, c: cols[k % cols.length]});
+  podFxRun();
+}
+function podSparks(x, y, c, n = 30) {     // x, y in CSS pixels
+  if (podCalm()) return;
+  const d = podDpr();
+  for (let k = 0; k < n; k++) { const a = Math.PI * 2 * k / n, v = (2 + Math.random() * 3) * d; podFxState.parts.push({x: x * d, y: y * d, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, fade: 0.03, g: 0.02, c: Math.random() < 0.3 ? "#FFFFFF" : c, s: (1.6 + Math.random() * 1.8) * d}); }
+  podFxRun();
+}
+function podFireworks(cols, ms) { podRockets(Math.max(4, Math.round(ms / 450)), cols, false); }   // kept for callers of the old name
+function podFxStop() { cancelAnimationFrame(podFxState.raf); podFxState.raf = 0; podFxState.parts = []; const cv = $("#podFx"); if (cv) cv.getContext("2d").clearRect(0, 0, cv.width, cv.height); $("#podDlg").classList.remove("party", "on", "tense", "boom", "won", "two"); }
+/* a chip that flies on an arc to its row, scaling up mid-flight with a trail of sparks */
+function podFly(fromEl, toEl, label, c, ms, land) {
+  const a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect();
+  const ax = a.left + a.width / 2, ay = a.top + a.height / 2, bx = b.left + b.width / 2, by = b.top + b.height / 2;
+  const cx = (ax + bx) / 2, cy = Math.min(ay, by) - innerHeight * 0.28;
+  const f = document.createElement("div"); f.className = "pod-fly"; f.textContent = label; $("#podDlg").appendChild(f); pod.flying.push(f);
+  if (podCalm()) { f.remove(); land(); return; }
+  const t0 = performance.now(), d = podDpr();
+  const step = t => {
+    if (!f.isConnected) return;
+    const p = Math.min(1, (t - t0) / ms), e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+    const x = (1 - e) * (1 - e) * ax + 2 * e * (1 - e) * cx + e * e * bx, y = (1 - e) * (1 - e) * ay + 2 * e * (1 - e) * cy + e * e * by;
+    f.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%) scale(${1 + Math.sin(p * Math.PI) * 0.9}) rotate(${Math.sin(p * Math.PI) * 12}deg)`;
+    for (let j = 0; j < 2; j++) podFxState.parts.push({x: x * d, y: y * d, vx: (Math.random() - 0.5) * d, vy: (Math.random() - 0.5) * d, life: 0.9, fade: 0.035, g: 0.01, c: Math.random() < 0.4 ? "#FFFFFF" : c, s: (1.8 + Math.random() * 2.4) * d});
+    podFxRun();
+    if (p < 1) requestAnimationFrame(step); else { f.remove(); land(); }
+  };
+  requestAnimationFrame(step);
+}
+function podBoardHTML(order, totals, ranks, moved, lead) {
   const max = Math.max(1, ...order.map(i => totals[i]));
   return `<h3>Overall leaderboard</h3><div class="pod-rows">${order.map((i, k) => `
-    <div class="pod-row" data-row="${i}" style="--tc:${TC_HEX[i]}"><em>${ordinal(ranks[i])}</em><b>${esc(teams[i].name)}</b>
+    <div class="pod-row${lead === i ? " lead" : ""}" data-row="${i}" style="--tc:${TC_HEX[i]}"><em>${ordinal(ranks[i])}</em><b>${esc(teams[i].name)}</b>
       <div class="pod-bar"><i style="width:${(100 * Math.max(0, totals[i]) / max).toFixed(1)}%"></i></div>
-      <strong data-total="${i}">${minus(totals[i])}</strong><span class="pod-move ${moved && moved[i] ? (moved[i] > 0 ? "up" : "down") : ""}">${moved && moved[i] ? (moved[i] > 0 ? "▲" : "▼") + Math.abs(moved[i]) : ""}</span></div>`).join("")}</div>`;
+      <strong data-total="${i}">${minus(totals[i])}</strong>${moved && moved[i] ? `<span class="pod-move ${moved[i] > 0 ? "up" : "down"}">${moved[i] > 0 ? "▲" : "▼"} ${Math.abs(moved[i])}</span>` : ""}${lead === i ? `<span class="pod-crown" aria-hidden="true">👑</span>` : ""}</div>`).join("")}</div>`;
 }
 const podRank = tot => { const r = {}; teams.forEach((_, i) => r[i] = 1 + teams.filter((_, j) => tot[j] > tot[i]).length); return r; };
+/* Step 2: the podium steps aside, level with the leaderboard, and the points fly across, last place first. */
 function podTransfer() {
   if (!pod.open || pod.stage !== 1) return;
   pod.stage = 2; pod.timers.forEach(clearTimeout); pod.timers = [];
-  const L = pod.list, d = pod.delta;
+  podRevealAll();
+  const L = pod.list, d = pod.delta, ov = $("#podDlg"), snd = (n, ...a) => { if (pod.snd) pod.snd(n, ...a); };
   const before = teams.map((t, i) => t.score - (d[i] || 0)), after = before.slice();
   L.forEach(x => after[x.i] = before[x.i] + x.pts);
   L.forEach(x => { const ch = x.pts - (d[x.i] || 0); if (ch) award(x.i, ch); });     // the real scoreboard: round points swapped for podium points
@@ -1265,40 +1405,56 @@ function podTransfer() {
   const r0 = podRank(before), r1 = podRank(after);
   const order0 = teams.map((_, i) => i).sort((a, b) => before[b] - before[a] || a - b);
   const order1 = teams.map((_, i) => i).sort((a, b) => after[b] - after[a] || a - b);
+  /* slide the podium into its new place (FLIP), then bring the board in beside it */
+  const st = $("#podStage"), was = st.getBoundingClientRect();
   const board = $("#podBoard"); board.hidden = false; board.innerHTML = podBoardHTML(order0, before, r0);
-  $("#podBox").classList.add("two");
+  $("#podBox").classList.add("two"); ov.classList.add("two"); snd("swap");
+  const now = st.getBoundingClientRect();
+  if (!podCalm() && now.width) st.animate([{transform: `translate(${was.left - now.left}px,${was.top - now.top}px) scale(${was.width / now.width})`, transformOrigin: "0 0"}, {transform: "none", transformOrigin: "0 0"}], {duration: 900, easing: "cubic-bezier(.3,1,.4,1)"});
   $("#podFoot").innerHTML = `<span class="pod-note">Adding the round to the overall totals…</span>`;
-  // fly each chip to its team's row, then grow that bar and count up
-  L.forEach((x, k) => podTimer(500 + k * 420, () => {
-    const chip = document.querySelector(`[data-chip="${x.i}"]`), row = board.querySelector(`[data-row="${x.i}"]`); if (!chip || !row) return;
-    const a = chip.getBoundingClientRect(), b = row.querySelector("strong").getBoundingClientRect();
-    const fly = chip.cloneNode(true); fly.classList.add("fly"); document.body.appendChild(fly);
-    Object.assign(fly.style, {left: a.left + "px", top: a.top + "px"});
-    chip.classList.add("spent");
-    fly.animate([{transform: "translate(0,0) scale(1)"}, {transform: `translate(${(b.left - a.left) / 2}px,${(b.top - a.top) / 2 - 80}px) scale(1.3)`, offset: .5}, {transform: `translate(${b.left - a.left}px,${b.top - a.top}px) scale(.8)`, opacity: .2}], {duration: 750, easing: "cubic-bezier(.5,0,.3,1)"}).onfinish = () => {
-      fly.remove();
-      const max = Math.max(1, ...teams.map((_, i) => Math.max(before[i], after[i])));
-      board.querySelectorAll(".pod-row").forEach(el => { const i = +el.dataset.row, v = L.slice(0, k + 1).some(y => y.i === i) ? after[i] : before[i]; el.querySelector(".pod-bar i").style.width = (100 * Math.max(0, v) / max).toFixed(1) + "%"; });
-      if (pod.snd) pod.snd("land2", k);
-      const tot = row.querySelector("strong"); row.classList.add("hit"); let n = before[x.i]; const end = after[x.i];
-      const step = () => { n += Math.sign(end - n); tot.textContent = minus(n); if (n !== end) podTimer(70, step); }; if (n !== end) step();
-    };
+  const max = Math.max(1, ...teams.map((_, i) => Math.max(before[i], after[i])));
+  const seq = L.slice().reverse(), gap = 1150, t0 = 1300;
+  seq.forEach((x, k) => podTimer(t0 + k * gap, () => {
+    const chip = ov.querySelector(`[data-chip="${x.i}"]`), row = board.querySelector(`[data-row="${x.i}"]`); if (!chip || !row) return;
+    chip.classList.add("spent"); snd("swap");
+    podFly(chip, row.querySelector("strong"), `+${x.pts}`, TC_HEX[x.i], 850, () => {
+      row.classList.remove("hit"); void row.offsetWidth; row.classList.add("hit");
+      const s = row.querySelector("strong").getBoundingClientRect(); podSparks(s.left + s.width / 2, s.top + s.height / 2, TC_HEX[x.i], 40);
+      snd("land2", k * 2); snd("light", Math.min(9, 3 + k * 2));
+      row.querySelector(".pod-bar i").style.width = (100 * Math.max(0, after[x.i]) / max).toFixed(1) + "%";
+      const plus = document.createElement("i"); plus.className = "pod-plus"; plus.textContent = `+${x.pts}`; row.appendChild(plus);
+      const tot = row.querySelector("strong"); let n = before[x.i]; const end = after[x.i];
+      const step = () => { n += Math.sign(end - n); tot.textContent = minus(n); tot.classList.remove("tick"); void tot.offsetWidth; tot.classList.add("tick"); if (n !== end) podTimer(110, step); }; if (n !== end) step();
+    });
   }));
-  // then everyone slides into the new order
-  podTimer(500 + L.length * 420 + 1100, () => {
+  /* everyone slides into the new order: risers lift over the others; a new leader gets the banner and the crown */
+  const tR = t0 + seq.length * gap + 900;
+  const moved = {}; teams.forEach((_, i) => moved[i] = r0[i] - r1[i]);
+  const newLead = order1[0] !== order0[0] && !(order1.length > 1 && after[order1[0]] === after[order1[1]]);
+  podTimer(tR, () => {
     const rows = board.querySelector(".pod-rows"); if (!rows) return;
     const top = {}; rows.querySelectorAll(".pod-row").forEach(el => top[el.dataset.row] = el.getBoundingClientRect().top);
-    const moved = {}; teams.forEach((_, i) => moved[i] = r0[i] - r1[i]);
     board.innerHTML = podBoardHTML(order1, after, r1, moved);
-    if (pod.snd && Object.values(moved).some(Boolean)) pod.snd("swap");
-    board.querySelectorAll(".pod-row").forEach(el => { const dy = top[el.dataset.row] - el.getBoundingClientRect().top; if (dy) el.animate([{transform: `translateY(${dy}px)`}, {transform: "none"}], {duration: 800, easing: "cubic-bezier(.3,.9,.3,1)"}); });
+    if (Object.values(moved).some(Boolean)) snd("swap");
+    if (!podCalm()) board.querySelectorAll(".pod-row").forEach(el => { const dy = top[el.dataset.row] - el.getBoundingClientRect().top; if (!dy) return;
+      el.style.zIndex = dy > 0 ? 2 : 1;
+      el.animate(dy > 0 ? [{transform: `translateY(${dy}px)`}, {transform: `translateY(${dy / 2}px) scale(1.07)`, boxShadow: "0 24px 60px rgba(0,0,0,.6)", offset: 0.5}, {transform: "none"}] : [{transform: `translateY(${dy}px)`}, {transform: "none"}], {duration: 1300, easing: "cubic-bezier(.3,.9,.3,1)"}); });
+  });
+  podTimer(tR + 1500, () => {
+    board.innerHTML = podBoardHTML(order1, after, r1, moved, order1[0]);
+    const lc = TC_HEX[order1[0]];
+    if (newLead) {
+      const bn = $("#podBanner"); bn.querySelector("span").textContent = "NEW LEADER"; bn.querySelector("b").textContent = teams[order1[0]].name; bn.classList.add("in");
+      snd("climax"); podRockets(6, [lc, pod.gold, "#FFFFFF"], true); podConfetti(80, [lc, pod.gold, "#FFFFFF"]);
+      podTimer(2800, () => bn.classList.remove("in"));
+    } else { snd("land"); podRockets(3, [lc, pod.gold], false); }
     $("#podFoot").innerHTML = `<span class="pod-note">${esc(teams[order1[0]].name)} ${order1.length > 1 && after[order1[0]] === after[order1[1]] ? "share the lead" : "lead overall"}.</span>
       <button type="button" class="pod-link" id="podExit">${pod.opts.exitLabel || "Back to menu"}</button><button type="button" class="pod-btn" id="podAgain">${pod.opts.againLabel || "Play another round"}</button>`;
     const g = $("#podAgain"); if (g) g.focus();
   });
 }
 function podFinish(which) {
-  pod.timers.forEach(clearTimeout); pod.timers = []; document.querySelectorAll(".pod-chip.fly").forEach(e => e.remove());
+  pod.timers.forEach(clearTimeout); pod.timers = []; pod.flying.forEach(f => f.remove()); pod.flying = []; if (window.TLSound && TLSound.hush) TLSound.hush();
   $("#podDlg").hidden = true; $("#podBox").classList.remove("two"); pod.open = false; podFxStop();
   const o = pod.opts || {}; pod.opts = null;
   if (which === "again") { roundStart(current); if (o.onAgain) o.onAgain(); else rerender(); }
@@ -3288,6 +3444,7 @@ const SHELF_NAME = {"#party": "Party", "#christmas": "Christmas", "#classroom/ma
    The projector starts a session, shows a 4-letter code and a QR code, and lists who has joined.
    Games read `liveSess` to find out who's playing; js/live.js does the Firebase work. */
 const liveSess = {code: null, players: {}, points: {}, status: "idle", err: "", endArmed: false};
+if (/[?&]podtest\b/.test(location.search)) window.__pod = {liveSess, online, on: v => { onlineOn = v; }};   // test hook: fake a live session to see the winners on the podium
 const LIVE_ERR = {
   "not-configured": "Live play needs the online version of Pip with Firebase set up. This copy can't connect to it.",
   "sdk-blocked": "Couldn't load Google's Firebase code. Either this copy can't connect (the claude.ai preview can't), or the network is blocking www.gstatic.com.",
@@ -3432,7 +3589,7 @@ function pbNewGame() {
   pb.winners = {}; pb.gameId = uid(); pb.cards = {}; pb.marks = {}; pb.stopArmed = false;
   if (window.Live && liveSess.code) Live.host.clearGame().then(pbWriteState);
 }
-const GRID_VERSION = "2026-12-07a";   // phones on an older copy of join.html reload when this changes
+const GRID_VERSION = "2026-12-08a";   // phones on an older copy of join.html reload when this changes
 function pbWriteState() {
   if (!pb.on || !window.Live || !liveSess.code) return;
   const D = bingoDist(), n = bingo.rolls.length;

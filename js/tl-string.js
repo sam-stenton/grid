@@ -53,7 +53,7 @@
 @keyframes tlsTw{0%,100%{opacity:1}50%{opacity:.45}}
 @keyframes tlsFl{0%{opacity:1;transform:scale(1.6)}100%{opacity:1;transform:scale(1)}}
 .tls .g{transform-box:fill-box;transform-origin:center}
-@media (prefers-reduced-motion:reduce){.tls .g{animation:none!important}}`;
+:root[data-motion="reduce"] .tls .g{animation:none!important}`;
   if (!document.getElementById("tlsCss")) { const st = document.createElement("style"); st.id = "tlsCss"; st.textContent = css; (document.head || document.documentElement).appendChild(st); }
   window.TLString = {svg, RAIN};
 })();
