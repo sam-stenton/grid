@@ -14,7 +14,7 @@
 <script src="js/quiz.js?v=2026-12-01a"></script>
 <script src="js/hotseat-words.js?v=2026-12-05f"></script>
 <script src="js/hotseat-pics.js?v=2026-12-05a"></script>
-<script src="js/hotseat.js?v=2026-12-08a"></script>
+<script src="js/hotseat.js?v=2026-12-08b"></script>
 <script src="js/tenlights-cats.js?v=2026-12-08a"></script>
 <script src="js/tl-string.js?v=2026-12-08a"></script>
 <script src="js/tenlights-sound.js?v=2026-12-08a"></script>
@@ -557,6 +557,31 @@ svg.plot text{fill:var(--muted);font-family:var(--body);font-size:12px}
 .pod-btn{border:0;border-radius:14px;padding:14px 26px;background:var(--pgold);color:#111;font:800 18px var(--pfont);cursor:pointer}
 .pod-link{border:0;background:none;color:var(--pmu);font:700 16px var(--pfont);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .pod-btn:focus-visible,.pod-link:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+/* Hot Seat's "Spotlight" podium (.spot): a theatre stage with a curtain swag, footlights and one spotlight that
+   snaps onto the winner; Anton for names and places; navy steps topped in each team's colour; the chair and crown on 1st. */
+.pod-ov.spot .pod-string{display:block;z-index:1;inset:0}
+.pod-val{position:absolute;left:0;right:0;top:0;height:clamp(26px,4.4vh,42px);background:repeating-linear-gradient(90deg,#A8221A 0 60px,#7A160F 60px 120px);border-bottom:5px solid var(--pgold);border-radius:0 0 34px 34px/0 0 16px 16px}
+.pod-foots{position:absolute;left:4vw;right:4vw;bottom:clamp(4px,.8vh,8px);display:flex;justify-content:space-between}
+.pod-foots i{width:10px;height:10px;border-radius:50%;background:#FFE2A0;box-shadow:0 0 12px 4px rgba(255,196,80,.45);opacity:.75}
+.pod-ov.spot .pod-box{padding-top:clamp(40px,7.4vh,68px);padding-bottom:clamp(24px,4.4vh,44px)}
+.pod-ov.spot .pod-beams i{display:none}
+.pod-ov.spot .pod-beams::before{content:"";position:absolute;left:50%;top:-4vh;width:min(780px,46vw);height:106vh;transform:translateX(-50%);background:linear-gradient(180deg,color-mix(in srgb,var(--pgold) 55%,transparent),color-mix(in srgb,var(--pgold) 6%,transparent) 85%,transparent);clip-path:polygon(41% 0,59% 0,100% 100%,0 100%);opacity:.22;transition:opacity .5s}
+.pod-ov.spot.won .pod-beams::before{opacity:1;animation:podFlick 5s 2s infinite}
+.pod-ov.spot.two .pod-beams::before{opacity:0;animation:none}
+@keyframes podFlick{0%,100%{opacity:1}48%{opacity:.8}52%{opacity:1}}
+.pod-ov.spot .pod-head h2,.pod-ov.spot .pod-team b,.pod-ov.spot .pod-row b{font-family:'Anton',var(--pfont);font-weight:400;letter-spacing:.05em;text-transform:uppercase}
+.pod-ov.spot .pod-block{border:0;border-top:8px solid var(--tc,var(--pgold));border-radius:10px 10px 0 0;background:linear-gradient(#252A52,#181B38);font-family:'Anton',var(--pfont);font-weight:400;font-size:clamp(30px,6vh,70px);line-height:1;color:rgba(255,243,220,.3);box-shadow:0 -10px 40px rgba(0,0,0,.45)}
+.pod-ov.spot .pod-block.ghost{border-top-color:transparent;background:rgba(255,255,255,.03);box-shadow:none}
+.pod-ov.spot .pod-col.p1.in .pod-block{animation:podRise .5s cubic-bezier(.3,1.6,.4,1) forwards}
+.pod-throne{position:relative;display:flex;flex-direction:column;align-items:center;margin-top:clamp(2px,.6vh,6px)}
+.pod-chair{display:block;width:auto;height:clamp(58px,11vh,118px);filter:drop-shadow(0 0 24px rgba(255,106,44,.55));opacity:0;transform:scale(.2)}
+.pod-crownb{display:block;width:auto;height:clamp(22px,4vh,44px);margin-bottom:-2px;opacity:0}
+.pod-col.p1.in .pod-chair{animation:podPopIn .55s cubic-bezier(.3,1.6,.5,1) .15s forwards}
+.pod-col.p1.in .pod-crownb{animation:podCrownDrop 1.1s cubic-bezier(.4,0,.6,1) .5s forwards}
+@keyframes podCrownDrop{0%{opacity:0;transform:translateY(-40vh) rotate(-20deg)}60%{opacity:1;transform:none}75%{transform:translateY(-14px) rotate(4deg)}100%{opacity:1;transform:none}}
+.pod-box.two .pod-chair{height:clamp(44px,8vh,84px)}.pod-box.two .pod-crownb{height:clamp(18px,3vh,32px)}
+.pod-ov.spot .pod-slam span{font-family:'Anton',var(--pfont);letter-spacing:.08em;color:var(--pink);text-shadow:0 .05em 0 #E8452C,0 0 40px var(--pglow)}
+.pod-ov.spot .pod-banner b{font-family:'Anton',var(--pfont);letter-spacing:.06em;text-transform:uppercase;color:var(--pink);text-shadow:0 .05em 0 #E8452C,0 0 30px var(--pglow)}
 [data-motion="reduce"] .pod-ov *{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}
 @media (max-width:900px){.pod-box.two .pod-main{grid-template-columns:1fr}.pod-box.two .pod-board{margin-right:0}.pod-move{right:6px;top:-10px}}
 /* ---------- award ---------- */
@@ -787,13 +812,13 @@ svg.argand .preview{stroke-dasharray:8 6;fill-opacity:.45}
   .tile{font-size:16px;padding:6px}
 }
 @media (prefers-reduced-motion:reduce){
-  :not(:is(.of-stage,.tl-shell,.tl-stage,.tl-rules,.pod-ov)):not(:is(.of-stage,.tl-shell,.tl-stage,.tl-rules,.pod-ov) *),:not(:is(.of-stage,.tl-shell,.tl-stage,.tl-rules,.pod-ov) *)::before,:not(:is(.of-stage,.tl-shell,.tl-stage,.tl-rules,.pod-ov) *)::after{animation:none!important;transition:none!important}   /* the game stages keep their show: Pip's own Reduce motion switch still stops it */
+  :not(:is(.of-stage,.tl-shell,.tl-stage,.tl-rules,.hs-open,.hs-book,.pod-ov)):not(:is(.of-stage,.tl-shell,.tl-stage,.tl-rules,.hs-open,.hs-book,.pod-ov) *),:not(:is(.of-stage,.tl-shell,.tl-stage,.tl-rules,.hs-open,.hs-book,.pod-ov) *)::before,:not(:is(.of-stage,.tl-shell,.tl-stage,.tl-rules,.hs-open,.hs-book,.pod-ov) *)::after{animation:none!important;transition:none!important}   /* the game stages keep their show: Pip's own Reduce motion switch still stops it */
 }
 </style>
 <link rel="stylesheet" href="css/maths.css?v=2026-11-30d">
 <link rel="stylesheet" href="css/quiz.css?v=2026-12-01a">
 <link rel="stylesheet" href="css/pip.css?v=2026-12-08a">
-<link rel="stylesheet" href="css/hotseat.css?v=2026-12-08a">
+<link rel="stylesheet" href="css/hotseat.css?v=2026-12-08b">
 <link rel="stylesheet" href="css/tenlights.css?v=2026-12-08a">
 <link rel="stylesheet" href="css/onepct.css?v=2026-12-05g">
 </head>
@@ -1214,9 +1239,12 @@ function podBtnRender() { try { const b = $("#podBtn"); if (b) b.hidden = !(curr
 const POD_THEMES = {
   _:         {bg: "#14172E", pn: "#1E2247", ink: "#FFFFFF", gold: "#F4C542", mu: "#AEB2D4", font: "'Plus Jakarta Sans',sans-serif", glow: "rgba(244,197,66,.35)"},
   tenlights: {bg: "#0C1030", pn: "#161B4A", ink: "#FFF3D6", gold: "#FFE08A", mu: "#B9B6D6", font: "'Plus Jakarta Sans',sans-serif", glow: "rgba(255,224,138,.4)", lights: 1},
-  hotseat:   {bg: "#0E1024", pn: "#1A1D3A", ink: "#FFF3DC", gold: "#FFC450", mu: "#B5B3CC", font: "'Plus Jakarta Sans',sans-serif", glow: "rgba(255,196,80,.45)", spot: 1},
+  hotseat:   {bg: "#0E1024", pn: "#1A1D3A", ink: "#FFF3DC", gold: "#FFC450", mu: "#B5B3CC", font: "'Plus Jakarta Sans',sans-serif", glow: "rgba(255,196,80,.45)", spot: 1, slam: "CHAMPIONS", fx: ["#FFC450", "#E8452C", "#FFF3DC", "#F59A3A"]},
   onepct:    {bg: "#0D1024", pn: "#151937", ink: "#F6F1E4", gold: "#E5B65A", mu: "#A9ACCB", font: "'Plus Jakarta Sans',sans-serif", glow: "rgba(229,182,90,.35)"},
 };
+/* Hot Seat's podium: the chair (its logo) on the winner's step, with a crown dropping onto it */
+const POD_CHAIR = `<svg class="pod-chair" viewBox="0 0 160 200"><rect x="30" y="8" width="100" height="92" rx="14" fill="#FFC450"/><rect x="18" y="104" width="124" height="26" rx="10" fill="#E8452C"/><rect x="30" y="130" width="14" height="64" rx="5" fill="#E8452C"/><rect x="116" y="130" width="14" height="64" rx="5" fill="#E8452C"/></svg>`;
+const POD_CROWN = `<svg class="pod-crownb" viewBox="0 0 100 70"><path d="M8 60L4 16l26 22L50 4l20 34 26-22-4 44z" fill="#FFC450" stroke="#B5731A" stroke-width="3"/><circle cx="50" cy="40" r="7" fill="#E8452C"/><circle cx="25" cy="46" r="5" fill="#FFF3DC"/><circle cx="75" cy="46" r="5" fill="#FFF3DC"/></svg>`;
 const pod = {open: false, after: null, opts: null, list: null, base: null, stage: 0, timers: [], flying: []};
 function podTimer(ms, f) { pod.timers.push(setTimeout(f, ms)); }
 function podPlaces(scores) {              // scores: per team, null = sat this one out
@@ -1235,7 +1263,9 @@ function podiumShow(opts = {}) {
   const ov = $("#podDlg"); ov.hidden = false; ov.className = "pod-ov" + (th.lights ? " lights" : "") + (th.spot ? " spot" : "");
   ["bg", "pn", "ink", "gold", "mu", "font", "glow"].forEach(k => ov.style.setProperty("--p" + k, th[k]));
   const RAIN = ["#FF4D6D", "#FF7A45", "#FFA733", "#FFD23F", "#B5E655", "#4CD68A", "#34C6C9", "#4BA3FF", "#7C7CFF", "#C47CFF"];
-  $("#podString").innerHTML = th.lights && window.TLString ? TLString.svg({w: 2400, h: 150, n: 26, swags: 5, size: 30, top: 4, sag: 30, pad: 46, cls: "chase", id: "podS", rope: 4}) : "";
+  $("#podString").innerHTML = th.lights && window.TLString ? TLString.svg({w: 2400, h: 150, n: 26, swags: 5, size: 30, top: 4, sag: 30, pad: 46, cls: "chase", id: "podS", rope: 4})
+    : th.spot ? `<div class="pod-val"></div><div class="pod-foots">${"<i></i>".repeat(18)}</div>` : "";   // Hot Seat: the theatre's curtain swag and footlights
+  pod.spot = !!th.spot; pod.slam = th.slam || "WINNERS";
   pod.snd = !!th.lights && window.TLSound ? TLSound.play : null;
   pod.fx = th.fx || (th.lights ? RAIN : [th.gold, "#FFFFFF", "#FF7A45", "#5BB8FF"]); pod.gold = th.gold;
   podFxStop(); pod.flying.forEach(f => f.remove()); pod.flying = [];
@@ -1259,15 +1289,16 @@ function podRenderStage1() {
     <header class="pod-head"><span class="pod-kick">${esc(title)}</span><h2 id="podTitle">${pod.opts.heading || "Round podium"}</h2></header>
     <div class="pod-main">
       <div class="pod-stage" id="podStage">
-        <div class="pod-steps">${steps.map((g, k) => { const pl = [2, 1, 3][k]; return `<div class="pod-col p${pl}" data-pl="${pl}">${g.map(x => `
+        <div class="pod-steps">${steps.map((g, k) => { const pl = [2, 1, 3][k]; return `<div class="pod-col p${pl}" data-pl="${pl}"${g.length ? ` style="--tc:${TC_HEX[g[0].i]}"` : ""}>${g.map(x => `
           <div class="pod-team" data-team="${x.i}" style="--tc:${TC_HEX[x.i]}"><b>${esc(teams[x.i].name)}</b><span>${x.round} ${u(x.round)}</span><i class="pod-chip" data-chip="${x.i}">+${x.pts}</i></div>`).join("")}
           ${pl === 1 && scored ? podCrew(winners) : ""}
+          ${pl === 1 && pod.spot && g.length && scored ? `<div class="pod-throne" aria-hidden="true">${POD_CROWN}${POD_CHAIR}</div>` : ""}
           ${g.length ? `<div class="pod-block"><span>${ordinal(pl)}</span></div>` : `<div class="pod-block ghost"></div>`}</div>`; }).join("")}</div>
         ${L.filter(x => x.place > 3).length ? `<div class="pod-rest" id="podRest">${L.filter(x => x.place > 3).map(x => `<div class="pod-team row" data-team="${x.i}" style="--tc:${TC_HEX[x.i]}"><em>${ordinal(x.place)}</em><b>${esc(teams[x.i].name)}</b><span>${x.round} ${u(x.round)}</span><i class="pod-chip" data-chip="${x.i}">+${x.pts}</i></div>`).join("")}</div>` : ""}
       </div>
       <div class="pod-board" id="podBoard" hidden></div>
     </div>
-    <div class="pod-slam" id="podSlam" aria-hidden="true"><span>${winners.length > 1 ? "WINNERS" : "WINNERS"}</span></div>
+    <div class="pod-slam" id="podSlam" aria-hidden="true"><span>${pod.slam}</span></div>
     <div class="pod-banner" id="podBanner" aria-hidden="true"><span></span><b></b></div>
     <footer class="pod-foot" id="podFoot">
       <span class="pod-note">${scored ? `${L.length} for the winner, down to 1 for last. These go on the overall leaderboard.` : "Nobody scored this round."}</span>
@@ -3215,6 +3246,7 @@ if (window.HotSeat) HotSeat.init({
   teams: () => teams, teamMode: () => teamMode, onlineOn: () => onlineOn,
   bank: () => lastShelf === "#christmas" ? "christmas" : lastShelf === "#party" ? "general" : (inChristmasSeason() ? "christmas" : "general"),   // the word bank follows the door you came through
   setKey: fn => { keyHandler = fn; }, isCurrent: () => current === "hotseat", rerender: () => rerender(),
+  podium: o => podiumShow(o),
 });
 /* js/tenlights.js runs Ten Lights; it reaches the rest of Pip only through this. */
 if (window.TenLights) TenLights.init({
