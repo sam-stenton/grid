@@ -6,7 +6,9 @@
    Pictures: optional. A word shows a picture when one exists for it: built-in pictures listed in HotSeatPictures
    (img/hotseat/<slug>.png), or pictures the teacher adds on this computer (kept in this browser's IndexedDB).
    Keys: Space start / next · → Enter PageDown got it · ← PageUp pass · W rule break (yellow, then red card) · P pause.
-   Look: "Spotlight" (css/hotseat.css). Title and setup sit in the page; a game fills the screen (body.hs-on). */
+   Look: "Spotlight" (css/hotseat.css). Title and setup sit in the page; a game fills the screen (body.hs-on).
+   Start on the title card plays the opening (curtains, spotlight, the chair drops in); How to play is a rule book whose
+   pages turn; Finish Hot Seat opens the Spotlight podium (index.html, POD_THEMES.hotseat). */
 (function () {
   "use strict";
   let G = null;
@@ -20,6 +22,7 @@
   const H = {
     phase: "title", cfg: null, used: new Set(), deck: [], round: 1, ti: 0, scores: [], turn: null, word: null,
     endsAt: 0, pausedLeft: 0, paused: false, ticker: null, overlay: null, overlayT: null, lastTick: -1, rules: false, msg: "", endArm: 0, penEnds: 0, penSecs: 0,
+    intro: null, introT: 0, page: 0, bookFresh: false, bookTouched: false,
   };
 
   /* ---------- helpers ---------- */
@@ -134,7 +137,6 @@
   }
 
   /* ---------- game flow ---------- */
-  function toSetup() { H.phase = "setup"; G.rerender(); }
   function start() {
     if (!G.teamMode() || teams().length < 2) return;
     H.used = H.used || new Set(); H.round = 1; H.ti = 0; H.scores = teams().map(() => 0);
@@ -142,7 +144,11 @@
     G.rerender();
   }
   function nextRound() { H.round++; H.ti = 0; H.deck = shuffle(pool()); prioritise(); H.phase = "ready"; G.rerender(); }
-  function finish() { stopTimer(); H.phase = "setup"; H.msg = finalMsg(); H.endArm = 0; H.turn = null; H.word = null; H.overlay = null; G.rerender(); }
+  function finish() {
+    stopTimer(); const scored = H.scores.some(x => x > 0);
+    H.phase = "setup"; H.msg = finalMsg(); H.endArm = 0; H.turn = null; H.word = null; H.overlay = null; G.rerender();
+    if (scored && G.podium) G.podium({});            // the Spotlight podium (POD_THEMES.hotseat in index.html)
+  }
   function finalMsg() {
     if (!H.scores.length) return "";
     const best = Math.max(...H.scores), w = teams().filter((t, i) => H.scores[i] === best).map(t => t.name);
@@ -235,7 +241,7 @@
   function toggleGot(i) { const t = H.turn; const w = t.got.splice(i, 1)[0]; if (w) { t.missed.unshift({w, why: "undo"}); H.used.delete(w); } G.rerender(); }
   function restore(i) { const t = H.turn; const m = t.missed[i]; if (m && !fixed(m.why)) { t.missed.splice(i, 1); t.got.push(m.w); H.used.add(m.w); H.deck = H.deck.filter(x => x.w !== m.w); } G.rerender(); }
   function leave() {
-    stopTimer(); document.body.classList.remove("hs-on");
+    stopTimer(); endIntro(true); document.body.classList.remove("hs-on");
     Object.assign(H, {phase: "title", used: new Set(), deck: [], turn: null, word: null, overlay: null, paused: false, rules: false, msg: "", endArm: 0, penEnds: 0});
   }
 
@@ -259,7 +265,7 @@
       <button type="button" class="hs-link hs-howto" id="hsRules">How to play</button>
       ${CHAIR("#FFC450", "#E8452C", "big")}
       <h1 class="hs-logo">HOT SEAT</h1>
-      <p class="hs-tag">One in the chair. Everyone else talks.</p>
+      <p class="hs-tag">Say it without saying it</p>
       <button type="button" class="hs-btn hs-corner" id="hsToSetup">Start${kc("Space")}</button>
     </div></section>`;
   }
@@ -369,15 +375,111 @@
         <button type="button" class="hs-btn dk" id="hsFinish">Finish Hot Seat</button>
         <button type="button" class="hs-btn" id="hsAgain">Play round ${H.round + 1}${kc("Space")}</button></div>`, "round");
   }
-  const penaltyText = () => ({word: "the word is thrown out", wordpoint: `the word is thrown out and ${H.cfg.points > 1 ? "points come" : "a point comes"} off`, p3: "the word is thrown out and the team waits 3 seconds", p5: "the word is thrown out and the team waits 5 seconds"})[H.cfg.penalty];
-  const RULES = () => `<div class="hs-rules" id="hsRulesBox" role="dialog" aria-modal="true" aria-label="Hot Seat rules"><div class="hs-rcard">
-    <h2>How to play</h2>
-    <ol><li>One player sits in the Hot Seat with their back to the screen.</li><li>Their team describes the word on screen. The player in the Hot Seat guesses as many as they can before the time runs out.</li><li>Then the next team has a turn.</li></ol>
-    <h2>The rules</h2>
-    <ul><li>No saying the word on the screen, or any part of it.</li><li>No actions, letters, spelling or "sounds like".</li><li>No names, opposites or rhymes: describe it.</li><li>The player in the Hot Seat can't look at the screen.</li><li>Other teams must not shout out clues.</li></ul>
-    <h2>Cards</h2>
-    <p>Break a rule and the host presses <b>Rule break</b>. The first is a <b class="y">yellow card</b>: ${penaltyText()}. The second in the same turn is a <b class="r">red card</b>, and the turn is over.</p>
-    <button type="button" class="hs-btn" id="hsRulesX">Got it</button></div></div>`;
+  /* ---------- the opening ----------
+     Start on the title card plays it: the curtains part, the spotlight snaps on, the chair drops onto the stage and
+     HOT SEAT slams in letter by letter over a row of footlights. About five seconds; any key or click skips it.
+     Then setup, with the rule book the first time in a session. Pip's own Reduce motion switch skips it. */
+  const calm = () => !!(window.GridSettings && GridSettings.get("motion") === "reduce");
+  function intro() {
+    if (H.phase !== "title" || H.intro) return;
+    if (calm()) return afterIntro();
+    try { const de = document.documentElement; if (!document.fullscreenElement && de.requestFullscreen) de.requestFullscreen().catch(() => {}); } catch (e) {}
+    const el = document.createElement("div");
+    el.className = "hs-open"; el.setAttribute("aria-hidden", "true");
+    const letters = [..."HOT SEAT"].map((ch, i) => ch === " " ? `<span class="sp"></span>` : `<span style="--d:${(2.7 + i * 0.11).toFixed(2)}s">${ch}</span>`).join("");
+    const lights = Array.from({length: 18}, (_, i) => `<i style="--d:${(4 + Math.abs(i - 8.5) * 0.05).toFixed(2)}s"></i>`).join("");
+    const dust = Array.from({length: 16}, () => `<i style="left:${(38 + Math.random() * 24).toFixed(1)}%;top:${(25 + Math.random() * 55).toFixed(1)}%;animation-delay:${(2 + Math.random() * 6).toFixed(1)}s"></i>`).join("");
+    el.innerHTML = `<div class="hs-ofloor"></div><div class="hs-ocone"></div><div class="hs-odust">${dust}</div><div class="hs-opool"></div>
+      <div class="hs-ochair">${CHAIR()}</div><h1 class="hs-ologo">${letters}</h1><p class="hs-otag">Say it without saying it</p>
+      <div class="hs-lights">${lights}</div><div class="hs-val"></div><div class="hs-cur l"></div><div class="hs-cur r"></div>`;
+    el.onclick = afterIntro;
+    document.body.appendChild(el);
+    H.intro = el; H.introT = setTimeout(afterIntro, 6000);
+  }
+  function endIntro(now) {
+    clearTimeout(H.introT); const el = H.intro; H.intro = null; if (!el) return;
+    if (now) el.remove(); else { el.classList.add("out"); setTimeout(() => el.remove(), 500); }
+  }
+  function afterIntro() {
+    endIntro();
+    if (H.phase !== "title") return;
+    H.phase = "setup";
+    let seen = false; try { seen = sessionStorage.getItem("hs:guide") === "1"; } catch (e) {}
+    if (!seen) { openBook(); try { sessionStorage.setItem("hs:guide", "1"); } catch (e) {} }
+    G.rerender();
+  }
+
+  /* ---------- How to play: a rule book whose pages turn ----------
+     Eight pages on three leaves: a cover, six steps and "Ready?" with Start game. The words follow the setup (time,
+     passes, what a yellow card costs). Pages turn in place without a redraw; H.page remembers where you are. */
+  const LEAVES = 3;
+  const canStart = () => G.teamMode() && teams().length >= 2 && pool().length > 0;
+  const timeWords = () => H.cfg.time === 60 ? "one minute" : H.cfg.time === 90 ? "90 seconds" : H.cfg.time + " seconds";
+  const yellowWords = () => ({word: "the word is thrown out", wordpoint: `the word is thrown out and ${H.cfg.points > 1 ? "its points come" : "a point comes"} off`, p3: "a 3 second penalty", p5: "a 5 second penalty"})[H.cfg.penalty];
+  const passWords = () => H.cfg.passes === 0 ? "No passes this game." : `<b>Pass</b> skips: ${passLabel()} a turn.`;
+  const XI = `<svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10" fill="#E8452C"/><path d="M7 7l8 8M15 7l-8 8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+  function pages() {
+    const xmas = bankKey() === "christmas", what = bankHasPics() ? "the picture" : "the word";
+    const ex = xmas ? [["It's cold and white…", "You build it in the garden", "Carrot for a nose!"], "SNOWMAN!"] : [["Huge and grey…", "It has a trunk", "Never forgets!"], "ELEPHANT!"];
+    const T = teams(), first = G.teamMode() && T.length >= 2 ? `<b>${esc(T[0].name)}</b> take${/s$/i.test(T[0].name) ? "" : "s"} the seat first.` : "Pick your teams, then take your seats.";
+    const go = H.phase === "setup" && canStart() ? "Start game" : "Let's play";
+    const chairArt = `<g transform="translate(40,52) scale(.5)"><rect x="30" y="8" width="100" height="92" rx="14" fill="#FFC450"/><rect x="18" y="104" width="124" height="26" rx="10" fill="#E8452C"/><rect x="30" y="130" width="14" height="64" rx="5" fill="#E8452C"/><rect x="116" y="130" width="14" height="64" rx="5" fill="#E8452C"/></g>`;
+    return {
+      L0: `<div class="hs-bcov">${CHAIR()}<h3>HOT SEAT</h3><span class="hs-bkick">How to play</span><span class="hs-bed">${esc(bank().title || "Christmas")} edition</span></div><span class="hs-pn">i</span>`,
+      R0: `<span class="hs-stepn">1</span><h3>Take the seat</h3><p>One player sits in the <b>hot seat</b> with their back to the screen. <b>No peeking</b>, not even a glance.</p>
+        <div class="hs-ill"><svg viewBox="0 0 380 190" preserveAspectRatio="xMidYMid meet"><rect x="226" y="16" width="138" height="92" rx="8" fill="#0E1024" stroke="#FFC450" stroke-width="4"/><circle cx="295" cy="50" r="17" fill="#9AA0C8"/><rect x="262" y="76" width="66" height="13" rx="4" fill="#FFF3DC"/>
+          ${chairArt}<circle cx="80" cy="44" r="19" fill="#E8452C"/><text x="80" y="18" text-anchor="middle" font-size="12" font-weight="800" fill="#FFC450" font-family="Plus Jakarta Sans,sans-serif">NO PEEKING</text>
+          <g fill="#59D69A"><circle cx="200" cy="138" r="16"/><circle cx="250" cy="146" r="16"/><circle cx="300" cy="138" r="16"/><rect x="186" y="156" width="28" height="34" rx="10"/><rect x="236" y="164" width="28" height="30" rx="10"/><rect x="286" y="156" width="28" height="34" rx="10"/></g></svg></div><span class="hs-pn">1</span>`,
+      L1: `<span class="hs-stepn">2</span><h3>Describe it</h3><p>Their team describes ${what} on screen. The player in the seat guesses <b>as many as they can</b>.</p>
+        <div class="hs-ill"><span class="hs-bub" style="left:6%;top:12%;--d:.2s">${ex[0][0]}</span><span class="hs-bub" style="left:34%;top:38%;--d:1.2s">${ex[0][1]}</span><span class="hs-bub" style="left:9%;top:64%;--d:2.2s">${ex[0][2]}</span><span class="hs-bub win" style="right:6%;bottom:9%;--d:3.4s">${ex[1]}</span></div><span class="hs-pn">2</span>`,
+      R1: `<span class="hs-stepn">3</span><h3>Words only</h3><p>Describing words only. <b>Never:</b></p>
+        <div class="hs-ban">${["Say the word", "Letters or spelling", "Names", "Actions", "Opposites", "Sounds like"].map((t, i) => `<span style="--d:${(0.2 + i * 0.1).toFixed(1)}s">${XI}${t}</span>`).join("")}</div><span class="hs-pn">3</span>`,
+      L2: `<span class="hs-stepn">4</span><h3>Beat the clock</h3><p>Each team gets <b>${timeWords()}</b>. <b>Got it</b> scores. ${passWords()} Then the next team takes the seat, in order.</p>
+        <div class="hs-ill hs-iclock"><span class="hs-gb got">Got it</span>${H.cfg.passes === 0 ? "" : `<span class="hs-gb">Pass</span>`}<b class="hs-bclock">${clock(H.cfg.time * 1000)}</b><i class="hs-bbar"><u></u></i></div><span class="hs-pn">4</span>`,
+      R2: `<span class="hs-stepn">5</span><h3>Cards</h3><p>Break a rule: <b>yellow card</b>, ${yellowWords()}. Break another: <b>red card</b>, turn over. Other teams: <b>no shouting clues</b>.</p>
+        <div class="hs-ill"><span class="hs-bcard y">YELLOW</span><span class="hs-bcard r">RED</span></div><span class="hs-pn">5</span>`,
+      L3: `<span class="hs-stepn">6</span><h3>Take the crown</h3><p>Every team plays each round, and you can play as many rounds as you like. <b>Most points</b> wins.</p>
+        <div class="hs-ill bars">${[100, 80, 58, 36].map((h, i) => `<i style="height:${h}%;background:var(--t${i});--d:${(0.8 + i * 0.15).toFixed(2)}s"></i>`).join("")}</div><span class="hs-pn">6</span>`,
+      R3: `<div class="hs-bcov ready">${CHAIR()}<h3>READY?</h3><p>${first}</p><button type="button" class="hs-btn" id="hsBookGo">${go}${kc("Space")}</button></div><span class="hs-pn">7</span>`,
+    };
+  }
+  const RULES = () => { const P = pages(); return `<div class="hs-book" id="hsRulesBox" role="dialog" aria-modal="true" aria-label="How to play Hot Seat">
+    ${cone("soft")}<div class="hs-val slim" aria-hidden="true"></div>
+    <button type="button" class="hs-bx" id="hsRulesX" aria-label="Close">×</button>
+    <div class="hs-bk" id="hsBk"><div class="hs-bcover" aria-hidden="true"></div>
+      <div class="hs-pg l">${P.L0}</div><div class="hs-pg r">${P.R3}</div>
+      <div class="hs-leaf"><div class="hs-pg r">${P.R2}</div><div class="hs-pg l">${P.L3}</div></div>
+      <div class="hs-leaf"><div class="hs-pg r">${P.R1}</div><div class="hs-pg l">${P.L2}</div></div>
+      <div class="hs-leaf"><div class="hs-pg r">${P.R0}</div><div class="hs-pg l">${P.L1}</div></div>
+    </div>
+    <button type="button" class="hs-bnav prev" id="hsBPrev" aria-label="Previous page">‹</button><button type="button" class="hs-bnav next" id="hsBNext" aria-label="Next page">›</button>
+    <div class="hs-bdots">${Array.from({length: LEAVES + 1}, (_, i) => `<button type="button" data-bpage="${i}" aria-label="Page ${i + 1}"></button>`).join("")}</div>
+  </div>`; };
+  function openBook() { H.rules = true; H.page = 0; H.bookFresh = true; H.bookTouched = false; }
+  function closeBook() { H.rules = false; G.rerender(); }
+  function bookGo() { if (H.phase === "setup" && canStart()) { H.rules = false; start(); } else closeBook(); }
+  function applyBook(still) {
+    const bk = document.querySelector("#hsBk"); if (!bk) return;
+    const leaves = [...bk.querySelectorAll(".hs-leaf")].reverse();          // the first page's leaf first
+    leaves.forEach((l, i) => {
+      const f = i < H.page, z = f ? 10 + i : 10 - i;
+      l.classList.toggle("f", f); l.classList.toggle("peek", !H.bookTouched && i === 0);
+      if (still) l.style.zIndex = z; else setTimeout(() => { l.style.zIndex = z; }, f ? 450 : 500);   // swap sides halfway through the turn
+    });
+    const b = bk.closest(".hs-book");
+    b.querySelector("#hsBPrev").disabled = H.page === 0; b.querySelector("#hsBNext").disabled = H.page === LEAVES;
+    b.querySelectorAll("[data-bpage]").forEach((d, i) => d.classList.toggle("on", i === H.page));
+  }
+  function turnPage(d) { const n = Math.max(0, Math.min(LEAVES, H.page + d)); if (n === H.page) return; H.page = n; H.bookTouched = true; applyBook(false); }
+  function initBook(root) {
+    const bk = root.querySelector("#hsBk"); if (!bk) return;
+    bk.classList.add("still"); applyBook(true); void bk.offsetWidth; bk.classList.remove("still");
+    if (H.bookFresh) { bk.classList.add("enter"); H.bookFresh = false; }
+    bk.onclick = e => { if (e.target.closest("#hsBookGo")) return; const r = bk.getBoundingClientRect(); turnPage(e.clientX > r.left + r.width / 2 ? 1 : -1); };
+    root.querySelector("#hsBPrev").onclick = () => turnPage(-1); root.querySelector("#hsBNext").onclick = () => turnPage(1);
+    root.querySelectorAll("[data-bpage]").forEach(d => d.onclick = () => turnPage(+d.dataset.bpage - H.page));
+    const g = root.querySelector("#hsBookGo"); if (g) g.onclick = bookGo;
+  }
 
   /* Shrink the word until it fits its box (two lines at most). */
   function fitWord(root) {
@@ -410,9 +512,9 @@
   window.addEventListener("resize", () => { const r = document.querySelector(".hs-stage"); if (r) fitWord(r); });
   function bind(root) {
     const on = (id, f) => { const el = root.querySelector("#" + id); if (el) el.onclick = f; };
-    on("hsToSetup", toSetup); on("hsStart", start); on("hsBegin", beginTurn); on("hsGot", got); on("hsPass", pass); on("hsBreak", ruleBreak); on("hsClock", pause);
+    on("hsToSetup", intro); on("hsStart", start); on("hsBegin", beginTurn); on("hsGot", got); on("hsPass", pass); on("hsBreak", ruleBreak); on("hsClock", pause);
     on("hsNext", commitTurn); on("hsAgain", nextRound); on("hsFinish", finish);
-    on("hsRules", () => { H.rules = true; G.rerender(); }); on("hsRulesX", () => { H.rules = false; G.rerender(); });
+    on("hsRules", () => { openBook(); G.rerender(); }); on("hsRulesX", closeBook);
     on("hsExit", () => {
       if (H.endArm) { H.endArm = 0; finish(); return; }
       H.endArm = 1; G.rerender(); setTimeout(() => { if (H.endArm) { H.endArm = 0; G.rerender(); } }, 3000);
@@ -420,14 +522,20 @@
     root.querySelectorAll("[data-set]").forEach(b => b.onclick = () => { const k = b.dataset.set, v = b.dataset.v; H.cfg[k] = k === "penalty" ? v : +v; saveCfg(); G.rerender(); });
     root.querySelectorAll("[data-ungot]").forEach(b => b.onclick = () => toggleGot(+b.dataset.ungot));
     root.querySelectorAll("[data-regot]").forEach(b => b.onclick = () => restore(+b.dataset.regot));
-    const rb = root.querySelector("#hsRulesBox"); if (rb) rb.onclick = e => { if (e.target === rb) { H.rules = false; G.rerender(); } };
+    const rb = root.querySelector("#hsRulesBox"); if (rb) { rb.onclick = e => { if (e.target === rb) closeBook(); }; initBook(root); }
   }
   function onKey(e) {
     const k = e.key;
-    if (H.rules) { if (k === "Escape" || k === "Enter" || k === " ") { e.preventDefault(); H.rules = false; G.rerender(); } return; }
+    if (H.intro) { e.preventDefault(); afterIntro(); return; }
+    if (H.rules) {
+      if (k === "ArrowRight" || k === "PageDown" || k === " " || k === "Enter") { e.preventDefault(); if (H.page < LEAVES) turnPage(1); else bookGo(); }
+      else if (k === "ArrowLeft" || k === "PageUp") { e.preventDefault(); turnPage(-1); }
+      else if (k === "Escape") { e.preventDefault(); closeBook(); }
+      return;
+    }
     const go = f => { e.preventDefault(); f(); };
     if (k === "Escape" && H.endArm) return go(() => { H.endArm = 0; G.rerender(); });
-    if (H.phase === "title") { if (k === " " || k === "Enter") go(toSetup); return; }
+    if (H.phase === "title") { if (k === " " || k === "Enter") go(intro); return; }
     if (H.phase === "setup") { if (k === " " && G.teamMode() && pool().length) go(start); return; }
     if (H.phase === "ready") { if ((k === " " || k === "Enter" || k === "PageDown" || k === "ArrowRight") && !picsWaiting()) go(beginTurn); return; }
     if (H.phase === "play") {
