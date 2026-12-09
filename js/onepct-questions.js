@@ -1,4 +1,4 @@
-/* Pip · Only the Few: the question sets (loaded by index.html; the game is js/onepct.js).
+/* Pip · 100:1: the question sets (loaded by index.html; the game is js/onepct.js).
    Four Christmas sets of 15 levels, from the 90% question down to the 1% question. Every question is Pip's own,
    written in the spirit of the show; the answers are checked by tools/check-onepct.js.
 

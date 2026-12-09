@@ -52,8 +52,8 @@
         </div></section>
       <section class="set-sec"><h3>Sound</h3>
         <div class="set-row"><label for="setVol" class="txt"><b>Volume</b></label><input id="setVol" type="range" min="0" max="100" step="5" value="${s.volume}"><output for="setVol" id="setVolOut">${s.volume}%</output></div>
-        ${sw("game", "Only the Few music", "The music beds in Only the Few. Pip's other games are silent for now.")}
-        ${sw("fx", "Sound effects", "The lights, bells and stings in Ten Lights and Only the Few.")}
+        ${sw("game", "100:1 music", "The music beds in 100:1. Pip's other games are silent for now.")}
+        ${sw("fx", "Sound effects", "The lights, bells and stings in Ten Lights and 100:1.")}
       </section>
       <section class="set-sec"><h3>Display</h3>
         ${sw("glow", "Highlights", "A soft lift on the number just called, the newest player and winners.")}

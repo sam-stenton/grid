@@ -6,9 +6,9 @@
 <title>Pip</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Monoton&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@800;900&family=Monoton&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#F6F5F1">
-<script src="js/settings.js?v=2026-12-08a"></script>
+<script src="js/settings.js?v=2026-12-09a"></script>
 <script src="js/chars.js?v=2026-12-01a"></script>
 <script src="js/mathfmt.js?v=2026-11-30d"></script>
 <script src="js/quiz.js?v=2026-12-01a"></script>
@@ -19,10 +19,10 @@
 <script src="js/tl-string.js?v=2026-12-08a"></script>
 <script src="js/tenlights-sound.js?v=2026-12-08a"></script>
 <script src="js/tenlights.js?v=2026-12-08a"></script>
-<script src="js/onepct-questions.js?v=2026-12-05b"></script>
-<script src="js/onepct-art.js?v=2026-12-05b"></script>
-<script src="js/onepct-music.js?v=2026-12-05g"></script>
-<script src="js/onepct.js?v=2026-12-05g"></script>
+<script src="js/onepct-questions.js?v=2026-12-09a"></script>
+<script src="js/onepct-art.js?v=2026-12-09a"></script>
+<script src="js/onepct-music.js?v=2026-12-09a"></script>
+<script src="js/onepct.js?v=2026-12-09a"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect x=%272%27 y=%272%27 width=%2760%27 height=%2760%27 rx=%2718%27 fill=%27%234547C2%27/%3E%3Ccircle cx=%2722%27 cy=%2722%27 r=%276.5%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2742%27 cy=%2742%27 r=%276.5%27 fill=%27%23F5A524%27/%3E%3C/svg%3E">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
@@ -582,6 +582,33 @@ svg.plot text{fill:var(--muted);font-family:var(--body);font-size:12px}
 .pod-box.two .pod-chair{height:clamp(44px,8vh,84px)}.pod-box.two .pod-crownb{height:clamp(18px,3vh,32px)}
 .pod-ov.spot .pod-slam span{font-family:'Anton',var(--pfont);letter-spacing:.08em;color:var(--pink);text-shadow:0 .05em 0 #E8452C,0 0 40px var(--pglow)}
 .pod-ov.spot .pod-banner b{font-family:'Anton',var(--pfont);letter-spacing:.06em;text-transform:uppercase;color:var(--pink);text-shadow:0 .05em 0 #E8452C,0 0 30px var(--pglow)}
+/* 100:1's podium (.pct): the studio's rings, gold steps, a run of dots per paper team, and calm motion (no flash or shake) */
+.pod-ov.pct{background:radial-gradient(ellipse at 50% 40%,#0d1a44,var(--pbg) 75%)}
+.pod-ov.pct .pod-string{display:block;z-index:0;inset:0}
+.pod-rings{position:absolute;inset:0;width:100%;height:100%;opacity:.4}
+.pod-rings ellipse{fill:none;stroke:var(--pgold)}
+.pod-rings .s{stroke-width:2.5;opacity:.8}
+.pod-rings .d{stroke-width:6;stroke-dasharray:1 15;stroke-linecap:round;animation:podRing 50s linear infinite}
+@keyframes podRing{to{stroke-dashoffset:-400}}
+.pod-ov.pct.boom::after,.pod-ov.pct.boom .pod-box{animation:none}
+.pod-ov.pct .pod-head h2,.pod-ov.pct .pod-team b,.pod-ov.pct .pod-row b{font-family:'Barlow Condensed',var(--pfont);font-weight:900;letter-spacing:.02em;text-transform:uppercase}
+.pod-ov.pct .pod-block{border:0;border-radius:12px 12px 0 0;background:linear-gradient(180deg,#FFF1C2,#FFC845 30%,#C98A12);color:rgba(10,10,26,.55);font-family:'Barlow Condensed',var(--pfont);font-weight:900;box-shadow:0 0 40px rgba(255,200,69,.33),inset 0 3px 0 rgba(255,255,255,.6)}
+.pod-ov.pct .pod-col.p1.in .pod-block{animation:podRise .9s cubic-bezier(.2,.7,.2,1) forwards}
+.pod-ov.pct .pod-block.ghost{background:rgba(255,255,255,.03);box-shadow:none}
+.pod-ov.pct .pod-slam span{font-family:'Barlow Condensed',var(--pfont);font-weight:900;background:linear-gradient(#fff,#FFF1C2 25%,#FFC845 60%,#C98A12);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 4px 0 #5e3d00) drop-shadow(0 0 22px rgba(255,200,69,.5))}
+.pod-ov.pct .pod-slam.in span{animation:podSoftSlam 2.4s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes podSoftSlam{0%{opacity:0;transform:scale(.92);filter:blur(10px)}25%,75%{opacity:1;transform:none;filter:blur(0)}100%{opacity:0}}
+.pod-ov.pct .op-jr{display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:4px;margin:6px 0 2px;padding:7px 10px;border-radius:12px;background:rgba(6,12,38,.9);box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.pod-ov.pct .op-jr i{width:clamp(8px,1.2vh,11px);height:clamp(8px,1.2vh,11px);border-radius:50%;border:1.5px solid rgba(255,255,255,.25)}
+.pod-ov.pct .op-jr i.last{width:clamp(13px,1.9vh,17px);height:clamp(13px,1.9vh,17px)}
+.pod-ov.pct .op-jr i.r{background:#FFC845;border-color:#FFE48A;box-shadow:0 0 6px rgba(255,200,69,.55)}
+.pod-ov.pct .op-jr i.c{background:rgba(255,200,69,.32);border-color:rgba(255,200,69,.56)}
+.pod-ov.pct .op-jr i.p{background:#7C5CFF;border-color:#a58cff}
+.pod-ov.pct .op-jr i.x{background:transparent;border-color:#5b6280}
+.pod-ov.pct .op-jr i{flex:none}
+.pod-box.two .op-jr{gap:3px;padding:6px 8px}
+.pod-box.two .op-jr i{width:clamp(6px,.9vh,8px);height:clamp(6px,.9vh,8px)}
+.pod-box.two .op-jr i.last{width:clamp(10px,1.4vh,12px);height:clamp(10px,1.4vh,12px)}
 [data-motion="reduce"] .pod-ov *{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}
 @media (max-width:900px){.pod-box.two .pod-main{grid-template-columns:1fr}.pod-box.two .pod-board{margin-right:0}.pod-move{right:6px;top:-10px}}
 /* ---------- award ---------- */
@@ -606,6 +633,18 @@ svg.plot text{fill:var(--muted);font-family:var(--body);font-size:12px}
 .hs-boxart svg{position:relative;height:42%;width:auto}
 .hs-boxart .l{position:relative;font-family:'Anton',sans-serif;font-size:clamp(24px,2.5vw,38px);letter-spacing:3px;color:#FFC450;line-height:1}
 .tl-boxart{gap:clamp(10px,1.8vh,18px)}
+.op-boxart{background:radial-gradient(ellipse at 50% 40%,#0d1a44,#02040c 75%);overflow:hidden;gap:clamp(4px,.8vh,8px)}
+.op-boxart .r{position:absolute;inset:0;width:100%;height:100%}
+.op-boxart .r ellipse{fill:none;stroke:#FFC845;opacity:.3}
+.op-boxart .r ellipse.d{stroke-dasharray:1 7;stroke-width:3;stroke-linecap:round;opacity:.45}
+.op-boxart .r circle{fill:#FFF1C2;opacity:.55;animation:opBoxChase 4s linear infinite;animation-delay:calc(var(--i) * .1s)}
+@keyframes opBoxChase{0%,6%{fill:#fff;opacity:1}18%,100%{fill:#FFF1C2;opacity:.45}}
+.op-boxart .l{position:relative;display:flex;align-items:center;font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:clamp(44px,4.6vw,72px);line-height:.86}
+.op-boxart .l b{font-weight:900;background:linear-gradient(#fff 40%,#FFF1C2 70%,#FFC845);-webkit-background-clip:text;background-clip:text;color:transparent}
+.op-boxart .l i{display:flex;flex-direction:column;gap:.14em;margin:0 .07em}
+.op-boxart .l u{display:block;width:.15em;height:.15em;border-radius:50%;background:#fff;box-shadow:0 0 .4em #FFC845}
+.op-boxart .l em{font-style:normal;background:linear-gradient(#FFF6D0,#FFD86B 40%,#FFC845 60%,#B97C0C);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 .2em #FFC84599)}
+.op-boxart .t{position:relative;font-size:clamp(9px,.8vw,12px);font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:#FFF1C2}
 .tl-boxart .s{position:relative;width:72%}
 .tl-boxart .s .tls{width:100%;height:auto}
 .tl-boxart .l{font-family:'Monoton',sans-serif;font-size:clamp(17px,1.75vw,27px);color:#FFE08A;letter-spacing:.06em;text-shadow:0 0 10px rgba(255,200,80,.6);white-space:nowrap}
@@ -820,7 +859,7 @@ svg.argand .preview{stroke-dasharray:8 6;fill-opacity:.45}
 <link rel="stylesheet" href="css/pip.css?v=2026-12-08b">
 <link rel="stylesheet" href="css/hotseat.css?v=2026-12-08b">
 <link rel="stylesheet" href="css/tenlights.css?v=2026-12-08a">
-<link rel="stylesheet" href="css/onepct.css?v=2026-12-05g">
+<link rel="stylesheet" href="css/onepct.css?v=2026-12-09a">
 </head>
 <body>
 <header class="topbar">
@@ -1240,7 +1279,7 @@ const POD_THEMES = {
   _:         {bg: "#14172E", pn: "#1E2247", ink: "#FFFFFF", gold: "#F4C542", mu: "#AEB2D4", font: "'Plus Jakarta Sans',sans-serif", glow: "rgba(244,197,66,.35)"},
   tenlights: {bg: "#0C1030", pn: "#161B4A", ink: "#FFF3D6", gold: "#FFE08A", mu: "#B9B6D6", font: "'Plus Jakarta Sans',sans-serif", glow: "rgba(255,224,138,.4)", lights: 1},
   hotseat:   {bg: "#0E1024", pn: "#1A1D3A", ink: "#FFF3DC", gold: "#FFC450", mu: "#B5B3CC", font: "'Plus Jakarta Sans',sans-serif", glow: "rgba(255,196,80,.45)", spot: 1, slam: "CHAMPIONS", fx: ["#FFC450", "#E8452C", "#FFF3DC", "#F59A3A"]},
-  onepct:    {bg: "#0D1024", pn: "#151937", ink: "#F6F1E4", gold: "#E5B65A", mu: "#A9ACCB", font: "'Plus Jakarta Sans',sans-serif", glow: "rgba(229,182,90,.35)"},
+  onepct:    {bg: "#03061A", pn: "#0D1A44", ink: "#F5F7FA", gold: "#FFC845", mu: "#BFC8E8", font: "'Plus Jakarta Sans',sans-serif", glow: "rgba(255,200,69,.4)", pct: 1, slam: "BEAT THE ODDS", fx: ["#FFC845", "#FFE48A", "#FFFFFF", "#C98A12"]},
 };
 /* Hot Seat's podium: the chair (its logo) on the winner's step, with a crown dropping onto it */
 const POD_CHAIR = `<svg class="pod-chair" viewBox="0 0 160 200"><rect x="30" y="8" width="100" height="92" rx="14" fill="#FFC450"/><rect x="18" y="104" width="124" height="26" rx="10" fill="#E8452C"/><rect x="30" y="130" width="14" height="64" rx="5" fill="#E8452C"/><rect x="116" y="130" width="14" height="64" rx="5" fill="#E8452C"/></svg>`;
@@ -1260,11 +1299,12 @@ function podiumShow(opts = {}) {
   pod.delta = d;
   pod.timers.forEach(clearTimeout); pod.timers = [];
   const th = POD_THEMES[opts.theme || current] || POD_THEMES._;
-  const ov = $("#podDlg"); ov.hidden = false; ov.className = "pod-ov" + (th.lights ? " lights" : "") + (th.spot ? " spot" : "");
+  const ov = $("#podDlg"); ov.hidden = false; ov.className = "pod-ov" + (th.lights ? " lights" : "") + (th.spot ? " spot" : "") + (th.pct ? " pct" : "");
   ["bg", "pn", "ink", "gold", "mu", "font", "glow"].forEach(k => ov.style.setProperty("--p" + k, th[k]));
   const RAIN = ["#FF4D6D", "#FF7A45", "#FFA733", "#FFD23F", "#B5E655", "#4CD68A", "#34C6C9", "#4BA3FF", "#7C7CFF", "#C47CFF"];
   $("#podString").innerHTML = th.lights && window.TLString ? TLString.svg({w: 2400, h: 150, n: 26, swags: 5, size: 30, top: 4, sag: 30, pad: 46, cls: "chase", id: "podS", rope: 4})
-    : th.spot ? `<div class="pod-val"></div><div class="pod-foots">${"<i></i>".repeat(18)}</div>` : "";   // Hot Seat: the theatre's curtain swag and footlights
+    : th.spot ? `<div class="pod-val"></div><div class="pod-foots">${"<i></i>".repeat(18)}</div>`   // Hot Seat: the theatre's curtain swag and footlights
+    : th.pct ? `<svg class="pod-rings" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice">${[5, 4, 3, 2, 1, 0].map(i => { const rx = 210 + i * 150; return `<ellipse cx="640" cy="370" rx="${rx}" ry="${rx / 2}" class="${i % 2 ? "d" : "s"}"/>`; }).join("")}</svg>` : "";   // 100:1: the studio's turning rings
   pod.spot = !!th.spot; pod.slam = th.slam || "WINNERS";
   pod.snd = !!th.lights && window.TLSound ? TLSound.play : null;
   pod.fx = th.fx || (th.lights ? RAIN : [th.gold, "#FFFFFF", "#FF7A45", "#5BB8FF"]); pod.gold = th.gold;
@@ -1290,7 +1330,7 @@ function podRenderStage1() {
     <div class="pod-main">
       <div class="pod-stage" id="podStage">
         <div class="pod-steps">${steps.map((g, k) => { const pl = [2, 1, 3][k]; return `<div class="pod-col p${pl}" data-pl="${pl}"${g.length ? ` style="--tc:${TC_HEX[g[0].i]}"` : ""}>${g.map(x => `
-          <div class="pod-team" data-team="${x.i}" style="--tc:${TC_HEX[x.i]}"><b>${esc(teams[x.i].name)}</b><span>${x.round} ${u(x.round)}</span><i class="pod-chip" data-chip="${x.i}">+${x.pts}</i></div>`).join("")}
+          <div class="pod-team" data-team="${x.i}" style="--tc:${TC_HEX[x.i]}"><b>${esc(teams[x.i].name)}</b><span>${x.round} ${u(x.round)}</span>${pod.opts.badge ? pod.opts.badge(x.i) : ""}<i class="pod-chip" data-chip="${x.i}">+${x.pts}</i></div>`).join("")}
           ${pl === 1 && scored ? podCrew(winners) : ""}
           ${pl === 1 && pod.spot && g.length && scored ? `<div class="pod-throne" aria-hidden="true">${POD_CROWN}${POD_CHAIR}</div>` : ""}
           ${g.length ? `<div class="pod-block"><span>${ordinal(pl)}</span></div>` : `<div class="pod-block ghost"></div>`}</div>`; }).join("")}</div>
@@ -3229,7 +3269,7 @@ const GAMES = {
   quiz:      {title: "Quiz", render: root => window.GridQuiz ? GridQuiz.render(root) : (root.innerHTML = '<p class="hint">The quiz didn\'t load. Refresh the page.</p>'), glyph: "◆", levels: ["a"], doors: ["classroom"], kind: "show", blurb: "Multiple choice on phones. The question goes on the board, phones show four coloured shapes, and the fastest right answers score most. Leaderboard, podium and a summary of who missed what.", time: "10–15 min"},
   hotseat:   {title: "Hot Seat", render: root => window.HotSeat ? HotSeat.render(root) : (root.innerHTML = '<p class="hint">Hot Seat didn\'t load. Refresh the page.</p>'), glyph: "★", levels: ["g", "a", "f"], doors: ["party", "christmas"], kind: "show", blurb: "One player sits with their back to the screen while their team describes the words. Christmas and general word banks, passes, a rule-break warning and as many rounds as you like.", time: "5 min a round"},
   tenlights: {title: "Ten Lights", render: root => window.TenLights ? TenLights.render(root) : (root.innerHTML = '<p class="hint">Ten Lights didn\'t load. Refresh the page.</p>'), glyph: "✦", levels: ["g", "a", "f"], doors: ["party", "christmas"], kind: "show", blurb: "Name all ten answers before the clock runs out. Each light moves your pin along a string of fairy lights, with Surge, Power cut and Call it spaces on the way. Answers are ticked on a phone.", time: "30–45 min"},
-  onepct:    {title: "Only the Few", render: root => window.OnePct ? OnePct.render(root) : (root.innerHTML = '<p class="hint">Only the Few didn\'t load. Refresh the page.</p>'), glyph: "%", levels: ["g", "a", "f"], doors: ["party", "christmas"], kind: "show", blurb: "Fifteen puzzles, from the one 90% of people get right down to the one only 1% can. Get one wrong and you're out, with one pass each. Four Christmas sets, played on phones or on paper.", time: "20 min a set"},
+  onepct:    {title: "100:1", render: root => window.OnePct ? OnePct.render(root) : (root.innerHTML = '<p class="hint">100:1 didn\'t load. Refresh the page.</p>'), glyph: "%", levels: ["g", "a", "f"], doors: ["party", "christmas"], kind: "show", blurb: "Fifteen puzzles, from the one 90% of people get right down to the one only 1% can. Get one wrong and you're out of the club, with one pass each. It all comes down to one. Four Christmas sets, played on phones or on paper.", time: "20 min a set"},
   clues:     {title: "Clue Countdown", render: renderClues, glyph: "5", levels: ["g", "a", "f"], doors: ["classroom"], kind: "show", blurb: "A mystery number, shape or idea with five clues, from hardest to easiest. Buzz in early for five points, but a wrong guess puts you out.", time: "3 min a mystery"},
 };
 const SOON = [
@@ -3261,16 +3301,18 @@ if (window.TenLights) TenLights.init({
   podium: o => podiumShow(o),
   reduceMotion: () => reduced || !!(window.GridSettings && GridSettings.reduceMotion()),
 });
-/* js/onepct.js runs Only the Few; it reaches the rest of Pip only through this. */
+/* js/onepct.js runs 100:1 (once called Only the Few); it reaches the rest of Pip only through this. */
 if (window.OnePct) OnePct.init({
   $, esc, store, ordinal, AV, PHONE, TC,
   get live() { return liveSess; }, get online() { return online; }, get onlineOn() { return onlineOn; },
-  awardPlayer, award: (i, pts) => award(i, pts), teams: () => teams,
+  awardPlayer, award: (i, pts) => award(i, pts), teams: () => teams, playerPts: id => livePts(id),
   awardTeam: (i, pts) => { if (onlineOn && online.teams[i]) { online.teams[i].score += pts; saveOnline(); renderScoreboard(); } }, teamMode: () => teamMode,
   hostSetState: obj => hostSetState(obj), clearGame: () => Live.host.clearGame(), onAnswers: cb => Live.host.onAnswers(cb),
   setKey: fn => { keyHandler = fn; }, isCurrent: () => current === "onepct", rerender: () => rerender(),
   stopOthers: () => { if (pb.on) pbStop(); if (pk.on) pkStop(); },
   openLive: () => liveOpen(),
+  bank: () => lastShelf === "#christmas" ? "christmas" : lastShelf === "#party" ? "general" : (inChristmasSeason() ? "christmas" : "general"),
+  podium: o => podiumShow(o), podOn: () => podOn(),
   reduceMotion: () => reduced || !!(window.GridSettings && GridSettings.reduceMotion()),
 });
 /* js/quiz.js runs the Quiz; it reaches the rest of the Grid only through this. */
@@ -3315,7 +3357,7 @@ const GLOOK = {
   rule: ["graph", "#3E9A6C", "Probe the hidden function."], argand: ["target", "#8A67C0", "Sink ships with loci."],
   wall: ["wall", "#D97092", "Sixteen tiles, four groups."], hex: ["hex", "#D9A441", "Race across the board."],
   pointless: ["zero", "#3A93A6", "The rarer the answer, the better."], hilo: ["updown", "#3E9A6C", "Estimate against the clock."],
-  quiz: ["quiz", "#4547C2", "Questions on every phone."], hotseat: ["seat", "#D97092", "Describe it, don't say it."], tenlights: ["star", "#0C1030", "Name all ten. Light the string."], onepct: ["pct", "#C99A3E", "One wrong answer and you're out."], clues: ["clue", "#E2734F", "Guess early for more points."],
+  quiz: ["quiz", "#4547C2", "Questions on every phone."], hotseat: ["seat", "#D97092", "Describe it, don't say it."], tenlights: ["star", "#0C1030", "Name all ten. Light the string."], onepct: ["pct", "#03061A", "It all comes down to one."], clues: ["clue", "#E2734F", "Guess early for more points."],
 };
 const SOON_ICON = {"Quiz": "quiz", "Grid Blast": "blast", "Sketch It": "pen", "Picture Phrase": "quote", "Christmas quiz night": "star", "The Great Elf Game": "coin"};
 const GICON = {
@@ -3347,12 +3389,13 @@ const CHEV_L = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 /* Games with their own look show it on their card: box art instead of an icon. */
 const BOXART = {
   tenlights: () => `<div class="boxart tl-boxart"><div class="s">${window.TLString ? TLString.svg({w: 300, h: 54, n: 10, swags: 2, size: 18, top: 3, sag: 8, pad: 16, cls: "twinkle", id: "tlBox", rope: 1.6}) : ""}</div><span class="l">TEN LIGHTS</span></div>`,
+  onepct: () => `<div class="boxart op-boxart"><svg class="r" viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${[3, 2, 1, 0].map(i => `<ellipse cx="200" cy="112" rx="${70 + i * 52}" ry="${35 + i * 26}" class="${i % 2 ? "d" : "s"}"/>`).join("")}<g>${Array.from({length: 40}, (_, i) => { const a = -Math.PI / 2 + i / 40 * Math.PI * 2; return `<circle cx="${(200 + Math.cos(a) * 170).toFixed(1)}" cy="${(112 + Math.sin(a) * 86).toFixed(1)}" r="2.6" style="--i:${i}"/>`; }).join("")}</g></svg><span class="l"><b>100</b><i><u></u><u></u></i><em>1</em></span><span class="t">It all comes down to one</span></div>`,
   hotseat: () => `<div class="boxart hs-boxart"><div class="c" aria-hidden="true"></div><svg viewBox="0 0 160 200" aria-hidden="true"><rect x="30" y="8" width="100" height="92" rx="14" fill="#FFC450"/><rect x="18" y="104" width="124" height="26" rx="10" fill="#E8452C"/><rect x="30" y="130" width="14" height="64" rx="5" fill="#E8452C"/><rect x="116" y="130" width="14" height="64" rx="5" fill="#E8452C"/></svg><span class="l">HOT SEAT</span></div>`,
 };
 function gameCard(k, g) {
   const [icon, col, line] = GLOOK[k] || ["quiz", "#4547C2", ""];
   if (BOXART[k]) return `<a class="gcard" href="#${k}" style="--gc:${col}"><div class="art boxed">${BOXART[k]()}</div>
-    <div class="bd"><h3>${g.title}</h3><p>${line}</p><span class="meta">${g.time} · Teams${k === "tenlights" ? " · Phones" : ""}</span></div></a>`;
+    <div class="bd"><h3>${g.title}</h3><p>${line}</p><span class="meta">${g.time} · Teams${k === "tenlights" || k === "onepct" ? " · Phones" : ""}</span></div></a>`;
   const phones = ["bingo", "skunk", "quiz"].includes(k) ? " · Phones" : "";
   const lv = g.levels.length === 3 ? "Every level" : g.levels.map(l => LEVEL_NAME[l]).join(", ");
   return `<a class="gcard" href="#${k}" style="--gc:${col}"><div class="art">${gicon(icon)}</div>

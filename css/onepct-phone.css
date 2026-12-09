@@ -1,4 +1,4 @@
-/* Pip · Only the Few on a phone (js/onepct-phone.js). A dark stage panel under Pip's top bar, gold for the show. */
+/* Pip · 100:1 on a phone (js/onepct-phone.js). A dark stage panel under Pip's top bar, gold for the show. */
 .op-wrap{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;padding:6px 2px 4px;color:#F4F1E8}
 .op-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .op-lv{font-weight:800;font-size:17px;color:#F4D58D}
@@ -74,3 +74,35 @@ body.op-on .top .team{color:#F4F1E8}
 .op-mc{flex:0 0 auto;grid-auto-rows:clamp(64px,12.5vh,118px)}
 .op-pass{margin-top:auto}
 .op-type{margin-bottom:12px}
+
+/* ================= 100:1 "Spotlight" (9 Dec): navy and gold, the logo, the % in gold, a gold tick for a right answer ================= */
+html:has(body.op-on){background:#03061A}
+body.op-on{background:radial-gradient(ellipse 120% 50% at 50% -8%,rgba(61,139,255,.16),transparent 62%),radial-gradient(ellipse at 50% 40%,#0d1a44,#02040c 80%)!important;background-attachment:fixed!important}
+.op-plogo{display:inline-flex;align-items:center;font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:clamp(72px,24vw,110px);line-height:.86}
+.op-plogo b{font-weight:900;background:linear-gradient(#fff 40%,#FFF1C2 70%,#FFC845);-webkit-background-clip:text;background-clip:text;color:transparent}
+.op-plogo i{display:flex;flex-direction:column;gap:.14em;margin:0 .07em}
+.op-plogo u{display:block;width:.15em;height:.15em;border-radius:50%;background:#fff;box-shadow:0 0 .4em #FFC845}
+.op-plogo em{font-style:normal;background:linear-gradient(#FFF6D0,#FFD86B 40%,#FFC845 60%,#B97C0C);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 .2em rgba(255,200,69,.6))}
+.op-lv{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:22px;letter-spacing:.02em;color:#FFC845}
+.op-kick{color:#FFC845}
+.op-pct{font-family:'Barlow Condensed',sans-serif;font-weight:900;line-height:.9;font-size:clamp(110px,36vw,170px);background:linear-gradient(#fff 0%,#FFF1C2 25%,#FFC845 60%,#C98A12);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #5e3d00) drop-shadow(0 0 18px rgba(255,200,69,.45));animation:opPop .9s cubic-bezier(.2,.7,.2,1) both}
+.op-pct small{font-size:.5em}
+.op-lvl .op-big{font-weight:700}
+.op-mc button{border-radius:16px;background:#0b1333;border-color:rgba(255,200,69,.35)}
+.op-mc button:active{background:rgba(255,200,69,.2)}
+.op-mc b{border-radius:50%;background:linear-gradient(#FFF1C2,#FFC845);color:#0a0a1a;font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:24px}
+.op-type input{background:#060c26;border-color:rgba(255,200,69,.5);font-family:'Barlow Condensed',sans-serif;font-size:32px}
+.op-type .go,.op-type button.go{background:linear-gradient(#FFE48A,#FFC845);color:#1b1000;box-shadow:0 4px 0 #9a6a08}
+.op-pass{border-color:rgba(124,92,255,.8);background:linear-gradient(135deg,rgba(124,92,255,.35),rgba(90,61,224,.25))}
+.op-pass.arm{background:linear-gradient(135deg,#7C5CFF,#5A3DE0);color:#fff;border-color:#a58cff}
+.op-pass.arm b,.op-pass.arm small,.op-pass.arm .pi{color:#fff}
+.op-box.lockd .op-ans{color:#FFE48A}
+.op-res.ok{background:linear-gradient(180deg,#14214f,#0a1236);color:#FFF1C2;box-shadow:inset 0 0 0 1.5px rgba(255,200,69,.6),0 0 40px rgba(255,200,69,.15)}
+.op-res.ok .op-verdict{color:#FFE48A}
+.op-res.no{background:#141a3a;color:#DDE3F5;box-shadow:inset 0 0 0 1.5px #5b6280}
+.op-res.miss{background:#141a3a}
+.op-res.pass{background:linear-gradient(180deg,#2a1f6e,#1a1450);box-shadow:inset 0 0 0 1.5px #a58cff}
+.op-tick{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(#FFE48A,#FFC845);color:#1b1000;box-shadow:0 0 30px rgba(255,200,69,.5)}
+.op-res .plus{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:52px;color:#FFE48A}
+.op-tag.in{background:rgba(255,200,69,.18);color:#FFE48A}
+.op-tag.crowd{background:rgba(255,255,255,.08);color:#C9D2EE}
