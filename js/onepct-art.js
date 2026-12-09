@@ -1,4 +1,4 @@
-/* Pip · Only the Few: drawings for the questions (js/onepct.js puts them on the board).
+/* Pip · 100:1: drawings for the questions (js/onepct.js puts them on the board).
    OnePctArt.stim(s, final) returns the HTML for a question's picture. The reveal is pure CSS: the game adds the class
    "rv" to the picture and css/onepct.css plays each step with a staggered delay (--d). A redraw after the reveal passes
    final = true, which adds "rv fin" so everything sits at its end state without replaying.

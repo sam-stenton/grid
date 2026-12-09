@@ -1,4 +1,4 @@
-/* Pip · Only the Few: the game's own music, synthesised live with Web Audio (no audio files, all original).
+/* Pip · 100:1: the game's own music, synthesised live with Web Audio (no audio files, all original).
    Matched to the feel of the show's timer clips the teacher supplied (analysed in code, not copied): about 136 bpm,
    A minor swinging to F over a held, ticking C, almost all sub-bass pulse,
    four-on-the-floor kick, busy hats, a near-empty middle. Cues: intro (title sting), level (the lights fill between rounds), bed (thinking time; it
