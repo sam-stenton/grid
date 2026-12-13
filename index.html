@@ -626,6 +626,8 @@ svg.plot text{fill:var(--muted);font-family:var(--body);font-size:12px}
 .sb-team .sc{font-family:var(--display);font-weight:900;font-size:40px;line-height:1;font-variant-numeric:tabular-nums}
 .sb-team .pm{display:flex;gap:4px}
 .gcard .art.boxed{background:none;overflow:hidden;display:block}
+.gcard .art .soon-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+.gcard .art.boxed .tag{z-index:1}
 .boxart{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.6vh,16px)}
 .tl-boxart{background:#0C1030}
 .hs-boxart{background:#0E1024;overflow:hidden;gap:clamp(6px,1vh,10px)}
@@ -3257,7 +3259,7 @@ function renderArgand(root) {
    SOON lists games that are planned but not built yet: they show as "Coming soon" cards. */
 const GAMES = {
   bingo:     {title: "Probability Bingo", render: renderBingo, glyph: "⚄", levels: ["g", "a", "f"], doors: ["classroom"], kind: "maths", blurb: "Your bingo, run from the board. Five calling rules: sum, difference, product, higher of two dice, or sum of three. Show the theory afterwards to see who picked well.", time: "15 min"},
-  skunk:     {title: "Skunk", render: renderSkunk, glyph: "S", levels: ["g", "a"], doors: ["classroom", "party"], kind: "maths", blurb: "Push your luck over five rounds. Teams sit down to bank the pot before a 1 wipes it out. Turn on the maths to see when standing is worth the risk.", time: "15 min"},
+  skunk:     {title: "Skunk", render: renderSkunk, glyph: "S", levels: ["g", "a"], doors: ["classroom"], kind: "maths", blurb: "Push your luck over five rounds. Teams sit down to bank the pot before a 1 wipes it out. Turn on the maths to see when standing is worth the risk.", time: "15 min"},
   rigged:    {title: "Is It Rigged?", render: renderRigged, glyph: "⚅", levels: ["g", "a"], doors: ["classroom"], kind: "maths", blurb: "Is the die fair or loaded? Every roll costs points from the prize pot, so teams must decide how much evidence is enough. Includes a binomial test.", time: "5 min a die"},
   auction:   {title: "Expected Value Auction", render: renderAuction, glyph: "£", levels: ["g", "a", "f"], doors: ["classroom"], kind: "maths", blurb: "Teams bid coins on dice games, coin flips and random variables, then watch them play out. The fair price is revealed after every lot.", time: "20 min"},
   rule:      {title: "Guess the Rule", render: renderRule, glyph: "?", levels: ["g", "a", "f"], doors: ["classroom"], kind: "maths", blurb: "A hidden function or matrix. Teams call out inputs and watch the outputs and graph build up. Fewer probes before the right guess means more points.", time: "5 min a rule"},
@@ -3273,7 +3275,7 @@ const GAMES = {
   clues:     {title: "Clue Countdown", render: renderClues, glyph: "5", levels: ["g", "a", "f"], doors: ["classroom"], kind: "show", blurb: "A mystery number, shape or idea with five clues, from hardest to easiest. Buzz in early for five points, but a wrong guess puts you out.", time: "3 min a mystery"},
 };
 const SOON = [
-  {title: "Grid Blast", glyph: "✸", doors: ["party"], blurb: "A Bomberman-style arena on the board. Phones are the controllers: move, drop a bomb, last one standing wins."},
+  {title: "Monkey Blast", glyph: "✸", doors: ["party"], art: "img/monkey-blast/banner.webp", blurb: "An arena battle on the board. Pick a monkey, use your phone as the controller, drop bombs and be the last one standing."},
   {title: "Sketch It", glyph: "✎", doors: ["party", "christmas"], blurb: "One player draws on their phone and the drawing appears on the board while everyone else guesses."},
   {title: "Picture Phrase", glyph: "❝", doors: ["party", "christmas"], blurb: "Tiles peel away from a picture of a hidden saying. Guess it early for more points."},
   {title: "Quiz", glyph: "◆", doors: ["party", "christmas"], blurb: "Multiple choice on every phone, with a racing leaderboard. Party and Christmas questions are still being written."},
@@ -3359,7 +3361,7 @@ const GLOOK = {
   pointless: ["zero", "#3A93A6", "The rarer the answer, the better."], hilo: ["updown", "#3E9A6C", "Estimate against the clock."],
   quiz: ["quiz", "#4547C2", "Questions on every phone."], hotseat: ["seat", "#D97092", "Describe it, don't say it."], tenlights: ["star", "#0C1030", "Name all ten. Light the string."], onepct: ["pct", "#03061A", "It all comes down to one."], clues: ["clue", "#E2734F", "Guess early for more points."],
 };
-const SOON_ICON = {"Quiz": "quiz", "Grid Blast": "blast", "Sketch It": "pen", "Picture Phrase": "quote", "Christmas quiz night": "star", "The Great Elf Game": "coin"};
+const SOON_ICON = {"Quiz": "quiz", "Monkey Blast": "blast", "Sketch It": "pen", "Picture Phrase": "quote", "Christmas quiz night": "star", "The Great Elf Game": "coin"};
 const GICON = {
   pct: '<circle cx="16" cy="16" r="10" fill="none" stroke="#fff" stroke-width="2.4" stroke-dasharray="1.2 3.6" stroke-linecap="round"/><path d="M12.5 19.5L19.5 12.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="12.6" cy="12.6" r="1.9" fill="#fff"/><circle cx="19.4" cy="19.4" r="1.9" fill="#fff"/>',
   die: '<rect x="7" y="7" width="18" height="18" rx="4" fill="none" stroke="#fff" stroke-width="2.4"/><circle cx="12" cy="12" r="1.8" fill="#fff"/><circle cx="16" cy="16" r="1.8" fill="#fff"/><circle cx="20" cy="20" r="1.8" fill="#fff"/>',
@@ -3402,7 +3404,9 @@ function gameCard(k, g) {
     <div class="bd"><h3>${g.title}</h3><p>${line}</p><span class="meta">${g.time}${phones} · ${lv}</span></div></a>`;
 }
 function soonCard(s) {
-  return `<div class="gcard soon" aria-disabled="true"><div class="art"><span class="tag">Coming soon</span>${gicon(SOON_ICON[s.title] || "star")}</div>
+  const art = s.art ? `<div class="art boxed"><img class="soon-art" src="${s.art}" alt="" loading="lazy" decoding="async"><span class="tag">Coming soon</span></div>`
+    : `<div class="art"><span class="tag">Coming soon</span>${gicon(SOON_ICON[s.title] || "star")}</div>`;
+  return `<div class="gcard soon" aria-disabled="true">${art}
     <div class="bd"><h3>${s.title}</h3><p>${s.blurb}</p></div></div>`;
 }
 /* A row of cards that scrolls sideways and loops back to the start, like a streaming service. */
