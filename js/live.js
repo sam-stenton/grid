@@ -125,6 +125,8 @@
     onCard(cb) { this._listen(`cards/${uid}`, cb); },
     onMarks(cb) { this._listen(`marks/${uid}`, cb); },
     onAnswers(cb) { this._listen(`answers/${uid}`, cb); },       // this phone's own answers (the quiz uses them to stay "locked in" after a refresh)
+    /* A short free-form string on this phone's own entry (max 24 characters). Monkey Blast uses it to send the controller. */
+    setAvatar(s) { return ref(`rooms/${this.code}/players/${uid}`).update({avatar: String(s).slice(0, 24)}); },
     setCard(card) { return ref(`rooms/${this.code}/cards/${uid}`).set(card); },
     /* The database accepts a mark only if it's for the number just called and that cell holds it. */
     mark(cell, callKey) { return ref(`rooms/${this.code}/marks/${uid}/${cell}`).set(callKey); },

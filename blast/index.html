@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Monkey Blast · prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2A1810;--sun:#FFC83D;--red:#F2373F;--jng:#123D33;--jng2:#18493D;--jng3:#215A4B;--cream:#FFF4DC}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0B2A22;color:var(--cream);font:700 16px/1.45 Nunito,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;cursor:pointer}
+.stage{position:fixed;inset:0;display:grid;place-items:center}
+#game{display:block;background:#173F2F}
+/* lobby */
+#lobby{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(20px,3vw,48px);padding:clamp(20px,4vh,48px) clamp(20px,4vw,64px);
+  background:radial-gradient(ellipse at 50% 40%,#24624F,#123D33 55%,#09241D);overflow:auto}
+#lobby[hidden]{display:none}
+.logo{font-family:'Lilita One',sans-serif;line-height:.92;margin:0}
+.logo .m{display:block;font-size:clamp(48px,7vw,104px);color:#fff}
+.logo .b{display:block;font-size:clamp(64px,9.4vw,140px);color:var(--red)}
+.logo span{-webkit-text-stroke:0;text-shadow:0 5px 0 var(--ink),4px 0 0 var(--ink),-4px 0 0 var(--ink),0 -4px 0 var(--ink),3px 3px 0 var(--ink),-3px 3px 0 var(--ink),3px -3px 0 var(--ink),-3px -3px 0 var(--ink),0 10px 0 var(--ink)}
+.tag{display:inline-block;margin:18px 0 0;background:var(--ink);color:var(--sun);font-family:'Lilita One',sans-serif;font-size:18px;padding:5px 14px;border-radius:999px}
+.proto{margin:10px 0 0;font-size:14px;opacity:.7}
+.join{margin-top:clamp(18px,4vh,40px);display:flex;gap:22px;align-items:center;background:rgba(9,36,29,.6);border:3px solid var(--ink);border-radius:22px;padding:18px 20px}
+.qr{background:#fff;padding:8px;border-radius:12px;line-height:0;flex:0 0 auto}
+.qr img,.qr canvas{width:150px;height:150px}
+.join p{margin:0}
+.join .u{font-size:15px;opacity:.85;word-break:break-all}
+.code{font-family:'Lilita One',sans-serif;font-size:clamp(54px,6vw,84px);letter-spacing:.08em;color:var(--sun);line-height:1;margin:6px 0 !important}
+.err{color:#FFB4B4;font-size:15px}
+.right{display:flex;flex-direction:column;gap:16px;min-width:0}
+.right h2{font-family:'Lilita One',sans-serif;font-weight:400;font-size:30px;margin:0;color:var(--sun)}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.slot{position:relative;background:var(--jng3);border:3px solid var(--ink);border-radius:20px;padding:8px 8px 12px;text-align:center;min-height:190px;display:flex;flex-direction:column;align-items:center}
+.slot canvas{width:100%;height:140px;display:block}
+.slot b{font-size:18px;font-family:'Lilita One',sans-serif;font-weight:400;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot small{font-size:13px;opacity:.8}
+.slot.empty{opacity:.5;justify-content:center;border-style:dashed}
+.slot.off{opacity:.45}
+.slot .x{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:15px;border:2px solid var(--ink);background:#fff;color:var(--ink);font-weight:900;line-height:1}
+.slot .bar{position:absolute;left:0;right:0;top:0;height:8px;border-radius:17px 17px 0 0}
+.opts{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;background:rgba(9,36,29,.6);border:3px solid var(--ink);border-radius:20px;padding:14px 18px}
+.opts label{display:flex;align-items:center;gap:10px;font-weight:800}
+.seg{display:inline-flex;background:#0B2A22;border-radius:12px;padding:3px}
+.seg button{border:0;background:transparent;color:var(--cream);padding:8px 12px;border-radius:9px;font-weight:800;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--sun);color:var(--ink)}
+.go{align-self:flex-start;border:4px solid var(--ink);background:var(--red);color:#fff;font-family:'Lilita One',sans-serif;font-size:30px;padding:10px 34px;border-radius:18px;box-shadow:0 6px 0 var(--ink);min-height:60px}
+.go:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+.go:disabled{opacity:.5}
+.keys{font-size:14px;opacity:.8;margin:0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 16px;border-radius:999px;font-size:15px}
+.toast[hidden]{display:none}
+.back{position:fixed;bottom:12px;right:12px;border:2px solid var(--ink);background:rgba(255,244,220,.9);color:var(--ink);border-radius:12px;padding:6px 12px;font-weight:800;z-index:3}
+.back[hidden]{display:none}
+@media(max-width:900px){#lobby{grid-template-columns:minmax(0,1fr)}.slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="stage"><canvas id="game" width="1280" height="720" aria-label="Monkey Blast match"></canvas></div>
+<button class="back" id="back" hidden>End match</button>
+
+<section id="lobby">
+  <div>
+    <h1 class="logo"><span class="m">MONKEY</span><span class="b">BLAST</span></h1>
+    <span class="tag">READY. SET. BOOM.</span>
+    <p class="proto">Prototype for testing. Not on the Pip shelf yet.</p>
+    <div class="join">
+      <div class="qr" id="qr" aria-hidden="true"></div>
+      <div>
+        <p>Join on your phone</p>
+        <p class="code" id="code">····</p>
+        <p class="u" id="url"></p>
+        <p class="err" id="err" hidden></p>
+      </div>
+    </div>
+  </div>
+  <div class="right">
+    <h2>Players</h2>
+    <div class="slots" id="slots"></div>
+    <div class="opts">
+      <label>Computer monkeys <span class="seg" id="cpus"></span></label>
+      <label>Level <span class="seg" id="level"></span></label>
+      <label>Keyboard player <span class="seg" id="kb"></span></label>
+    </div>
+    <p class="keys">Keyboard: arrows to move, Space for a bomb, Shift to set off the remote, Enter for the special.</p>
+    <button class="go" id="go">Start</button>
+  </div>
+</section>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="../js/firebase-config.js?v=2026-11-23a"></script>
+<script src="../js/live.js?v=2026-12-14a"></script>
+<script src="net.js?v=1"></script>
+<script src="monkey.js?v=1"></script>
+<script src="engine.js?v=1"></script>
+<script src="game.js?v=1"></script>
+<script>
+(() => {
+"use strict";
+const {make, Rig, render, TEAMS, ORDER, SPECIES} = MB, N = BlastNet;
+const $ = id => document.getElementById(id);
+const cfg = {cpus: 3, level: "easy", kb: false};
+try { Object.assign(cfg, JSON.parse(localStorage.getItem("mb-proto") || "{}")); } catch (e) {}
+const save = () => localStorage.setItem("mb-proto", JSON.stringify(cfg));
+let players = {}, roster = [], inGame = false, code = null;
+const pads = {};          // uid -> last controller {monkey, ix, iy, bombs, det, sp}
+const seen = {};          // uid -> counters already acted on
+const keys = {l: 0, r: 0, u: 0, d: 0};
+
+/* ---------- the lobby ---------- */
+function seg(el, opts, key) {
+  el.innerHTML = opts.map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${String(cfg[key]) === String(v)}">${l}</button>`).join("");
+  el.onclick = e => { const b = e.target.closest("button"); if (!b) return; const v = b.dataset.v; cfg[key] = key === "cpus" ? +v : key === "kb" ? v === "true" : v; save(); seg(el, opts, key); drawSlots(); };
+}
+seg($("cpus"), [[0, "0"], [1, "1"], [2, "2"], [3, "3"], [4, "4"], [5, "5"]], "cpus");
+seg($("level"), [["beginner", "Gentle"], ["easy", "Easy"], ["medium", "Medium"], ["hard", "Hard"]], "level");
+seg($("kb"), [[false, "Off"], [true, "On"]], "kb");
+
+const humans = () => {
+  const list = Object.entries(players).filter(([, p]) => p && p.online !== false).map(([id, p]) => ({id, name: p.name, monkey: N.decode(p.avatar).monkey, human: true, kind: "phone"}));
+  if (cfg.kb) list.unshift({id: "kb", name: "Keyboard", monkey: "gizmo", human: true, kind: "kb"});
+  return list.slice(0, 6);
+};
+function buildRoster() {
+  const hs = humans(), used = new Set();
+  hs.forEach(h => { if (!SPECIES[h.monkey] || used.has(h.monkey)) h.monkey = ORDER.find(m => !used.has(m)); used.add(h.monkey); });
+  const free = ORDER.filter(m => !used.has(m)).sort(() => Math.random() - .5);
+  const cpus = Array.from({length: Math.max(0, Math.min(cfg.cpus, 6 - hs.length))}, (_, i) => ({id: "cpu" + i, name: SPECIES[free[i]].name, monkey: free[i], human: false, kind: "cpu"}));
+  const all = hs.concat(cpus);
+  if (all.length === 1) all.push({id: "cpu0", name: SPECIES[free[0]].name, monkey: free[0], human: false, kind: "cpu"});
+  return all.map((r, i) => ({...r, team: i}));
+}
+const slotRigs = {};
+function drawSlots() {
+  const r = buildRoster(), el = $("slots");
+  el.innerHTML = Array.from({length: 6}, (_, i) => {
+    const p = r[i];
+    if (!p) return `<div class="slot empty"><small>Open</small></div>`;
+    const who = p.kind === "cpu" ? "Computer" : p.kind === "kb" ? "Keyboard" : "Phone";
+    return `<div class="slot" data-i="${i}"><span class="bar" style="background:${TEAMS[p.team][1]}"></span><canvas width="300" height="280" data-m="${p.monkey}" data-t="${p.team}"></canvas><b>${esc(p.name)}</b><small>${who} · ${SPECIES[p.monkey].name}</small>${p.kind === "phone" ? `<button class="x" data-kick="${p.id}" aria-label="Remove ${esc(p.name)}">✕</button>` : ""}</div>`;
+  }).join("");
+  el.querySelectorAll("[data-kick]").forEach(b => b.onclick = () => N.host.kick(b.dataset.kick));
+  $("go").disabled = !r.length;
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+let lt = performance.now();
+function lobbyLoop(n) {
+  const dt = Math.min(.05, (n - lt) / 1000); lt = n;
+  if (!inGame) document.querySelectorAll(".slot canvas").forEach(cv => {
+    const k = cv.dataset.m + cv.dataset.t; let rg = slotRigs[k];
+    if (!rg) { rg = slotRigs[k] = new Rig(make(cv.dataset.m, TEAMS[+cv.dataset.t][1]), {fid: true, turn: .15}); }
+    rg.update(dt);
+    const c = cv.getContext("2d"); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 300, 280); render(c, rg, 150, 266, .72);
+  });
+  requestAnimationFrame(lobbyLoop);
+}
+requestAnimationFrame(lobbyLoop);
+
+/* ---------- connecting ---------- */
+async function connect() {
+  const url = new URL("pad.html", location.href); if (N.LOCAL) url.search = "?local";
+  $("url").textContent = url.host + url.pathname.replace(/\.html$/, ".html");
+  try {
+    await N.ready;
+    code = await N.host.create(sessionStorage.getItem("mb-code"));
+    sessionStorage.setItem("mb-code", code);
+    $("code").textContent = code;
+    url.searchParams.set("code", code);
+    if (window.QRCode) { $("qr").innerHTML = ""; new QRCode($("qr"), {text: url.href, width: 300, height: 300, correctLevel: QRCode.CorrectLevel.M}); }
+    else $("qr").hidden = true;
+    N.host.onPlayers(p => { players = p || {}; for (const [id, q] of Object.entries(players)) if (q) pads[id] = N.decode(q.avatar); if (!inGame) drawSlots(); });
+    N.host.setState({phase: "lobby", game: "blast"});
+  } catch (e) {
+    $("err").hidden = false; $("err").textContent = "Couldn't open a room (" + (e.message || e) + "). Phones can't join, but the keyboard player still works.";
+    $("qr").hidden = true;
+  }
+  drawSlots();
+}
+connect();
+
+/* ---------- the match ---------- */
+function rosterState(extra) {
+  const ro = {};
+  roster.forEach((r, i) => { if (r.kind === "phone") ro[r.id] = {i, team: r.team, monkey: r.monkey, ...(BlastGame.status(i) || {})}; });
+  return {phase: "play", game: "blast", roster: ro, ...extra};
+}
+let lastSent = "", sendT = 0;
+function pushStatus(force) {
+  if (!code) return;
+  const s = JSON.stringify(rosterState()); if (s === lastSent && !force) return;
+  const now = performance.now(); if (!force && now - sendT < 250) return;
+  lastSent = s; sendT = now; N.host.setState(JSON.parse(s));
+}
+function start() {
+  roster = buildRoster(); if (!roster.length) return;
+  for (const r of roster) if (r.kind === "phone") { const p = pads[r.id] || {}; seen[r.id] = {bombs: p.bombs || 0, det: p.det || 0, sp: p.sp || 0}; }
+  inGame = true; $("lobby").hidden = true; $("back").hidden = false; fit();
+  BlastGame.start(roster.map(r => ({name: r.name, monkey: r.monkey, team: r.team, human: r.human})), {
+    level: cfg.level, time: 120,
+    input: i => {
+      const r = roster[i]; if (!r) return [0, 0];
+      if (r.kind === "kb") return [keys.r - keys.l, keys.d - keys.u];
+      const p = pads[r.id]; return p ? [p.ix, p.iy] : [0, 0];
+    },
+    onKO: () => pushStatus(true),
+    onOver: res => { pushStatus(true); if (code) N.host.setState({phase: "over", game: "blast", winner: res && res.winner >= 0 ? roster[res.winner].id : null, winnerName: res && res.winner >= 0 ? roster[res.winner].name : null}); setTimeout(toLobby, 600); },
+  });
+  pushStatus(true);
+}
+function toLobby() {
+  BlastGame.stop(); inGame = false; $("lobby").hidden = false; $("back").hidden = true;
+  if (code) N.host.setState({phase: "lobby", game: "blast"});
+  drawSlots();
+}
+$("go").onclick = start;
+$("back").onclick = toLobby;
+
+/* phone buttons: each press bumps a counter, so a press is never lost or repeated */
+function pollPads() {
+  if (inGame) {
+    roster.forEach((r, i) => {
+      if (r.kind !== "phone") return;
+      const p = pads[r.id], s = seen[r.id]; if (!p || !s) return;
+      if (p.bombs !== s.bombs) { s.bombs = p.bombs; BlastGame.bomb(i); }
+      if (p.det !== s.det) { s.det = p.det; BlastGame.detonate(i); }
+      if (p.sp !== s.sp) { s.sp = p.sp; BlastGame.special(i); }
+    });
+    pushStatus(false);
+  }
+  requestAnimationFrame(pollPads);
+}
+requestAnimationFrame(pollPads);
+
+/* ---------- keyboard ---------- */
+const KM = {ArrowLeft: "l", ArrowRight: "r", ArrowUp: "u", ArrowDown: "d", a: "l", d: "r", w: "u", s: "d"};
+addEventListener("keydown", e => {
+  if (!inGame) { if (e.key === "Enter" && !$("go").disabled) start(); return; }
+  const i = roster.findIndex(r => r.kind === "kb");
+  if (KM[e.key]) { keys[KM[e.key]] = 1; e.preventDefault(); }
+  if (i < 0 || e.repeat) return;
+  if (e.key === " ") { BlastGame.bomb(i); e.preventDefault(); }
+  else if (e.key === "Shift") BlastGame.detonate(i);
+  else if (e.key === "Enter") BlastGame.special(i);
+  else if (e.key === "Escape") toLobby();
+});
+addEventListener("keyup", e => { if (KM[e.key]) keys[KM[e.key]] = 0; });
+
+/* ---------- sizing: 1280 x 720, letterboxed ---------- */
+function fit() {
+  const cv = $("game"), k = Math.min(innerWidth / 1280, innerHeight / 720);
+  cv.style.width = Math.floor(1280 * k) + "px"; cv.style.height = Math.floor(720 * k) + "px";
+  dispatchEvent(new Event("mb-resize"));
+}
+addEventListener("resize", fit); fit();
+
+/* test hook: lets the automated check press buttons as a phone would */
+window.__blast = {start, toLobby, pads, get roster() { return roster; }, players: () => players};
+})();
+</script>
+</body>
+</html>
