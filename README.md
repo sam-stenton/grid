@@ -10,7 +10,7 @@ Students join at `https://YOUR-USERNAME.github.io/grid/join`.
 
 | File | What it does |
 |---|---|
-| `index.html` | Pip on the projector: the home screen's three doors (**Party**, **Classroom** and, from November to early January, **Christmas**), the subject screen, all the games, the scoreboard and the **Offline | 📱 Online** switch. Each game is listed once in `GAMES` with the doors it appears behind; planned games are in `SOON`. |
+| `index.html` | Pip on the projector: the home screen's three doors (**Party**, **Classroom** and, from November to early January, **Christmas**), the subject screen, all the games, the scoreboard and the **Offline | 📱 Online** switch. Each game is listed once in `GAMES` with the doors it appears behind; planned games are in `SOON` (a `SOON` entry can give `art`, an image path, to show box art on its Coming soon card, as Monkey Blast does with `img/monkey-blast/banner.webp`). |
 | `join.html` | The page students open on their phones. The short link is `/join`. |
 | `test.html` | A connection check. Open it on a student phone on the college Wi-Fi to confirm live play works there. |
 | `js/firebase-config.js` | Your Firebase settings. Paste them in once. These values aren't secret. |
