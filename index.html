@@ -882,7 +882,8 @@ svg.argand .preview{stroke-dasharray:8 6;fill-opacity:.45}
 .sb-p.off{opacity:.55}
 .sb-oteam{flex:1 1 0;min-width:170px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;column-gap:10px;align-items:center;border-left:8px solid var(--tc);padding:4px 6px 4px 10px;border-radius:4px;transition:background .3s ease}
 .sb-oteam.flash{background:color-mix(in srgb,var(--tc) 25%,transparent)}
-.sb-oteam .tn{font-weight:700;font-size:15px}
+.sb-oteam .tn{font:inherit;font-weight:700;font-size:15px;border:0;border-bottom:1.5px dashed transparent;background:none;color:var(--ink);padding:0;min-width:0;width:100%}
+.sb-oteam .tn:hover,.sb-oteam .tn:focus{border-bottom-color:var(--muted);outline:none}
 .sb-oteam .sc{grid-row:1/3;grid-column:2;font-family:var(--display);font-weight:900;font-size:40px;line-height:1;font-variant-numeric:tabular-nums}
 .sb-oteam .pm{grid-row:1/3;grid-column:3;display:flex;flex-direction:column;gap:3px}
 .sb-oteam .pm button{width:28px;height:24px;border:2px solid var(--ink);border-radius:7px;background:var(--surface);font-weight:700;padding:0;line-height:1}
@@ -1165,6 +1166,8 @@ function renderScoreboard() {
   if (typeof podBtnRender === "function") podBtnRender();
   try { lbBtnRender(); lbUpdate(); } catch (_) {}
   const sb = $("#scoreboard");
+  const ae = document.activeElement;     // don't redraw under a team name being typed (online, players joining redraw the bar)
+  if (ae && /^tn\d$/.test(ae.id) && sb.contains(ae)) return;
   if (onlineOn) { sb.classList.remove("off"); return renderOnlineBoard(sb); }
   sb.classList.toggle("off", !teamMode);
   if (!teamMode) {
@@ -1199,7 +1202,9 @@ $("#scoreboard").addEventListener("input", e => {
   const m = e.target.id && e.target.id.match(/^tn(\d)$/);
   if (m) { teams[+m[1]].name = e.target.value || "Team " + (+m[1] + 1); saveTeams(); }
 });
-$("#scoreboard").addEventListener("change", e => { if (/^tn\d$/.test(e.target.id)) rerender(); });
+$("#scoreboard").addEventListener("change", e => { if (/^tn\d$/.test(e.target.id)) { if (onlineOn) pushTeams(); e.target.blur(); renderScoreboard(); rerender(); } });
+$("#scoreboard").addEventListener("focusout", e => { if (/^tn\d$/.test(e.target.id)) setTimeout(renderScoreboard, 0); });
+$("#scoreboard").addEventListener("keydown", e => { if (/^tn\d$/.test(e.target.id) && e.key === "Enter") e.target.blur(); });
 /* Type a score: click a team's score, then type a new total (12) or an amount to add (+5, -3) and press Enter.
    It goes through award(), so in online team play each member's points change by the same amount. */
 function editScore(b) {
@@ -1285,7 +1290,7 @@ function renderOnlineBoard(sb) {
       return `<div class="sb-p ${r <= 3 && p > 0 ? "r" + r : ""} ${shownPts[id] != null && p > shownPts[id] ? "up" : ""} ${P[id].online === false ? "off" : ""}"><span class="rk">${p > 0 ? (tie ? "=" : "") + ordinal(r) : "–"}</span>${AV(P[id], id, 20)}<b>${esc(P[id].name || "?")}</b><span class="sc">${p}</span></div>`; }).join("")}</div>`;
   } else {
     body = online.teams.map((t, i) => { const m = membersOf(i);
-      return `<div class="sb-oteam" style="--tc:${TC[i]}" data-i="${i}"><span class="tn">${esc(t.name)}</span><button type="button" class="sc sc-edit" data-edit="${i}" title="Click to type a score" aria-label="${esc(t.name)} score ${t.score}. Click to type a score">${minus(t.score)}</button><span class="mem">${m.length ? m.map(id => esc(P[id].name || "?")).join(", ") : "Nobody yet"}</span><span class="pm"><button type="button" data-pm="1" data-i="${i}" aria-label="Give ${esc(t.name)} a point (each player gets one too)">+</button><button type="button" data-pm="-1" data-i="${i}" aria-label="Take a point from ${esc(t.name)}">−</button></span></div>`; }).join("");
+      return `<div class="sb-oteam" style="--tc:${TC[i]}" data-i="${i}"><input class="tn" id="tn${i}" value="${esc(t.name)}" aria-label="Name of team ${i + 1}" maxlength="24"><button type="button" class="sc sc-edit" data-edit="${i}" title="Click to type a score" aria-label="${esc(t.name)} score ${t.score}. Click to type a score">${minus(t.score)}</button><span class="mem">${m.length ? m.map(id => esc(P[id].name || "?")).join(", ") : "Nobody yet"}</span><span class="pm"><button type="button" data-pm="1" data-i="${i}" aria-label="Give ${esc(t.name)} a point (each player gets one too)">+</button><button type="button" data-pm="-1" data-i="${i}" aria-label="Take a point from ${esc(t.name)}">−</button></span></div>`; }).join("");
   }
   sb.innerHTML = body + tools;
   const up = sb.querySelectorAll(".sb-p.up"); if (up.length) setTimeout(() => up.forEach(e => e.classList.remove("up")), 900);
