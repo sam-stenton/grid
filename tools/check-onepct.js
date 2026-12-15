@@ -4,7 +4,7 @@ require("../js/onepct-questions.js"); require("../js/onepct-art.js");
 const {sets} = window.OnePctSets, A = window.OnePctArt.data;
 let bad = 0;
 const ok = (cond, msg) => { if (!cond) { bad++; console.log("FAIL:", msg); } };
-const Q = (set, lv) => sets.find(s => s.id === set).qs.find(q => q.lv === lv);
+const Q = (set, lv) => sets.find(s => s.id === set).qs.find(q => q.id === set + "-" + lv);   // by the level it was written for
 const right = q => q.kind === "mc" ? (o => typeof o === "string" ? o : o.t)(q.opts[q.ans]) : q.ans;
 const sorted = w => [...w].sort().join("");
 const val = w => [...w].reduce((a, c) => a + c.charCodeAt(0) - 64, 0);

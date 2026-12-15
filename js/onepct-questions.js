@@ -144,6 +144,14 @@
         ans: "OWL", accept: ["OWLS"], why: "b·OWL and sl·OWL·y. The hen in \"then slowly\" only appears once."},
     ]},
   ];
-  sets.forEach(s => s.qs.forEach((q, i) => { q.lv = LV[i]; }));
+  /* Levels after the 15 Dec difficulty review against the book (the doc "100:1 difficulty review"). A question keeps its
+     id (set + the level it was written for), so played-question history survives a move. */
+  const LEVEL = {
+    tinsel: [90, 90, 80, 70, 50, 45, 40, 60, 45, 35, 45, 50, 30, 15, 25],
+    holly: [70, 70, 60, 60, 50, 40, 50, 60, 45, 35, 35, 20, 30, 20, 10],
+    ivy: [90, 90, 70, 80, 40, 50, 40, 60, 30, 60, 20, 45, 20, 35, 15],
+    mistletoe: [90, 90, 70, 70, 60, 20, 60, 35, 45, 45, 25, 30, 25, 10, 20],
+  };
+  sets.forEach(s => s.qs.forEach((q, i) => { q.id = s.id + "-" + LV[i]; q.lv = (LEVEL[s.id] || LV)[i]; }));
   window.OnePctSets = {LV, sets};
 })();

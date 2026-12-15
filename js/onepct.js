@@ -26,8 +26,10 @@
   function pool(kind = O.cfg.pool) {
     const by = {};
     LV().forEach(lv => by[lv] = []);
-    if (kind !== "classic") SETS().forEach(st => st.qs.forEach(q => { q.id = q.id || st.id + "-" + q.lv; (by[q.lv] = by[q.lv] || []).push(q); }));
+    if (kind !== "classic") SETS().forEach(st => st.qs.forEach(q => (by[q.lv] = by[q.lv] || []).push(q)));
     if (kind !== "xmas" && window.OnePctBank) OnePctBank.qs.forEach(q => (by[q.lv] = by[q.lv] || []).push(q));
+    if (kind === "xmas" && window.OnePctBank)                                    // a level with no Christmas question yet borrows Classic ones
+      LV().forEach(lv => { if (!by[lv].length) by[lv] = OnePctBank.qs.filter(q => q.lv === lv); });
     return by;
   }
   const usedIds = () => new Set(G.store.get("onepct:used", []));
