@@ -1152,7 +1152,7 @@ $("#scoreboard").addEventListener("click", e => {
   if (b.id === "tPlus" && teams.length < 6) { teams.push({name: "Team " + (teams.length + 1), score: 0}); saveTeams(); renderScoreboard(); rerender(); }
   if (b.id === "tReset") {
     if (!resetArmed) { resetArmed = true; renderScoreboard(); const t = setTimeout(() => { resetArmed = false; renderScoreboard(); }, 3000); return; }
-    resetArmed = false; teams.forEach(t => t.score = 0); saveTeams(); renderScoreboard();
+    resetArmed = false; teams.forEach(t => t.score = 0); saveTeams(); roundRebase(); renderScoreboard();
   }
 });
 
@@ -1235,7 +1235,7 @@ function onlineBoardClick(b) {
   if (b.id === "oArrange") teamDlgOpen();
   if (b.id === "oReset") {
     if (!resetArmed) { resetArmed = true; renderScoreboard(); setTimeout(() => { resetArmed = false; renderScoreboard(); }, 3000); return; }
-    resetArmed = false; online.teams.forEach(t => t.score = 0); saveOnline();
+    resetArmed = false; online.teams.forEach(t => t.score = 0); saveOnline(); if (teams === online.teams) roundRebase();
     Object.keys(liveSess.players).forEach(id => { liveSess.points[id] = 0; if (window.Live) Live.host.setScore(id, 0); });
     renderScoreboard(); rerender();
   }
@@ -1265,10 +1265,14 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#teamD
    are swapped for podium points. The lowest team gets 1, the winner gets as many points as there are teams, and tied
    teams share the higher place (a team that scored nothing in the round gets 1). Game points show live on the scoreboard during the round; the podium replaces them.
    The round starts when a game opens (or after the last podium). Leaving a game with points still on the board opens it. */
-const round = {base: null, game: ""};
+const round = {base: null, of: null, game: ""};
 const podOn = () => teamMode && teams.length >= 2;
-function roundStart(game) { round.base = teams.map(t => t.score); round.game = game; }
-function roundDeltas() { return teams.map((t, i) => t.score - (round.base && round.base[i] != null ? round.base[i] : t.score)); }
+function roundStart(game) { round.base = teams.map(t => t.score); round.of = teams; round.game = game; }
+function roundRebase() { round.base = teams.map(t => t.score); round.of = teams; }   // scores reset or a different set of teams: nothing has been won yet
+function roundDeltas() {
+  if (round.of && round.of !== teams) roundRebase();                 // going live swaps in the online teams: start the round from their scores
+  return teams.map((t, i) => t.score - (round.base && round.base[i] != null ? round.base[i] : t.score));
+}
 function podiumPlaces() {
   const d = roundDeltas(), n = teams.length;
   return teams.map((t, i) => { const above = d.filter(x => x > d[i]).length, last = d[i] <= 0 && d.some(x => x > 0); return {i, round: d[i], place: last ? n : above + 1, pts: last ? 1 : n - above}; })
@@ -3611,7 +3615,7 @@ async function liveBegin(prefer) {
   liveSess.status = "starting"; liveSess.err = ""; liveRenderDlg();
   try {
     const code = await Live.host.create(prefer);
-    if (code !== prefer) { online.teams.forEach(t => t.score = 0); online.of = {}; saveOnline(); }   // a brand-new session starts from zero
+    if (code !== prefer) { online.teams.forEach(t => t.score = 0); online.of = {}; saveOnline(); if (teams === online.teams) roundRebase(); }   // a brand-new session starts from zero
     Object.assign(liveSess, {code, status: "on", players: {}, points: {}});
     store.set("liveCode", code);
     onlineOn = true; applyMode();
