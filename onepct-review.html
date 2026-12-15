@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>100:1 · question review</title>
+<!-- Every 100:1 question, grouped by the % level it plays at, drawn with the game's own pictures.
+     Tap a card to see the answer. Mark any that feel out of place; your notes collect at the top, ready to copy. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/pip.css">
+<link rel="stylesheet" href="css/onepct.css">
+<style>
+:root{--rg1:#FFC845;--rg2:#C98A12;--nv:#03061A;--pn:#0D1A44;--ink:#F5F7FA;--mu:#AEB8DE}
+html,body{margin:0;background:var(--nv);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:rgba(3,6,26,.94);backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,200,69,.25);padding:12px 22px;display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}
+header h1{margin:0;font:900 30px "Barlow Condensed",sans-serif;letter-spacing:.02em;background:linear-gradient(180deg,#FFF1C2,#FFC845 55%,#C98A12);-webkit-background-clip:text;color:transparent}
+.seg{display:flex;background:#0B1336;border-radius:10px;padding:3px}
+.seg button,.jump a,.btn{border:0;background:none;color:var(--mu);font:600 14px inherit;font-family:inherit;padding:7px 12px;border-radius:8px;cursor:pointer;text-decoration:none}
+.seg button.on{background:linear-gradient(180deg,#FFD76A,#F2B32E);color:#2A1C00}
+.jump{display:flex;flex-wrap:wrap;gap:2px}
+.jump a{padding:5px 8px;font-weight:800}
+.jump a:hover{color:var(--rg1)}
+.btn{border:1px solid rgba(255,200,69,.45);color:var(--rg1)}
+.count{color:var(--mu);font-size:13px}
+#notes{display:none;margin:14px 22px 0;padding:14px 16px;border:1px solid rgba(255,200,69,.4);border-radius:14px;background:#0B1336}
+#notes.on{display:block}
+#notes pre{white-space:pre-wrap;margin:8px 0 0;font:13px/1.5 ui-monospace,monospace;color:#E9ECF8}
+main{padding:6px 22px 60px}
+section.lv{margin-top:26px}
+section.lv>h2{display:flex;align-items:baseline;gap:12px;margin:0 0 12px;font:900 44px "Barlow Condensed",sans-serif;color:var(--rg1)}
+section.lv>h2 small{font:600 14px "Plus Jakarta Sans",sans-serif;color:var(--mu)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:14px}
+.card{position:relative;display:flex;flex-direction:column;gap:10px;padding:14px 16px 12px;border-radius:16px;background:linear-gradient(180deg,#0F1D4C,#0A1438);border:1px solid rgba(120,150,255,.18);cursor:pointer}
+.card.flag{border-color:#FF8A65}
+.card .top{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mu)}
+.card .top .tag{padding:2px 8px;border-radius:99px;background:#18265c;color:#cfd7ff;font-weight:700}
+.card .top .tag.x{background:#3b1f12;color:#ffcf9a}
+.card .top .meas{margin-left:auto;color:#9fe3b8}
+.card .q{font:800 22px/1.25 "Barlow Condensed",sans-serif;letter-spacing:.01em;color:#F5F7FA}
+.opt span{color:#F5F7FA}
+.card.open .opt.r span{color:#2A1C00}
+.ans{color:#E9ECF8}
+.fl select option{color:#111}
+.fl select,.fl input{color:#F5F7FA!important}
+.card .pic{min-height:120px;max-height:280px;padding:6px 0;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:10px;background:rgba(255,255,255,.03)}
+.card .pic .of-stimw{max-height:100%;max-width:100%;transform-origin:center}
+.card .pic .of-svgbox,.card .pic .of-svgbox svg,.card .pic .of-imgbox img{max-height:240px}
+.card .pic .of-stimw{zoom:.62}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.opt{display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:9px;background:#0B1336;border:1px solid rgba(255,255,255,.08);font-weight:700;font-size:14px}
+.opt b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--rg1);color:#2A1C00;font-size:12px;flex:none}
+.opt .of-optsvg,.opt .of-tile{width:46px;height:46px;flex:none}
+.opt .of-tile img,.opt .of-optimg img{width:100%;height:100%;object-fit:contain}
+.card.open .opt.r{background:linear-gradient(180deg,#FFD76A,#F2B32E);color:#2A1C00}
+.card.open .opt.r b{background:#2A1C00;color:var(--rg1)}
+.kind{font-size:13px;color:var(--mu)}
+.ans{display:none;padding:9px 11px;border-radius:10px;background:rgba(255,200,69,.08);border:1px solid rgba(255,200,69,.3);font-size:14px}
+.ans b{color:var(--rg1);font:900 20px "Barlow Condensed",sans-serif;margin-right:8px}
+.card.open .ans{display:block}
+.fl{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mu)}
+.fl select,.fl input{background:#0B1336;color:var(--ink);border:1px solid rgba(255,255,255,.15);border-radius:7px;padding:4px 6px;font:inherit}
+.fl input{flex:1;min-width:0}
+.hint{color:var(--mu);font-size:13px;margin:12px 22px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>100:1 · question review</h1>
+  <div class="seg" id="pool"><button data-p="all" class="on">All</button><button data-p="xmas">Christmas</button><button data-p="classic">Classic</button></div>
+  <div class="jump" id="jump"></div>
+  <button class="btn" id="openAll">Show all answers</button>
+  <button class="btn" id="showNotes">My notes (0)</button>
+  <span class="count" id="count"></span>
+</header>
+<p class="hint">Tap a card to see its answer. If a question feels out of place, pick the % it should be (or add a note). Your notes collect under "My notes": copy them into the chat.</p>
+<div id="notes"><b>My notes</b> <button class="btn" id="copy">Copy</button> <button class="btn" id="clear">Clear</button><pre id="noteText"></pre></div>
+<main id="main"></main>
+<script src="js/onepct-questions.js"></script>
+<script src="js/onepct-bank.js"></script>
+<script src="js/onepct-art.js"></script>
+<script>
+(function () {
+  "use strict";
+  const LV = OnePctSets.LV, esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+  const read = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+  const STATS = read("mgr:onepct:stats", {}), PRIOR = 6;
+  const measured = q => { const st = STATS[q.id]; return st && st.n ? Math.round((q.lv * PRIOR + 100 * st.r) / (PRIOR + st.n)) : null; };
+  const levelOf = q => { const m = measured(q); return m == null ? q.lv : LV.reduce((b, lv) => Math.abs(lv - m) < Math.abs(b - m) ? lv : b, LV[0]); };
+  const all = [];
+  OnePctSets.sets.forEach(s => s.qs.forEach(q => all.push({q, pool: "xmas", from: s.title})));
+  (window.OnePctBank ? OnePctBank.qs : []).forEach(q => all.push({q, pool: "classic", from: "Book " + q.id.replace(/^otf-b(\d+)g(\d+)q0?(\d+)$/, "$1 · game $2 · Q$3")}));
+  let notes = read("op:review", {}), pool = "all";
+  const optText = o => typeof o === "string" ? o : o.t;
+  function card({q, pool: p, from}) {
+    const lv = levelOf(q), st = STATS[q.id], n = notes[q.id] || {};
+    const opts = q.kind === "mc" ? `<div class="opts">${q.opts.map((o, k) => `<div class="opt ${k === q.ans ? "r" : ""}"><b>${"ABCD"[k]}</b>${typeof o === "object" ? OnePctArt.optPic(o) : ""}<span>${o.img && o.t === "ABCD"[k] ? "" : esc(optText(o))}</span></div>`).join("")}</div>`
+      : `<div class="kind">${q.kind === "num" ? "Answer with a number" : "Type the answer"}</div>`;
+    const ans = q.kind === "mc" ? `${"ABCD"[q.ans]}${optText(q.opts[q.ans]) !== "ABCD"[q.ans] ? " · " + esc(optText(q.opts[q.ans])) : ""}` : esc(q.ans);
+    return `<article class="card ${n.to || n.note ? "flag" : ""}" data-id="${esc(q.id)}">
+      <div class="top"><span class="tag ${p === "xmas" ? "x" : ""}">${p === "xmas" ? "Christmas" : "Classic"}</span><span>${esc(from)}</span>
+        ${st ? `<span class="meas">${Math.round(100 * st.r / st.n)}% right of ${st.n}${lv !== q.lv ? ` · moved from ${q.lv}%` : ""}</span>` : ""}</div>
+      <div class="q">${esc(q.q)}</div>
+      ${q.stim ? `<div class="pic">${OnePctArt.stim(q.stim, false)}</div>` : ""}
+      ${opts}
+      <div class="ans"><b>${ans}</b>${esc(q.why || "")}</div>
+      <div class="fl" onclick="event.stopPropagation()"><span>Should be</span><select data-to>${["", ...LV].map(v => `<option value="${v}" ${String(n.to || "") === String(v) ? "selected" : ""}>${v === "" ? "fine here" : v + "%"}</option>`).join("")}</select>
+        <input data-note placeholder="note (optional)" value="${esc(n.note || "")}"></div>
+    </article>`;
+  }
+  function render() {
+    const list = all.filter(x => pool === "all" || x.pool === pool), by = {};
+    LV.forEach(lv => by[lv] = []);
+    list.forEach(x => (by[levelOf(x.q)] = by[levelOf(x.q)] || []).push(x));
+    document.getElementById("jump").innerHTML = LV.map(lv => `<a href="#lv${lv}">${lv}%</a>`).join("");
+    document.getElementById("count").textContent = list.length + " questions";
+    document.getElementById("main").innerHTML = LV.map(lv => `<section class="lv" id="lv${lv}"><h2>${lv}%<small>${by[lv].length} questions</small></h2><div class="grid">${by[lv].map(card).join("")}</div></section>`).join("");
+  }
+  function saveNotes() {
+    localStorage.setItem("op:review", JSON.stringify(notes));
+    const ids = Object.keys(notes).filter(id => notes[id].to || notes[id].note);
+    document.getElementById("showNotes").textContent = `My notes (${ids.length})`;
+    document.getElementById("noteText").textContent = ids.map(id => { const x = all.find(a => a.q.id === id); if (!x) return ""; const n = notes[id];
+      return `${id} (now ${levelOf(x.q)}%)${n.to ? ` → ${n.to}%` : ""}${n.note ? `: ${n.note}` : ""} · "${x.q.q.slice(0, 70)}${x.q.q.length > 70 ? "…" : ""}"`; }).join("\n") || "No notes yet.";
+  }
+  document.getElementById("main").addEventListener("click", e => { const c = e.target.closest(".card"); if (c) openCard(c, !c.classList.contains("open")); });
+  function openCard(c, on) { c.classList.toggle("open", on); const w = c.querySelector(".of-stimw"); if (w) w.classList.toggle("rv", on), w.classList.toggle("fin", on); }
+  document.getElementById("main").addEventListener("change", e => {
+    const c = e.target.closest(".card"); if (!c) return; const id = c.dataset.id, n = notes[id] = notes[id] || {};
+    if (e.target.matches("[data-to]")) n.to = e.target.value; if (e.target.matches("[data-note]")) n.note = e.target.value.trim();
+    c.classList.toggle("flag", !!(n.to || n.note)); saveNotes();
+  });
+  document.getElementById("pool").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; pool = b.dataset.p;
+    document.querySelectorAll("#pool button").forEach(x => x.classList.toggle("on", x === b)); render(); });
+  let open = false;
+  document.getElementById("openAll").onclick = e => { open = !open; e.target.textContent = open ? "Hide answers" : "Show all answers"; document.querySelectorAll(".card").forEach(c => openCard(c, open)); };
+  document.getElementById("showNotes").onclick = () => document.getElementById("notes").classList.toggle("on");
+  document.getElementById("copy").onclick = () => navigator.clipboard && navigator.clipboard.writeText(document.getElementById("noteText").textContent);
+  document.getElementById("clear").onclick = () => { notes = {}; saveNotes(); render(); };
+  render(); saveNotes();
+})();
+</script>
+</body>
+</html>

@@ -18,21 +18,35 @@
   let G = null;
   const SETS = () => window.OnePctSets ? OnePctSets.sets : [];
   const LV = () => window.OnePctSets ? OnePctSets.LV : [];
-  /* Each game draws one question per level from the chosen pool, skipping ones this laptop has already played
-     (G.store "onepct:used") until that level runs dry. */
+  /* Each game draws one question per level from the chosen pool, skipping ones already played this session
+     (sessionStorage, so a refresh or a new day starts fresh) until that level runs dry.
+     Levels learn: every question's results are kept on this laptop (G.store "onepct:stats": n answers, r right), and a
+     question with results moves to the level nearest to how many really got it right, blended with the level it was
+     written for so one odd group can't throw it far. */
   const POOLS = [["xmas", "Christmas", "Festive puzzles: reindeer, crackers, carols and calendars."],
     ["classic", "Classic", "Logic, words and pictures in the style of the show."],
     ["mix", "Mixed", "Both, shuffled together at every level."]];
+  const STATS = () => G.store.get("onepct:stats", {});
+  const PRIOR = 6;                                                               // the written level counts as 6 answers
+  function measured(q, st = STATS()[q.id]) { return st && st.n ? Math.round((q.lv * PRIOR + 100 * st.r) / (PRIOR + st.n)) : null; }
+  function levelOf(q, all) { const m = measured(q, all && all[q.id]); return m == null ? q.lv : LV().reduce((b, lv) => Math.abs(lv - m) < Math.abs(b - m) ? lv : b, LV()[0]); }
+  function record(q, marks) {
+    const n = marks.filter(m => m === "ok" || m === "no").length; if (!n || !q || !q.id) return;
+    const all = STATS(), st = all[q.id] || {n: 0, r: 0};
+    st.n += n; st.r += marks.filter(m => m === "ok").length; all[q.id] = st; G.store.set("onepct:stats", all);
+  }
   function pool(kind = O.cfg.pool) {
-    const by = {};
+    const by = {}, all = STATS();
+    const put = q => { const lv = levelOf(q, all); (by[lv] = by[lv] || []).push(q); };
     LV().forEach(lv => by[lv] = []);
-    if (kind !== "classic") SETS().forEach(st => st.qs.forEach(q => (by[q.lv] = by[q.lv] || []).push(q)));
-    if (kind !== "xmas" && window.OnePctBank) OnePctBank.qs.forEach(q => (by[q.lv] = by[q.lv] || []).push(q));
+    if (kind !== "classic") SETS().forEach(st => st.qs.forEach(put));
+    if (kind !== "xmas" && window.OnePctBank) OnePctBank.qs.forEach(put);
     if (kind === "xmas" && window.OnePctBank)                                    // a level with no Christmas question yet borrows Classic ones
-      LV().forEach(lv => { if (!by[lv].length) by[lv] = OnePctBank.qs.filter(q => q.lv === lv); });
+      LV().forEach(lv => { if (!by[lv].length) by[lv] = OnePctBank.qs.filter(q => levelOf(q, all) === lv); });
     return by;
   }
-  const usedIds = () => new Set(G.store.get("onepct:used", []));
+  const usedIds = () => { try { return new Set(JSON.parse(sessionStorage.getItem("op:used") || "[]")); } catch (e) { return new Set(); } };
+  const saveUsed = u => { try { sessionStorage.setItem("op:used", JSON.stringify([...u])); } catch (e) {} };
   const fresh = (kind = O.cfg.pool) => { const u = usedIds(), by = pool(kind); return Math.min(...LV().map(lv => by[lv].filter(q => !u.has(q.id)).length)); };
   function draw15() {
     const by = pool(), u = usedIds();
@@ -42,7 +56,7 @@
       const from = left.length ? left : all, q = from[Math.floor(Math.random() * from.length)];
       u.add(q.id); return q;
     });
-    G.store.set("onepct:used", [...u]);
+    saveUsed(u);
     return {title: (POOLS.find(p => p[0] === O.cfg.pool) || POOLS[0])[1], qs};
   }
   const VAL = [1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 10];     // a right answer in the club; the crowd always scores 1
@@ -277,6 +291,7 @@
   function next() {
     if (performance.now() < O.waitUntil) return;
     stopTimers();
+    record(Q(), O.order.map(id => (O.marks[id] || [])[O.i]));
     if (isLast()) return finish();
     O.i++; goLevel();
   }
@@ -796,7 +811,7 @@
     on("opScores", toScores);
     on("opPodAgain", pipPodium);
     on("ofAgain", () => { leave("setup"); draw(); });
-    on("ofFresh", () => { G.store.set("onepct:used", []); draw(); });
+    on("ofFresh", () => { saveUsed(new Set()); draw(); });
     on("ofReplay", () => { leave("setup"); begin(); });
     on("ofExit", () => {
       if (O.phase === "end" || O.endArm) { leave("setup"); draw(); return; }
@@ -824,5 +839,5 @@
     else if (O.phase === "end" && O.endStep === 1) toScores();
   }
   function onPlayers() { if (O.phase === "setup" && G && G.isCurrent()) draw(); else if (O.phase === "question") { addLate(); liveBits(); } }
-  window.OnePct = {init(api) { G = api; loadCfg(); }, render, leave, onPlayers, _O: O, _state: state, VAL};
+  window.OnePct = {measured, levelOf: q => levelOf(q, STATS()), stats: STATS, init(api) { G = api; loadCfg(); }, render, leave, onPlayers, _O: O, _state: state, VAL};
 })();
