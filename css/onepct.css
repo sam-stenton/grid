@@ -583,6 +583,8 @@ body.of-on{overflow:hidden}
 .of-alpha .of-note{font-size:clamp(16px,2.4vh,24px)}
 
 .of-quote{padding:clamp(24px,4vh,44px) clamp(30px,4vw,70px);border-radius:20px;background:#FBF8F1;color:#1C1F3A;font:italic 700 clamp(32px,6vh,68px) var(--display);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.of-quote{max-width:min(100%,1150px);box-sizing:border-box;white-space:normal;text-align:center;text-wrap:balance}
+.of-quote.long{font-size:clamp(24px,4.4vh,50px);line-height:1.25}
 
 .of-month{padding:14px 18px;border-radius:18px;background:#FBF8F1;color:#1C1F3A;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .of-month p{margin:0 0 8px;text-align:center;font:800 clamp(18px,2.6vh,26px) var(--display);color:#B23A41}

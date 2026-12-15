@@ -235,7 +235,7 @@
     return `<div class="of-text">${html + esc(src.slice(at))}</div>`;
   };
   R.alpha = s => `<div class="of-alpha">${"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(c => `<span class="${c === s.lift ? "lift" : ""}">${c}</span>`).join("")}<em class="of-note">NO·EL</em></div>`;
-  R.quote = s => `<div class="of-quote">“${esc(s.text)}”</div>`;
+  R.quote = s => `<div class="of-quote${s.text.length > 34 ? " long" : ""}">“${esc(s.text)}”</div>`;
   R.month = s => {
     const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
     let cells = days.map((x, i) => `<b class="${i === s.col ? "hc" : ""}">${x}</b>`).join("");
