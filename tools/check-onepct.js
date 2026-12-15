@@ -13,7 +13,7 @@ const perms = a => a.length <= 1 ? [a] : a.flatMap((x, i) => perms([...a.slice(0
 const dow = (y, m, d) => ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
 
 // structure
-sets.forEach(s => { ok(s.qs.length === 15, s.id + " has 15"); s.qs.forEach(q => {
+sets.forEach(s => { ok(s.free || s.qs.length === 15, s.id + " has 15"); s.qs.forEach(q => {
   ok(["mc","word","num"].includes(q.kind), s.id + q.lv + " kind");
   if (q.kind === "mc") ok(q.opts && q.ans >= 0 && q.ans < q.opts.length && q.opts.length <= 4, s.id + q.lv + " mc options");
   if (q.kind === "num") ok(typeof q.ans === "number", s.id + q.lv + " num");
@@ -113,5 +113,24 @@ ok(3 + 1 === Q("mistletoe",10).ans, "pigeonhole");
   ok(twice.length === 1 && twice[0] === "owl", "hidden owl " + twice + " " + [...new Set(animals)].filter(a => cnt(a)).map(a => a + cnt(a))); }
 ok(["SNOW","STAR","SANTA"].every(w => w[0] === "S"), "s words");
 
-console.log(bad ? `${bad} problem(s)` : "All 60 answers check out.");
+// FROST set (free levels)
+{ const F = id => sets.find(s => s.id === "frost").qs.find(q => q.id === id), len = w => w.replace(/[^A-Z]/g, "").length;
+  const W = ["ZERO","ONE","TWO","THREE","FOUR","FIVE","SIX","SEVEN","EIGHT","NINE","TEN","ELEVEN","TWELVE","THIRTEEN"];
+  ok(len(W[1]) + len(W[3]) === 8 && len(W[5]) + len(W[6]) === 7 && len(W[10]) + len(W[4]) === 7 && len(W[12]) + len(W[11]) === F("frost-1a").ans, "letter sums");
+  const pos = c => String(c.charCodeAt(0) - 64).padStart(2, "0");
+  ok(pos("K") + pos("T") === "1120" && pos("S") + pos("E") === "1905" && pos("A") + pos("B") === F("frost-1b").ans, "stocking codes");
+  const deer = ["DASHER","DANCER","PRANCER","VIXEN","COMET","CUPID","DONNER","BLITZEN"].map(w => w.replace(/[^AEIOU]/g, ""));
+  ok(F("frost-1c").q.includes(deer.slice(0, 7).join(", ")) && deer[7] === F("frost-1c").ans, "reindeer vowels " + deer);
+  { let n = 0; for (let a = 1; a < 70; a++) n += [...String(a)].filter(c => c === "7").length; ok(n === F("frost-5a").ans, "gran sevens " + n); }
+  ok(2 + 4 === 6 && 2 + 8 === 10 && 0 + 2 === F("frost-5b").ans, "legs");
+  ok([2, 4, 6, 8, 10, 12].map(n => W[n][0]).join("") === "TFSETT" && W[12][0] === F("frost-5c").ans, "first letters");
+  { const w = F("frost-10a").q.split("?")[0].trim().split(/\s+/); ok(w[2] === "3" && w[7] === "8th," && w[10] === "11" && w.length + 1 === 16 && F("frost-10a").opts[F("frost-10a").ans] === "16th", "word positions " + w.length); }
+  { const t = "HOLLYHALLOLLIEHALL"; ok([...t].filter(c => c === "L").length + [...t].filter(c => c === "H").length === F("frost-10b").ans, "treats"); }
+  ok([..."STAR"].reverse().join("") === "RATS", "star");
+  const ds = y => [...String(y)].reduce((a, c) => a + +c, 0);
+  ok(ds(2018) === 11 && ds(2020) === 4 && ds(2025) === 9 && ds(2026) === F("frost-15a").ans, "year digits");
+  { const pal = s => s === [...s].reverse().join(""); const h24 = t => { const [, h, m, ap] = /(\d+):(\d+)(am|pm)/.exec(t); return String((+h % 12) + (ap === "pm" ? 12 : 0)).padStart(2, "0") + m; };
+    const q = F("frost-15c"), odd = q.opts.filter(o => !pal(h24(o))); ok(odd.length === 1 && odd[0] === q.opts[q.ans], "palindrome times " + q.opts.map(h24)); }
+}
+console.log(bad ? `${bad} problem(s)` : `All ${sets.reduce((a, s) => a + s.qs.length, 0)} answers check out.`);
 process.exit(bad ? 1 : 0);

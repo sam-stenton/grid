@@ -143,6 +143,34 @@
       {kind: "word", q: "Which animal is hidden twice in this sentence?", stim: {t: "text", text: "Dad ate a bowl of trifle, then slowly fell asleep.", hl: ["owl", "owl"], decoy: ["hen s"]},
         ans: "OWL", accept: ["OWLS"], why: "b·OWL and sl·OWL·y. The hen in \"then slowly\" only appears once."},
     ]},
+
+    /* Frost: Christmas versions of the book's hardest puzzles (same logic, new words). Levels are set per question. */
+    {id: "frost", title: "Frost", free: true, qs: [
+      {id: "frost-1a", lv: 1, kind: "num", q: "An elf's calculator says 1 + 3 = 8, 5 + 6 = 7 and 10 + 4 = 7. Using the same rule, what is 12 + 11?",
+        ans: 12, why: "Count the letters: ONE + THREE is 3 + 5 = 8, FIVE + SIX is 4 + 3, TEN + FOUR is 3 + 4. TWELVE + ELEVEN is 6 + 6 = 12."},
+      {id: "frost-1b", lv: 1, kind: "word", q: "On Christmas morning Katie's stocking is labelled 1120 and Essie's is labelled 1905. What number is on Abby's stocking?",
+        ans: "0102", accept: ["102"], why: "Say each name as letters: Katie is K-T, letters 11 and 20. Essie is S-E, 19 and 05. Abby is A-B: 0102."},
+      {id: "frost-1c", lv: 1, kind: "word", q: "What comes next? AE, AE, AE, IE, OE, UI, OE, ?",
+        ans: "IE", why: "The vowels of Santa's reindeer in order: dAshEr, dAncEr, prAncEr, vIxEn, cOmEt, cUpId, dOnnEr, then blItzEn: IE."},
+      {id: "frost-5a", lv: 5, kind: "num", q: "On Christmas Day Gran turns 70. She has had a cake piped with her age on every birthday since her first. How many 7s have been piped on her cakes so far?",
+        ans: 7, why: "Ages 1 to 69 only: 7, 17, 27, 37, 47, 57 and 67. Her 70 isn't piped until Christmas Day."},
+      {id: "frost-5b", lv: 5, kind: "num", q: "If ROBIN + REINDEER = 6 and ELF + SPIDER = 10, then SNOWMAN + TURKEY = ?",
+        ans: 2, why: "Count the legs: 2 + 4 = 6 and 2 + 8 = 10. A snowman has none and a turkey has 2."},
+      {id: "frost-5c", lv: 5, kind: "word", q: "What letter is missing? 1 + 1 = T, 2 + 2 = F, 3 + 3 = S, 4 + 4 = E, 5 + 5 = T, 6 + 6 = ?",
+        ans: "T", why: "The first letter of each answer: TWO, FOUR, SIX, EIGHT, TEN, then TWELVE."},
+      {id: "frost-10a", lv: 10, kind: "mc", q: "Elf number 3 wrapped presents on the 8th, so elf 11 wrapped presents on the ? of December. Which option replaces the question mark?",
+        opts: ["12th", "16th", "19th", "24th"], ans: 1, why: "Each number is its word's place in the sentence: 3 is the 3rd word, 8th the 8th, 11 the 11th. The ? is the 16th word."},
+      {id: "frost-10b", lv: 10, kind: "num", q: "Holly Hall and her brother Ollie Hall are at a Christmas market. For every L in their names they buy a mince pie, and for every H a hot chocolate. How many treats do they buy?",
+        ans: 11, why: "HOLLY HALL has 4 Ls and 2 Hs. OLLIE HALL has 4 Ls and 1 H. 8 + 3 = 11."},
+      {id: "frost-10c", lv: 10, kind: "word", q: "What sits on top of the tree, but sends you running if you spell it backwards?",
+        ans: "STAR", why: "STAR backwards is RATS."},
+      {id: "frost-15a", lv: 15, kind: "num", q: "In 2018 it was 11. In 2020 it was 4. In 2025 it was 9. What is it this Christmas, in 2026?",
+        ans: 10, why: "Add the digits of the year: 2 + 0 + 2 + 6 = 10."},
+      {id: "frost-15b", lv: 15, kind: "num", q: "Santa trains on a treadmill in his workshop, 2 miles from the stables. He runs 4 miles at 8 mph, then speeds up by 2 mph for half that distance. How many miles from the workshop does he finish?",
+        ans: 0, why: "It's a treadmill, so he never leaves the workshop: 0 miles."},
+      {id: "frost-15c", lv: 15, kind: "mc", q: "On Christmas Day, which of these times does NOT follow the same pattern as the others?",
+        opts: ["1:31pm", "8:02pm", "5:50am", "3:33pm"], ans: 3, why: "On a 24-hour clock 13:31, 20:02 and 05:50 read the same backwards. 3:33pm is 15:33, which doesn't."},
+    ]},
   ];
   /* Levels after the 15 Dec difficulty review against the book (the doc "100:1 difficulty review"). A question keeps its
      id (set + the level it was written for), so played-question history survives a move. */
@@ -152,6 +180,6 @@
     ivy: [90, 90, 70, 80, 40, 50, 40, 60, 30, 60, 20, 45, 20, 35, 15],
     mistletoe: [90, 90, 70, 70, 60, 20, 60, 35, 45, 45, 25, 30, 25, 10, 20],
   };
-  sets.forEach(s => s.qs.forEach((q, i) => { q.id = s.id + "-" + LV[i]; q.lv = (LEVEL[s.id] || LV)[i]; }));
+  sets.forEach(s => { if (!s.free) s.qs.forEach((q, i) => { q.id = s.id + "-" + LV[i]; q.lv = (LEVEL[s.id] || LV)[i]; }); });
   window.OnePctSets = {LV, sets};
 })();
