@@ -665,40 +665,77 @@ svg.plot text{fill:var(--muted);font-family:var(--body);font-size:12px}
 .sb-off button{border:2px solid var(--ink);border-radius:8px;background:var(--surface);font-size:14px;font-weight:700;padding:4px 12px}
 .sb-tools button{border:2px solid var(--ink);border-radius:8px;background:var(--surface);font-size:14px;font-weight:700;padding:4px 10px}
 
-/* ---------- broadcast leaderboard: one bar per team, rows overtake each other as scores change ---------- */
-.lb-ov{position:fixed;inset:0;z-index:95;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% -10%,rgba(244,197,66,.22),transparent 60%),#14172E;color:#fff;font-family:'Plus Jakarta Sans',sans-serif;padding:clamp(16px,3.4vh,40px) clamp(20px,5vw,80px) clamp(12px,2vh,24px);overflow:hidden}
-.lb-ov[hidden]{display:none}
-.lb-head{display:flex;align-items:baseline;gap:18px;margin-bottom:clamp(10px,2.4vh,28px)}
-.lb-head h2{margin:0;font-family:'Monoton','Plus Jakarta Sans',sans-serif;font-weight:400;font-size:clamp(30px,6vh,64px);color:#F4C542;text-shadow:0 0 24px rgba(244,197,66,.45);letter-spacing:.04em}
-.lb-head span{color:#AEB2D4;font-weight:700;letter-spacing:.2em;text-transform:uppercase;font-size:clamp(12px,1.8vh,16px)}
-.lb-stage{position:relative;flex:1;min-height:0}
-.lb-row{--c:#4547C2;position:absolute;left:0;right:0;top:0;height:var(--rh);display:grid;grid-template-columns:clamp(54px,5vw,84px) minmax(110px,.75fr) 2.2fr clamp(80px,9vw,150px);align-items:center;gap:clamp(10px,1.6vw,24px);padding:0 clamp(14px,2vw,28px);border-radius:18px;background:#1E2247;border:2px solid transparent;transition:transform .95s cubic-bezier(.3,.9,.3,1),background .4s,border-color .4s,box-shadow .4s;will-change:transform;font-size:calc(var(--rh) * .4)}
-.lb-row .rk{font-style:normal;font-weight:800;color:#AEB2D4;font-size:.62em}
-.lb-row .nm{font-weight:800;font-size:1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:color-mix(in srgb,var(--c) 55%,#fff)}
-.lb-row .bar{height:calc(var(--rh) * .34);border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
-.lb-row .bar i{display:block;height:100%;width:0;border-radius:999px;background:var(--c);box-shadow:0 0 18px var(--c);transition:width .95s cubic-bezier(.3,1.1,.4,1)}
-.lb-row strong{font-size:1.15em;text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
-.lb-row.lead{border-color:#F4C542;background:color-mix(in srgb,#F4C542 14%,#1E2247);box-shadow:0 0 40px rgba(244,197,66,.35)}
-.lb-row.rise{z-index:3;box-shadow:0 0 50px var(--c)}
-.lb-row .mv{position:absolute;right:-6px;top:-14px;font-weight:800;font-size:clamp(14px,2.4vh,22px);padding:2px 10px;border-radius:999px;background:#5FD89A;color:#05361C;animation:lbPop .45s cubic-bezier(.3,1.6,.5,1) both}
-.lb-row .mv.down{background:#FF6B78;color:#fff}
-@keyframes lbPop{from{opacity:0;transform:scale(.2)}}
-.lb-row .crown{position:absolute;left:-16px;top:-26px;font-size:clamp(26px,4.4vh,44px);transform:rotate(-18deg);display:none}
-.lb-row.lead .crown{display:block}
-.lb-row strong.tick{animation:lbTick .2s}
-@keyframes lbTick{0%{transform:scale(1.25);color:#F4C542}100%{transform:none}}
-.lb-row .ed{display:none;position:absolute;top:50%;right:calc(clamp(80px,9vw,150px) + clamp(24px,3vw,48px));transform:translateY(-50%);gap:6px;padding:6px;border-radius:999px;background:rgba(20,23,46,.92)}
-.lb-ov.edit .lb-row .ed{display:flex}
-.lb-row .ed button{border:2px solid #F4C542;background:#14172E;color:#F4C542;border-radius:999px;font:800 15px 'Plus Jakarta Sans',sans-serif;padding:3px 12px;cursor:pointer}
-.lb-row .ed button:hover{background:#F4C542;color:#111}
-.lb-ov.nomo .lb-row,.lb-ov.nomo .lb-row .bar i{transition:none}
-.lb-foot{display:flex;align-items:center;gap:12px;justify-content:flex-end;padding-top:10px;color:#AEB2D4;font-weight:600;font-size:14px;opacity:.55;transition:opacity .3s}
-.lb-foot:hover,.lb-foot:focus-within{opacity:1}
-.lb-foot .lb-msg{margin-right:auto}
-.lb-foot button{border:2px solid #AEB2D4;background:none;color:#fff;border-radius:10px;font:700 14px 'Plus Jakarta Sans',sans-serif;padding:6px 14px;cursor:pointer}
-.lb-foot button[aria-pressed="true"]{background:#F4C542;border-color:#F4C542;color:#111}
-.lb-foot button:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.lb-empty{position:absolute;inset:0;display:grid;place-items:center;color:#AEB2D4;font-size:clamp(18px,3vh,28px);font-weight:700;text-align:center}
+/* ---------- leaderboard ("the table"): a neutral, TV-sports look used by every game and the lobby ----------
+   Each team is a slanted bar with its name inside it and its total at the end. Rows overtake each other when scores
+   change. A Rounds view breaks the totals down by round, and Add a round takes a named round's points for every team. */
+.tb-ov{position:fixed;inset:0;z-index:95;display:flex;flex-direction:column;background:linear-gradient(160deg,#F7F3EA,#EDE6D6);color:#16182C;font-family:'Plus Jakarta Sans',sans-serif;padding:clamp(14px,3.4vh,40px) clamp(20px,5vw,80px) clamp(10px,2vh,22px);overflow:hidden}
+.tb-ov[hidden]{display:none}
+.tb-head{display:flex;align-items:flex-end;gap:18px;margin-bottom:clamp(10px,2.6vh,30px)}
+.tb-head h2{margin:0;font-family:'Anton',sans-serif;font-weight:400;font-size:clamp(34px,8vh,84px);line-height:1;text-transform:uppercase;letter-spacing:.01em}
+.tb-head h2 em{font-style:normal;color:#C8102E}
+.tb-head .sub{font-weight:800;letter-spacing:.2em;text-transform:uppercase;font-size:clamp(12px,1.8vh,17px);color:#6b6b7a;padding-bottom:.6em}
+.tb-tabs{margin-left:auto;display:flex;gap:4px;background:#16182C;padding:4px;border-radius:12px;align-self:center}
+.tb-tabs button{border:0;border-radius:9px;background:none;color:#fff;font:800 15px 'Plus Jakarta Sans',sans-serif;padding:8px 16px;cursor:pointer}
+.tb-tabs button[aria-pressed="true"]{background:#fff;color:#16182C}
+.tb-stage{position:relative;flex:1;min-height:0}
+.tb-row{--c:#2E3192;position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:clamp(10px,1.4vw,22px);transition:transform 1s cubic-bezier(.3,.9,.3,1);will-change:transform;font-size:calc(var(--rh) * .42)}
+.tb-row .rk{flex:0 0 calc(var(--rh) * .8);height:100%;display:grid;place-items:center;background:#16182C;color:#fff;font-family:'Anton',sans-serif;transform:skewX(-10deg)}
+.tb-row .rk span{transform:skewX(10deg);font-size:.95em}
+.tb-row.lead .rk{background:#C8102E}
+.tb-row .track{position:relative;flex:1;height:100%;min-width:0}
+.tb-row .tb-bar{position:absolute;left:0;top:0;bottom:0;width:26%;background:var(--c);transform:skewX(-10deg);transform-origin:0 100%;box-shadow:6px 6px 0 rgba(22,24,44,.14);transition:width 1s cubic-bezier(.3,1.1,.4,1)}
+.tb-row.lead .tb-bar{box-shadow:6px 6px 0 rgba(22,24,44,.14),0 0 0 4px #16182C}
+.tb-row .nm{position:absolute;left:clamp(12px,1.6vw,26px);top:50%;transform:translateY(-50%);max-width:calc(26% - 24px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff;font-family:'Anton',sans-serif;text-transform:uppercase;letter-spacing:.03em;text-shadow:0 2px 0 rgba(0,0,0,.2);z-index:1}
+.tb-row strong{position:absolute;top:50%;left:26%;transform:translateY(-50%);padding-left:clamp(12px,1.4vw,24px);font-family:'Anton',sans-serif;font-weight:400;font-size:1.2em;font-variant-numeric:tabular-nums;transition:left 1s cubic-bezier(.3,1.1,.4,1);z-index:1}
+.tb-row strong.tick{animation:tbTick .22s}
+@keyframes tbTick{0%{color:#C8102E}100%{color:inherit}}
+.tb-row.rise{z-index:3}
+.tb-row .mv{position:absolute;left:-8px;top:-12px;z-index:4;font-weight:800;font-size:clamp(13px,2vh,20px);padding:2px 10px;border-radius:999px;background:#1E9E5A;color:#fff;animation:tbPop .45s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes tbPop{from{opacity:0;transform:scale(.2)}}
+.tb-row .plus{position:absolute;top:-6px;font-style:normal;font-family:'Anton',sans-serif;color:#C8102E;font-size:.8em;animation:tbPlus 1.6s forwards;pointer-events:none;z-index:2}
+@keyframes tbPlus{0%{opacity:0;transform:translateY(10px) scale(.5)}20%{opacity:1;transform:scale(1.2)}100%{opacity:0;transform:translateY(-30px)}}
+.tb-row .ed{display:none;position:absolute;right:0;top:50%;transform:translateY(-50%);gap:6px;z-index:2}
+.tb-ov.edit .tb-row .ed{display:flex}
+.tb-row .ed button{border:2px solid #16182C;background:#fff;color:#16182C;border-radius:999px;font:800 15px 'Plus Jakarta Sans',sans-serif;padding:3px 12px;cursor:pointer}
+.tb-row .ed button:hover{background:#16182C;color:#fff}
+.tb-ov.nomo .tb-row,.tb-ov.nomo .tb-row .tb-bar,.tb-ov.nomo .tb-row strong{transition:none}
+.tb-empty{position:absolute;inset:0;display:grid;place-items:center;color:#6b6b7a;font-size:clamp(18px,3vh,28px);font-weight:700;text-align:center;padding:0 10%}
+/* Rounds view */
+.tb-rounds{position:absolute;inset:0;overflow:auto}
+.tb-rounds table{border-collapse:separate;border-spacing:0 8px;min-width:100%;font-size:clamp(16px,2.6vh,26px)}
+.tb-rounds th{font-size:.62em;letter-spacing:.12em;text-transform:uppercase;color:#6b6b7a;font-weight:800;text-align:center;padding:0 12px 4px;white-space:nowrap}
+.tb-rounds th:first-child{text-align:left}
+.tb-rounds td{background:#fff;padding:clamp(8px,1.4vh,14px) 12px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.tb-rounds td:first-child{text-align:left;border-left:10px solid var(--c);font-family:'Anton',sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
+.tb-rounds td.z{color:#B8B4A8}
+.tb-rounds td.tot,.tb-rounds th.tot{font-family:'Anton',sans-serif;font-weight:400;background:#16182C;color:#fff}
+.tb-rounds th.tot{background:none;color:#16182C}
+.tb-rounds .none{color:#6b6b7a;font-weight:700;margin-top:12px}
+/* foot */
+.tb-foot{display:flex;align-items:center;gap:10px;justify-content:flex-end;padding-top:12px;flex-wrap:wrap}
+.tb-foot .msg{margin-right:auto;color:#6b6b7a;font-weight:600;font-size:14px}
+.tb-foot button{border:2px solid #16182C;background:none;color:#16182C;border-radius:10px;font:800 14px 'Plus Jakarta Sans',sans-serif;padding:7px 14px;cursor:pointer}
+.tb-foot button.go{background:#C8102E;border-color:#C8102E;color:#fff}
+.tb-foot button[aria-pressed="true"]{background:#16182C;color:#fff}
+.tb-foot button:focus-visible,.tb-tabs button:focus-visible,.tb-add button:focus-visible{outline:3px solid #C8102E;outline-offset:2px}
+/* Add a round */
+.tb-add{position:absolute;inset:0;z-index:10;display:grid;place-items:center;background:rgba(22,24,44,.45)}
+.tb-add[hidden]{display:none}
+.tb-add form{background:#fff;border-radius:18px;padding:22px 24px;width:min(560px,92vw);max-height:92vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.tb-add h3{margin:0 0 12px;font-family:'Anton',sans-serif;font-weight:400;font-size:30px;text-transform:uppercase}
+.tb-add label.nm{display:block;font-weight:800;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#6b6b7a;margin-bottom:6px}
+.tb-add input{font:700 18px 'Plus Jakarta Sans',sans-serif;border:2px solid #16182C;border-radius:10px;padding:8px 12px;width:100%;color:#16182C;background:#fff}
+.tb-add .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 16px}
+.tb-add .chips button{border:1.5px solid #C9C3B5;background:#F7F3EA;border-radius:999px;font:700 13px 'Plus Jakarta Sans',sans-serif;padding:5px 11px;cursor:pointer;color:#16182C}
+.tb-add .teams{display:grid;gap:8px}
+.tb-add .tr{display:grid;grid-template-columns:1fr auto 90px auto;gap:8px;align-items:center;border-left:8px solid var(--c);padding-left:10px}
+.tb-add .tr b{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tb-add .tr input{text-align:center;padding:6px 8px}
+.tb-add .tr button{width:36px;height:36px;border:2px solid #16182C;border-radius:9px;background:#fff;font:800 18px 'Plus Jakarta Sans',sans-serif;cursor:pointer;color:#16182C}
+.tb-add .acts{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.tb-add .acts button{border:2px solid #16182C;background:none;border-radius:10px;font:800 15px 'Plus Jakarta Sans',sans-serif;padding:9px 16px;cursor:pointer;color:#16182C}
+.tb-add .acts .go{background:#C8102E;border-color:#C8102E;color:#fff}
+.tb-add .err{color:#C8102E;font-weight:700;font-size:14px;min-height:1.2em;margin:8px 0 0}
 
 /* ---------- shared bits for later games ---------- */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -918,7 +955,7 @@ svg.argand .preview{stroke-dasharray:8 6;fill-opacity:.45}
 <main id="app"></main>
 <footer class="scoreboard" id="scoreboard" aria-label="Team scores"></footer>
 <div class="pod-ov" id="podDlg" hidden><div class="pod-beams" aria-hidden="true"><i></i><i></i></div><canvas class="pod-fx" id="podFx" aria-hidden="true"></canvas><div class="pod-string" id="podString" aria-hidden="true"></div><div class="pod-box" role="dialog" aria-modal="true" aria-labelledby="podTitle" id="podBox"></div></div>
-<div class="lb-ov" id="lbDlg" hidden role="dialog" aria-modal="true" aria-label="Leaderboard"><div class="lb-head"><h2>Leaderboard</h2><span id="lbSub"></span></div><div class="lb-stage" id="lbStage"></div><div class="lb-foot"><span class="lb-msg">L or Esc to close</span><button type="button" id="lbEdit" aria-pressed="false">Edit scores</button><button type="button" id="lbReplay">Replay</button><button type="button" id="lbClose">Close</button></div></div>
+<div class="tb-ov" id="lbDlg" hidden role="dialog" aria-modal="true" aria-label="Leaderboard"><div class="tb-head"><h2>Leader<em>board</em></h2><span class="sub" id="lbSub"></span><div class="tb-tabs" role="group" aria-label="View"><button type="button" data-view="table" aria-pressed="true">Table</button><button type="button" data-view="rounds" aria-pressed="false">Rounds</button></div></div><div class="tb-stage" id="lbStage"></div><div class="tb-foot"><span class="msg" id="lbMsg">L or Esc to close</span><button type="button" class="go" id="lbAdd">+ Add a round</button><button type="button" id="lbEdit" aria-pressed="false">Quick +/−</button><button type="button" id="lbReplay">Replay</button><button type="button" id="lbClose">Close</button></div><div class="tb-add" id="lbAddDlg" hidden></div></div>
 <div class="ldlg" id="teamDlg" hidden><div class="ldlg-box" role="dialog" aria-modal="true" aria-labelledby="tdTitle" id="teamBox"></div></div>
 <div class="ldlg" id="liveDlg" hidden><div class="ldlg-box" role="dialog" aria-modal="true" aria-labelledby="ldTitle" id="liveBox"></div></div>
 
@@ -1142,7 +1179,7 @@ function renderScoreboard() {
     </div>`).join("") + `
     <div class="sb-tools">
       <div class="row">Teams <button type="button" id="tMinus" aria-label="Fewer teams">−</button><span>${teams.length}</span><button type="button" id="tPlus" aria-label="More teams">+</button></div>
-      <div class="row"><button type="button" id="tReset">${resetArmed ? "Click again to reset" : "Reset scores"}</button><button type="button" id="tHide" title="Play as a whole class. Scores are kept.">Hide teams</button></div>
+      <div class="row"><button type="button" id="tRound" title="Name a round and type each team's points">+ Round</button><button type="button" id="tReset">${resetArmed ? "Click again to reset" : "Reset scores"}</button><button type="button" id="tHide" title="Play as a whole class. Scores are kept.">Hide teams</button></div>
     </div>`;
 }
 function award(i, pts) {
@@ -1185,13 +1222,14 @@ $("#scoreboard").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.edit != null) { editScore(b); return; }
   if (b.dataset.pm) { award(+b.dataset.i, +b.dataset.pm); return; }
+  if (b.id === "tRound") { lbOpen("add"); return; }
   if (onlineOn) return onlineBoardClick(b);
   if (b.id === "tHide" || b.id === "tShow") { teamMode = offlineTeamMode = b.id === "tShow"; store.set("teamMode", teamMode); renderScoreboard(); rerender(); return; }
   if (b.id === "tMinus" && teams.length > 2) { teams.pop(); saveTeams(); renderScoreboard(); rerender(); }
   if (b.id === "tPlus" && teams.length < 6) { teams.push({name: "Team " + (teams.length + 1), score: 0}); saveTeams(); renderScoreboard(); rerender(); }
   if (b.id === "tReset") {
     if (!resetArmed) { resetArmed = true; renderScoreboard(); const t = setTimeout(() => { resetArmed = false; renderScoreboard(); }, 3000); return; }
-    resetArmed = false; teams.forEach(t => t.score = 0); saveTeams(); renderScoreboard();
+    resetArmed = false; teams.forEach(t => t.score = 0); saveTeams(); roundsClear(); renderScoreboard();
   }
 });
 
@@ -1236,7 +1274,7 @@ function renderOnlineBoard(sb) {
   const P = liveSess.players, ids = Object.keys(P), T = online.group === "teams";
   const tools = `<div class="sb-tools">
       <div class="row oseg" role="group" aria-label="Score by"><button type="button" data-og="players" aria-pressed="${!T}">Players</button><button type="button" data-og="teams" aria-pressed="${T}">Teams</button></div>
-      <div class="row">${T ? `<button type="button" id="oMinus" aria-label="Fewer teams">−</button><span>${online.teams.length}</span><button type="button" id="oPlus" aria-label="More teams">+</button><button type="button" id="oArrange">Arrange</button>` : `<span class="sb-more" id="oMore"></span>`}<button type="button" id="oReset">${resetArmed ? "Click again" : "Reset points"}</button></div>
+      <div class="row">${T ? `<button type="button" id="oMinus" aria-label="Fewer teams">−</button><span>${online.teams.length}</span><button type="button" id="oPlus" aria-label="More teams">+</button><button type="button" id="oArrange">Arrange</button><button type="button" id="tRound" title="Name a round and type each team's points">+ Round</button>` : `<span class="sb-more" id="oMore"></span>`}<button type="button" id="oReset">${resetArmed ? "Click again" : "Reset points"}</button></div>
     </div>`;
   let body;
   if (!ids.length) body = `<div class="sb-off"><span><b>Online.</b> Nobody's joined yet. The code is <b>${esc(liveSess.code || "")}</b>.</span></div>`;
@@ -1274,7 +1312,7 @@ function onlineBoardClick(b) {
   if (b.id === "oArrange") teamDlgOpen();
   if (b.id === "oReset") {
     if (!resetArmed) { resetArmed = true; renderScoreboard(); setTimeout(() => { resetArmed = false; renderScoreboard(); }, 3000); return; }
-    resetArmed = false; online.teams.forEach(t => t.score = 0); saveOnline();
+    resetArmed = false; online.teams.forEach(t => t.score = 0); saveOnline(); roundsClear();
     Object.keys(liveSess.players).forEach(id => { liveSess.points[id] = 0; if (window.Live) Live.host.setScore(id, 0); });
     renderScoreboard(); rerender();
   }
@@ -1515,7 +1553,8 @@ function podTransfer() {
   const L = pod.list, d = pod.delta, ov = $("#podDlg"), snd = (n, ...a) => { if (pod.snd) pod.snd(n, ...a); };
   const before = teams.map((t, i) => t.score - (d[i] || 0)), after = before.slice();
   L.forEach(x => after[x.i] = before[x.i] + x.pts);
-  L.forEach(x => { const ch = x.pts - (d[x.i] || 0); if (ch) award(x.i, ch); });     // the real scoreboard: round points swapped for podium points
+  L.forEach(x => { const ch = x.pts - (d[x.i] || 0); if (ch) award(x.i, ch); });
+  try { const g = typeof GAMES !== "undefined" && GAMES[current]; const P = {}; L.forEach(x => P["t" + x.i] = x.pts); roundsLog(g ? g.title : "Game", P); } catch (_) {}     // the real scoreboard: round points swapped for podium points
   renderScoreboard(); roundStart(current);
   const r0 = podRank(before), r1 = podRank(after);
   const order0 = teams.map((_, i) => i).sort((a, b) => before[b] - before[a] || a - b);
@@ -1589,15 +1628,26 @@ document.addEventListener("keydown", e => {
 /* the old name, kept for the topbar button and the leave-the-game hook */
 function podOpen(after) { podiumShow(after ? {onExit: after, onAgain: () => {}} : {}); }
 $("#podBtn").addEventListener("click", () => podOpen());
-/* ---------- broadcast leaderboard ----------
-   Full screen, built for sharing to a screen: one bar per team (or per player when playing online without teams),
-   ranked. Rows slide past each other whenever a score changes, with ▲ chips for who climbed. Opening it replays from
-   what was last shown (the first time, from zero), so each reveal is a little show. Edit scores adds +/- buttons. */
-const lb = {open: false, rows: {}, pos: {}, val: {}, edit: false, seen: store.get("lbSeen", {}), t: 0};
+/* ---------- leaderboard ----------
+   Full screen, for the projector or a shared screen, at any time (lobby included): one slanted bar per team (or per
+   player when playing online without teams). Rows overtake each other as scores change. Opening it replays from what
+   was last shown, so each reveal is a little show. Add a round takes a named round's points (Music round, Best team
+   name...) for every team at once; every round is kept in a log so the Rounds view can break the totals down.
+   The log: store "rounds:offline" / "rounds:online" = [{name, pts: {key: n}}]. Points that came another way (the
+   scoreboard's + and −) show in an Other column, so the columns always add up to the total. */
+const lb = {open: false, rows: {}, pos: {}, val: {}, edit: false, view: "table", seen: store.get("lbSeen", {}), t: 0};
+const roundsKey = () => "rounds:" + (onlineOn ? "online" : "offline");
+const roundsGet = () => { const r = store.get(roundsKey(), []); return Array.isArray(r) ? r : []; };
+function roundsLog(name, pts) {
+  const p = {}; Object.keys(pts).forEach(k => { if (pts[k]) p[k] = pts[k]; });
+  if (!Object.keys(p).length) return;
+  const r = roundsGet(); r.push({name: String(name || "Round " + (r.length + 1)).slice(0, 30), pts: p}); store.set(roundsKey(), r);
+}
+function roundsClear() { store.set(roundsKey(), []); }
 function lbEntries() {
   if (onlineOn && online.group === "players") {
-    const P = liveSess.players, ids = Object.keys(P);
-    return ids.map((id, k) => ({key: "p" + id, name: P[id].name || "?", score: livePts(id), color: TC_HEX[hashStr(id) % TC_HEX.length], add: d => awardPlayer(id, d)}));
+    const P = liveSess.players;
+    return Object.keys(P).map(id => ({key: "p" + id, name: P[id].name || "?", score: livePts(id), color: TC_HEX[hashStr(id) % TC_HEX.length], add: d => awardPlayer(id, d)}));
   }
   if (!teamMode) return [];
   return teams.map((t, i) => ({key: "t" + i, name: t.name, score: t.score, color: TC_HEX[i % 6], add: d => award(i, d)}));
@@ -1605,87 +1655,143 @@ function lbEntries() {
 function lbSorted(list) { return list.map((e, k) => ({e, k})).sort((a, b) => b.e.score - a.e.score || a.k - b.k).map(x => x.e); }
 function lbBtnRender() { const b = $("#lbBtn"); if (b) b.hidden = lbEntries().length < 2; }
 function lbCount(el, from, to, ms) {
-  cancelAnimationFrame(el._raf); const t0 = performance.now();
+  cancelAnimationFrame(el._raf);
   if (from === to || podCalm()) { el.textContent = minus(to); return; }
   el.classList.remove("tick"); void el.offsetWidth; el.classList.add("tick");
-  const f = t => { const p = Math.min(1, (t - t0) / ms); el.textContent = minus(Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3)))); if (p < 1) el._raf = requestAnimationFrame(f); else el.textContent = minus(to); };
+  const t0 = performance.now(), f = t => { const p = Math.min(1, (t - t0) / ms); el.textContent = minus(Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3)))); if (p < 1) el._raf = requestAnimationFrame(f); };
   el._raf = requestAnimationFrame(f);
 }
-/* Bring the rows to the current scores. `from` (optional) = scores to start from, placed instantly first. */
+function lbSub() {
+  const n = roundsGet().length, P = onlineOn && online.group === "players";
+  $("#lbSub").textContent = (P ? "Players" : "Teams") + (n ? ` · after ${n} round${n === 1 ? "" : "s"}` : "");
+}
+/* Bring the bars to the current scores. */
 function lbUpdate(opts = {}) {
   if (!lb.open) return;
-  const stage = $("#lbStage"), all = lbEntries(), sorted = lbSorted(all), LIMIT = 12, shown = sorted.slice(0, LIMIT);
-  $("#lbSub").textContent = onlineOn && online.group === "players" ? "Players" : (all.length ? "Teams" : "");
-  stage.querySelector(".lb-empty")?.remove();
-  if (!shown.length) { Object.values(lb.rows).forEach(r => r.remove()); lb.rows = {}; stage.insertAdjacentHTML("beforeend", `<div class="lb-empty">${onlineOn && online.group === "players" ? "Nobody has joined yet." : "Team scores are hidden. Show teams on the scoreboard to use the leaderboard."}</div>`); return; }
-  const n = shown.length, H = stage.clientHeight, gap = Math.max(10, Math.min(22, H * 0.025)), rh = Math.max(34, Math.min(120, (H - (n - 1) * gap) / n)), pitch = rh + gap;
-  const total = n * rh + (n - 1) * gap, off = Math.max(0, (H - total) / 2);
+  lbSub();
+  if (lb.view === "rounds") return lbRounds();
+  const stage = $("#lbStage"), all = opts.entries || lbEntries(), sorted = lbSorted(all), shown = sorted.slice(0, 12);
+  stage.querySelector(".tb-empty")?.remove(); stage.querySelector(".tb-rounds")?.remove();
+  if (!shown.length) { Object.values(lb.rows).forEach(r => r.remove()); lb.rows = {}; lb.pos = {}; stage.insertAdjacentHTML("beforeend", `<div class="tb-empty">${onlineOn && online.group === "players" ? "Nobody has joined yet." : "Team scores are hidden. Show teams on the scoreboard to use the leaderboard."}</div>`); return; }
+  const n = shown.length, H = stage.clientHeight, gap = Math.max(8, Math.min(20, H * 0.024)), rh = Math.max(30, Math.min(110, (H - (n - 1) * gap) / n));
+  const off = Math.max(0, (H - (n * rh + (n - 1) * gap)) / 2);
   stage.style.setProperty("--rh", rh + "px");
   const keys = new Set(shown.map(e => e.key));
   Object.keys(lb.rows).forEach(k => { if (!keys.has(k)) { lb.rows[k].remove(); delete lb.rows[k]; delete lb.pos[k]; delete lb.val[k]; } });
-  const fresh = [];
-  shown.forEach(e => {
-    if (lb.rows[e.key]) return;
-    const r = document.createElement("div"); r.className = "lb-row"; r.dataset.k = e.key;
-    r.innerHTML = `<em class="rk"></em><b class="nm"></b><div class="bar"><i></i></div><strong>0</strong><span class="crown" aria-hidden="true">👑</span><div class="ed"><button type="button" data-d="-1" aria-label="Minus 1">−1</button><button type="button" data-d="1">+1</button><button type="button" data-d="5">+5</button><button type="button" data-d="10">+10</button></div>`;
-    stage.appendChild(r); lb.rows[e.key] = r; fresh.push(e);
-  });
-  const startFrom = opts.from || {};
-  const max = Math.max(1, ...shown.map(e => e.score));
-  /* where each row should sit, by rank */
-  const rankOf = {}; shown.forEach(e => rankOf[e.key] = 1 + sorted.filter(x => x.score > e.score).length);
+  const max = Math.max(1, ...shown.map(e => e.score)), W = 86;     // the longest bar fills 86%, leaving room for its number
   shown.forEach((e, idx) => {
-    const r = lb.rows[e.key], isNew = fresh.includes(e);
+    let r = lb.rows[e.key], isNew = !r;
+    if (isNew) {
+      r = document.createElement("div"); r.className = "tb-row"; r.dataset.k = e.key;
+      r.innerHTML = `<div class="rk"><span></span></div><div class="track"><div class="tb-bar"></div><b class="nm"></b><strong>0</strong></div><div class="ed"><button type="button" data-d="-1" aria-label="Take a point">−1</button><button type="button" data-d="1">+1</button><button type="button" data-d="5">+5</button></div>`;
+      stage.appendChild(r); lb.rows[e.key] = r; lb.val[e.key] = 0;
+    }
+    const y = off + idx * (rh + gap), was = lb.pos[e.key];
     r.style.setProperty("--c", e.color); r.style.height = rh + "px";
-    r.querySelector(".nm").textContent = e.name;
-    r.querySelector(".ed").dataset.k = e.key;
-    const y = off + idx * pitch, was = lb.pos[e.key];
-    if (isNew) { r.style.transition = "none"; r.style.transform = `translateY(${y}px)`; void r.offsetWidth; r.style.transition = ""; lb.val[e.key] = 0; }
+    if (isNew) { r.style.transition = "none"; r.style.transform = `translateY(${y}px)`; void r.offsetWidth; r.style.transition = ""; }
     else r.style.transform = `translateY(${y}px)`;
-    if (was != null && was > idx) {
+    if (was != null && was > idx && !opts.quiet) {
       const mv = document.createElement("span"); mv.className = "mv"; mv.textContent = "▲ " + (was - idx); r.appendChild(mv);
       r.classList.add("rise"); setTimeout(() => { mv.remove(); r.classList.remove("rise"); }, 2600);
-    } else if (was != null && was < idx && !opts.quiet) {
-      /* sank: no chip, but the row just slides down */
     }
     lb.pos[e.key] = idx;
-    const rk = r.querySelector(".rk"), rank = rankOf[e.key], tie = sorted.filter(x => x.score === e.score).length > 1;
-    rk.textContent = (tie && e.score > 0 ? "=" : "") + ordinal(rank);
-    const leadRow = rank === 1 && e.score > 0 && sorted.filter(x => x.score === e.score).length === 1;
-    r.classList.toggle("lead", leadRow); r.setAttribute("aria-label", `${ordinal(rank)}: ${e.name}, ${e.score}`);
-    r.querySelector(".bar i").style.width = (100 * Math.max(0, e.score) / max).toFixed(1) + "%";
+    const rank = 1 + sorted.filter(x => x.score > e.score).length, tie = sorted.filter(x => x.score === e.score).length > 1;
+    r.querySelector(".rk span").textContent = (tie ? "=" : "") + rank;
+    r.classList.toggle("lead", rank === 1 && !tie && e.score > 0);
+    r.setAttribute("aria-label", `${ordinal(rank)}: ${e.name}, ${e.score}`);
+    const w = (Math.max(0.3, Math.max(0, e.score) / max) * W).toFixed(1) + "%";
+    r.querySelector(".tb-bar").style.width = w; r.querySelector("strong").style.left = w;
+    const nm = r.querySelector(".nm"); nm.textContent = e.name; nm.style.maxWidth = `calc(${w} - 24px)`;
+    const gain = e.score - (lb.val[e.key] || 0);
+    if (gain > 0 && !isNew && !opts.quiet && !opts.replay && !podCalm()) { const p = document.createElement("i"); p.className = "plus"; p.textContent = "+" + gain; p.style.left = `calc(${w} + 3.2em)`; r.querySelector(".track").appendChild(p); setTimeout(() => p.remove(), 1600); }
     lbCount(r.querySelector("strong"), lb.val[e.key] || 0, e.score, 900); lb.val[e.key] = e.score;
   });
-  lb.seen = {}; sorted.forEach(e => lb.seen[e.key] = e.score); store.set("lbSeen", lb.seen);
+  if (!opts.quiet) { lb.seen = {}; sorted.forEach(e => lb.seen[e.key] = e.score); store.set("lbSeen", lb.seen); }
 }
-function lbPlay() {            // start from what was last seen, then move to now
-  const stage = $("#lbStage"); Object.values(lb.rows).forEach(r => r.remove()); lb.rows = {}; lb.pos = {}; lb.val = {};
-  const all = lbEntries(), sorted = lbSorted(all), seen = lb.seen, saved = {...seen};
-  /* place rows using the old scores */
-  const old = all.map(e => ({...e, score: saved[e.key] != null ? saved[e.key] : 0}));
-  const real = lbEntries; lbEntries = () => old;
-  lbUpdate({quiet: true});
-  lbEntries = real;
-  clearTimeout(lb.t); lb.t = setTimeout(() => lbUpdate(), podCalm() ? 0 : 900);
+/* The Rounds view: a row per team (in rank order), a column per round, then Other (if any) and the total. */
+function lbRounds() {
+  const stage = $("#lbStage"); Object.values(lb.rows).forEach(r => r.remove()); lb.rows = {}; lb.pos = {};
+  stage.querySelector(".tb-empty")?.remove(); stage.querySelector(".tb-rounds")?.remove();
+  const sorted = lbSorted(lbEntries()), R = roundsGet();
+  const other = {}; sorted.forEach(e => other[e.key] = e.score - R.reduce((s, r) => s + (r.pts[e.key] || 0), 0));
+  const anyOther = sorted.some(e => other[e.key]);
+  const cell = v => `<td class="${v ? "" : "z"}">${v ? minus(v) : "–"}</td>`;
+  stage.insertAdjacentHTML("beforeend", `<div class="tb-rounds"><table><tr><th>${onlineOn && online.group === "players" ? "Player" : "Team"}</th>${R.map(r => `<th>${esc(r.name)}</th>`).join("")}${anyOther ? "<th>Other</th>" : ""}<th class="tot">Total</th></tr>
+    ${sorted.map(e => `<tr style="--c:${e.color}"><td>${esc(e.name)}</td>${R.map(r => cell(r.pts[e.key] || 0)).join("")}${anyOther ? cell(other[e.key]) : ""}<td class="tot">${minus(e.score)}</td></tr>`).join("")}</table>
+    ${R.length ? `<p class="none"><button type="button" class="linkbtn" id="lbUndo">Undo the last round (${esc(R[R.length - 1].name)})</button></p>` : `<p class="none">No rounds yet. Rounds from Add a round and from game podiums appear here.</p>`}</div>`);
 }
-function lbOpen() {
+function lbView(v) {
+  lb.view = v; document.querySelectorAll("#lbDlg [data-view]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === v)));
+  $("#lbEdit").hidden = $("#lbReplay").hidden = v !== "table";
+  if (v === "table") lbPlay(); else lbUpdate();
+}
+function lbPlay() {            // place the bars at what was last seen, then move to now
+  Object.values(lb.rows).forEach(r => r.remove()); lb.rows = {}; lb.pos = {}; lb.val = {};
+  const seen = {...lb.seen};
+  lbUpdate({quiet: true, entries: lbEntries().map(e => ({...e, score: seen[e.key] != null ? seen[e.key] : 0}))});
+  clearTimeout(lb.t); lb.t = setTimeout(() => lbUpdate({replay: true}), podCalm() ? 0 : 900);
+}
+function lbOpen(view) {
   lb.open = true; const ov = $("#lbDlg"); ov.hidden = false; ov.classList.toggle("nomo", podCalm());
   lb.edit = false; ov.classList.remove("edit"); $("#lbEdit").setAttribute("aria-pressed", "false");
-  requestAnimationFrame(() => { lbPlay(); $("#lbClose").focus({preventScroll: true}); });
+  requestAnimationFrame(() => { lbView(view === "rounds" ? "rounds" : "table"); if (view !== "add") $("#lbClose").focus({preventScroll: true}); else addOpen(); });
 }
-function lbClose() { lb.open = false; clearTimeout(lb.t); $("#lbDlg").hidden = true; const b = $("#lbBtn"); if (b) b.focus({preventScroll: true}); }
-$("#lbBtn").addEventListener("click", lbOpen);
+function lbClose() { addClose(); lb.open = false; clearTimeout(lb.t); $("#lbDlg").hidden = true; const b = $("#lbBtn"); if (b && !b.hidden) b.focus({preventScroll: true}); }
+/* Add a round: a name and each team's points, added together so the bars race. */
+const ROUND_CHIPS = ["Music round", "Picture round", "Rebus round", "General knowledge", "Best team name", "Bonus"];
+function addOpen() {
+  const E = lbEntries(), d = $("#lbAddDlg"); if (!E.length) return;
+  const n = roundsGet().length + 1;
+  d.innerHTML = `<form id="lbAddForm" autocomplete="off"><h3>Add a round</h3>
+    <label class="nm" for="lbRName">Round name</label><input id="lbRName" maxlength="30" placeholder="Round ${n}">
+    <div class="chips">${ROUND_CHIPS.map(c => `<button type="button" data-chip="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+    <label class="nm">Points this round</label>
+    <div class="teams">${E.map(e => `<div class="tr" style="--c:${e.color}"><b>${esc(e.name)}</b><button type="button" data-step="-1" data-k="${e.key}" aria-label="One less for ${esc(e.name)}">−</button><input data-k="${e.key}" inputmode="numeric" placeholder="0" aria-label="Points for ${esc(e.name)}"><button type="button" data-step="1" data-k="${e.key}" aria-label="One more for ${esc(e.name)}">+</button></div>`).join("")}</div>
+    <p class="err" id="lbAddErr"></p>
+    <div class="acts"><button type="button" id="lbAddCancel">Cancel</button><button type="submit" class="go">Add to the leaderboard</button></div></form>`;
+  d.hidden = false; $("#lbRName").focus();
+}
+function addClose() { const d = $("#lbAddDlg"); d.hidden = true; d.innerHTML = ""; }
+function addSave() {
+  const name = $("#lbRName").value.trim() || $("#lbRName").placeholder, pts = {}; let bad = false;
+  document.querySelectorAll("#lbAddDlg input[data-k]").forEach(inp => { const v = inp.value.trim().replace(/−/g, "-"); if (!v) return; if (!/^[+-]?\d{1,4}$/.test(v)) bad = true; else pts[inp.dataset.k] = +v; });
+  if (bad) { $("#lbAddErr").textContent = "Points must be whole numbers."; return; }
+  if (!Object.values(pts).some(Boolean)) { $("#lbAddErr").textContent = "Type at least one team's points."; return; }
+  addClose(); if (lb.view !== "table") lbView("table");
+  roundsLog(name, pts);
+  const E = lbEntries();
+  setTimeout(() => { E.forEach(e => { if (pts[e.key]) e.add(pts[e.key]); }); lbUpdate(); $("#lbMsg").textContent = `${name} added.`; }, 350);
+}
+function roundsUndo() {
+  const R = roundsGet(), last = R.pop(); if (!last) return;
+  store.set(roundsKey(), R);
+  lbEntries().forEach(e => { if (last.pts[e.key]) e.add(-last.pts[e.key]); });
+  $("#lbMsg").textContent = `${last.name} taken off.`; lbUpdate();
+}
+$("#lbBtn").addEventListener("click", () => lbOpen());
 $("#lbClose").addEventListener("click", lbClose);
 $("#lbReplay").addEventListener("click", () => { lb.seen = {}; lbPlay(); });
+$("#lbAdd").addEventListener("click", addOpen);
 $("#lbEdit").addEventListener("click", () => { lb.edit = !lb.edit; $("#lbDlg").classList.toggle("edit", lb.edit); $("#lbEdit").setAttribute("aria-pressed", String(lb.edit)); });
-$("#lbStage").addEventListener("click", e => {
-  const b = e.target.closest(".ed button"); if (!b) return;
-  const row = b.closest(".lb-row"), ent = lbEntries().find(x => x.key === row.dataset.k); if (ent) ent.add(+b.dataset.d);
+$("#lbDlg").addEventListener("click", e => {
+  const v = e.target.closest("[data-view]"); if (v) return lbView(v.dataset.view);
+  if (e.target.closest("#lbUndo")) return roundsUndo();
+  if (e.target.closest("#lbAddCancel")) return addClose();
+  const chip = e.target.closest("[data-chip]"); if (chip) { $("#lbRName").value = chip.dataset.chip; return; }
+  const st = e.target.closest("[data-step]"); if (st) { const inp = $(`#lbAddDlg input[data-k="${st.dataset.k}"]`); inp.value = (parseInt(inp.value, 10) || 0) + +st.dataset.step || ""; return; }
+  const b = e.target.closest(".ed button"); if (b) { const ent = lbEntries().find(x => x.key === b.closest(".tb-row").dataset.k); if (ent) ent.add(+b.dataset.d); }
 });
-window.addEventListener("resize", () => { if (lb.open) lbUpdate(); });
+$("#lbDlg").addEventListener("submit", e => { e.preventDefault(); addSave(); });
+window.addEventListener("resize", () => { if (lb.open && lb.view === "table") lbUpdate({quiet: true}); });
 document.addEventListener("keydown", e => {
+  if (lb.open) {
+    if (!$("#lbAddDlg").hidden) { if (e.key === "Escape") { e.stopPropagation(); addClose(); } else e.stopPropagation(); return; }
+    if (e.target.closest && e.target.closest("input,textarea,select")) return;
+    if (e.key === "Escape" || e.key.toLowerCase() === "l") { e.stopPropagation(); e.preventDefault(); lbClose(); }
+    else e.stopPropagation();          // the game behind doesn't get keys while the leaderboard is up
+    return;
+  }
   if (e.target.closest && e.target.closest("input,textarea,select")) return;
-  if (lb.open) { if (e.key === "Escape" || e.key.toLowerCase() === "l") { e.stopPropagation(); e.preventDefault(); lbClose(); } return; }
   if (e.key.toLowerCase() === "l" && !e.ctrlKey && !e.metaKey && !e.altKey && $("#podDlg").hidden && $("#liveDlg").hidden && !(window.GridSettings && GridSettings.isOpen) && !$("#lbBtn").hidden) { e.stopPropagation(); lbOpen(); }
 }, true);
 
