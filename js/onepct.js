@@ -380,7 +380,7 @@
           <div class="op-field"><span>Time per question</span>${seg("time", TIMES.map(t => [t, t + " s"]), C.time)}</div>
           <div class="op-field"><span>One pass each</span>${seg("passes", [["true", "On"], ["false", "Off"]], C.passes)}</div>
         </div>
-        <p class="op-rules">In the club: <b>1 point</b> a question to the 60%, <b>2</b> to the 30%, <b>3</b> to the 5% and <b>10 for the 1%</b>. In the crowd: 1 for each right answer. Afterwards ${teamsOn ? "the teams go on the podium" : "everyone's points ÷ 5 go on the scoreboard"}.</p>
+        <p class="op-rules">${teamsOn ? "Teams go on the podium afterwards." : "Everyone's points ÷ 5 go on the scoreboard afterwards."}</p>
         <div class="op-foot"><span class="who">${who}</span><button type="button" class="op-link" id="ofSound">Sound check</button><button type="button" class="op-btn" id="ofStart" ${canStart() ? "" : "disabled"}>Start ${esc(set().title)}${KC("Space")}</button></div>
       </div>
     </div></section>`;
