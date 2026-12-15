@@ -653,6 +653,16 @@ svg.plot text{fill:var(--muted);font-family:var(--body);font-size:12px}
 .op-boxart .l u{display:block;width:.15em;height:.15em;border-radius:50%;background:#fff;box-shadow:0 0 .4em #FFC845}
 .op-boxart .l em{font-style:normal;background:linear-gradient(#FFF6D0,#FFD86B 40%,#FFC845 60%,#B97C0C);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 .2em #FFC84599)}
 .op-boxart .t{position:relative;font-size:clamp(9px,.8vw,12px);font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:#FFF1C2}
+.ah-boxart{background:radial-gradient(ellipse 80% 70% at 50% 0%,#1F5A47,#0B261F 72%);overflow:hidden;gap:2cqh;padding-bottom:11cqh}
+.art.boxed:has(.ah-boxart){container-type:size}
+.ah-boxart::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 46px,rgba(0,0,0,.16) 46px 47px,rgba(255,255,255,.03) 47px 48px)}
+.ah-boxart::after{content:"";position:absolute;left:0;right:0;bottom:0;height:11%;background:linear-gradient(#3A2414,#22150B);border-top:3px solid #A57A2C}
+.ah-boxart .g{position:relative;height:30cqh;width:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4));transform-origin:80% 90%}
+.gcard:hover .ah-boxart .g{animation:ahBoxTap .5s ease}
+@keyframes ahBoxTap{40%{transform:rotate(-14deg)}70%{transform:rotate(3deg)}}
+.ah-boxart .l{position:relative;font-family:'Fraunces',serif;font-weight:700;font-size:min(9.5cqw,24cqh);letter-spacing:.04em;color:#D9AA52;line-height:1;text-shadow:0 3px 14px rgba(0,0,0,.5);white-space:nowrap}
+.ah-boxart .t{position:relative;font-family:'Fraunces',serif;font-weight:600;font-size:min(5.2cqw,13cqh);color:#F6EEDC}
+@media (prefers-reduced-motion:reduce){.gcard:hover .ah-boxart .g{animation:none}}
 .tl-boxart .s{position:relative;width:72%}
 .tl-boxart .s .tls{width:100%;height:auto}
 .tl-boxart .l{font-family:'Monoton',sans-serif;font-size:clamp(17px,1.75vw,27px);color:#FFE08A;letter-spacing:.06em;text-shadow:0 0 10px rgba(255,200,80,.6);white-space:nowrap}
@@ -3553,6 +3563,7 @@ const CHEV_L = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 
 /* Games with their own look show it on their card: box art instead of an icon. */
 const BOXART = {
+  auction: () => `<div class="boxart ah-boxart"><svg class="g" viewBox="0 0 120 120" aria-hidden="true"><g transform="rotate(-32 60 54)"><rect x="22" y="14" width="56" height="34" rx="9" fill="#D9AA52"/><rect x="16" y="20" width="10" height="22" rx="4" fill="#A57A2C"/><rect x="74" y="20" width="10" height="22" rx="4" fill="#A57A2C"/><rect x="46" y="46" width="9" height="62" rx="4.5" fill="#D9AA52"/></g><rect x="62" y="100" width="52" height="12" rx="6" fill="#A57A2C"/></svg><span class="l">AUCTION HOUSE</span><span class="t">What\u2019s it really worth?</span></div>`,
   tenlights: () => `<div class="boxart tl-boxart"><div class="s">${window.TLString ? TLString.svg({w: 300, h: 54, n: 10, swags: 2, size: 18, top: 3, sag: 8, pad: 16, cls: "twinkle", id: "tlBox", rope: 1.6}) : ""}</div><span class="l">TEN LIGHTS</span></div>`,
   onepct: () => `<div class="boxart op-boxart"><svg class="r" viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${[3, 2, 1, 0].map(i => `<ellipse cx="200" cy="112" rx="${70 + i * 52}" ry="${35 + i * 26}" class="${i % 2 ? "d" : "s"}"/>`).join("")}<g>${Array.from({length: 40}, (_, i) => { const a = -Math.PI / 2 + i / 40 * Math.PI * 2; return `<circle cx="${(200 + Math.cos(a) * 170).toFixed(1)}" cy="${(112 + Math.sin(a) * 86).toFixed(1)}" r="2.6" style="--i:${i}"/>`; }).join("")}</g></svg><span class="l"><b>100</b><i><u></u><u></u></i><em>1</em></span><span class="t">It all comes down to one</span></div>`,
   hotseat: () => `<div class="boxart hs-boxart"><div class="c" aria-hidden="true"></div><svg viewBox="0 0 160 200" aria-hidden="true"><rect x="30" y="8" width="100" height="92" rx="14" fill="#FFC450"/><rect x="18" y="104" width="124" height="26" rx="10" fill="#E8452C"/><rect x="30" y="130" width="14" height="64" rx="5" fill="#E8452C"/><rect x="116" y="130" width="14" height="64" rx="5" fill="#E8452C"/></svg><span class="l">HOT SEAT</span></div>`,
