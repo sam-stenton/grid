@@ -583,6 +583,8 @@ body.of-on{overflow:hidden}
 .of-alpha .of-note{font-size:clamp(16px,2.4vh,24px)}
 
 .of-quote{padding:clamp(24px,4vh,44px) clamp(30px,4vw,70px);border-radius:20px;background:#FBF8F1;color:#1C1F3A;font:italic 700 clamp(32px,6vh,68px) var(--display);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.of-quote{max-width:min(100%,1150px);box-sizing:border-box;white-space:normal;text-align:center;text-wrap:balance}
+.of-quote.long{font-size:clamp(24px,4.4vh,50px);line-height:1.25}
 
 .of-month{padding:14px 18px;border-radius:18px;background:#FBF8F1;color:#1C1F3A;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .of-month p{margin:0 0 8px;text-align:center;font:800 clamp(18px,2.6vh,26px) var(--display);color:#B23A41}
@@ -634,3 +636,9 @@ body.of-on{overflow:hidden}
 @keyframes ofSq{0%{opacity:0}25%{opacity:1}100%{opacity:.35}}
 @keyframes ofTri{0%{opacity:0}30%{opacity:.55}100%{opacity:.06}}
 
+
+/* bank pictures (Classic pool): drawn as files, so they scale as images */
+.of-imgbox img{height:100%;max-height:56vh;width:auto;max-width:100%;object-fit:contain}
+.of-optimg img{width:100%;height:100%;object-fit:contain}
+.of-board .of-opts.pics .of-optimg{width:clamp(90px,17vh,170px)!important;height:clamp(90px,17vh,170px)!important}
+.of-stage.reveal .of-board .of-opts.pics .of-optimg{width:clamp(60px,10vh,110px)!important;height:clamp(60px,10vh,110px)!important}
