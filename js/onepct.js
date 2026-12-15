@@ -145,7 +145,10 @@
   function board(upto = O.i) {                                     // leaders: teams in team play, otherwise players
     if (teamPlay()) {
       const T = paperTeams() ? G.teams() : onlineTeams(), rows = T.map((t, i) => ({i, name: t.name, pts: 0, club: 0, n: 0}));
-      O.order.forEach(id => { const tm = teamOf(id); if (!tm || !rows[tm.i]) return; const s = state(id, upto); rows[tm.i].pts += s.pts; rows[tm.i].n++; if (s.club) rows[tm.i].club++; });
+      const each = rows.map(() => []);
+      O.order.forEach(id => { const tm = teamOf(id); if (!tm || !rows[tm.i]) return; const s = state(id, upto); each[tm.i].push(s.pts); rows[tm.i].n++; if (s.club) rows[tm.i].club++; });
+      const k = Math.min(...rows.filter(r => r.n).map(r => r.n));   // a smaller team isn't behind: every team counts its best k players
+      rows.forEach(r => { r.counted = Math.min(r.n, k); r.pts = each[r.i].sort((a, b) => b - a).slice(0, k).reduce((a, b) => a + b, 0); });
       return rows.sort((a, b) => b.pts - a.pts);
     }
     return O.order.map(id => ({id, name: nameOf(id), ...state(id, upto)})).sort((a, b) => b.pts - a.pts);
@@ -452,7 +455,7 @@
         <div class="op-ill">${[90, 60, 40, 25, 10, 1].map(p => mini(p + "%", p === 1)).join("")}</div><span class="op-pn">4</span>`,
       R2: `<span class="op-stepn">5</span><h3>Points</h3><p>In the club, a right answer scores more as the % falls. <b>The 1% is worth 10.</b> In the crowd, every right answer scores 1.</p>
         <div class="op-ill">${[["90–60", 1], ["50–30", 2], ["25–5", 3], ["1%", 10]].map(([a, b], i) => `<span class="op-pts">${mini(b, i === 3)}<small>${a}</small></span>`).join("")}</div><span class="op-pn">5</span>`,
-      L3: `<div class="op-bcov"><span class="op-orb"></span><h3>Most points wins</h3><p>${teamPlay() || (phones() && G.online && G.online.group === "teams") ? "Team points add up, and the teams go on the podium." : "The top three go on the podium."} Staying in the club to <b>the 1%</b> is a win in itself.</p></div><span class="op-pn">6</span>`,
+      L3: `<div class="op-bcov"><span class="op-orb"></span><h3>Most points wins</h3><p>${teamPlay() || (phones() && G.online && G.online.group === "teams") ? "Team points add up, counting the same number of players from every team, so a smaller team isn't behind." : "The top three go on the podium."} Staying in the club to <b>the 1%</b> is a win in itself.</p></div><span class="op-pn">6</span>`,
       R3: `<div class="op-bcov ready">${LOGO("bk")}<h3>Ready?</h3><p>${n ? `${who} ${n === 1 ? "is" : "are"} in the club.` : "Everyone starts in the club."}</p><button type="button" class="op-btn" id="opBookGo">${go}${KC("Space")}</button></div><span class="op-pn">7</span>`,
     };
   }
@@ -841,5 +844,5 @@
     else if (O.phase === "end" && O.endStep === 1) toScores();
   }
   function onPlayers() { if (O.phase === "setup" && G && G.isCurrent()) draw(); else if (O.phase === "question") { addLate(); liveBits(); } }
-  window.OnePct = {measured, levelOf: q => levelOf(q, STATS()), stats: STATS, init(api) { G = api; loadCfg(); }, render, leave, onPlayers, _O: O, _state: state, VAL};
+  window.OnePct = {measured, levelOf: q => levelOf(q, STATS()), stats: STATS, init(api) { G = api; loadCfg(); }, render, leave, onPlayers, _O: O, _state: state, _board: board, VAL};
 })();
