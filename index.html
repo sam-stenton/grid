@@ -896,7 +896,9 @@ svg.argand .preview{stroke-dasharray:8 6;fill-opacity:.45}
 .sb-more{font-size:13px;color:var(--muted);font-weight:700}
 .td-cols{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px}
 .td-col{border:2px solid var(--tc);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:120px}
-.td-col h3{margin:0;font-size:20px;color:var(--tc);display:flex;justify-content:space-between}
+.td-col h3{margin:0;font-size:20px;color:var(--tc);display:flex;justify-content:space-between;gap:6px}
+.td-name{font:inherit;color:inherit;border:0;border-bottom:1.5px dashed color-mix(in srgb,var(--tc) 45%,transparent);background:none;padding:0;min-width:0;width:100%}
+.td-name:hover,.td-name:focus{border-bottom-color:var(--tc);outline:none}
 .td-p{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 8px;border-radius:10px;background:var(--paper);font-weight:700;font-size:16px}
 .td-p span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .td-dots{display:flex;gap:4px;flex:0 0 auto}
@@ -1327,13 +1329,21 @@ function teamDlgOpen() { $("#teamDlg").hidden = false; teamDlgRender(); const c 
 function teamDlgClose() { $("#teamDlg").hidden = true; }
 function teamDlgRender() {
   const dlg = $("#teamDlg"); if (!dlg || dlg.hidden) return;
+  if (document.activeElement && document.activeElement.classList.contains("td-name") && dlg.contains(document.activeElement)) return;   // not while a name is being typed
   const P = liveSess.players, n = online.teams.length;
   $("#teamBox").innerHTML = `<div class="ldlg-head"><div><p class="eyebrow">Online · teams</p><h2 id="tdTitle">Arrange teams</h2></div><button type="button" class="btn ghost" id="tdClose">Done</button></div>
     <p class="hint">Tap a colour to move someone to that team. New players join the smallest team. Team points stay with the team when someone moves.</p>
     <div class="td-cols" style="--n:${n}">${online.teams.map((t, i) => { const m = membersOf(i);
-      return `<div class="td-col" style="--tc:${TC[i]}"><h3><span>${esc(t.name)}</span><span>${m.length}</span></h3>${m.map(id => `<div class="td-p"><span>${esc(P[id].name || "?")}</span><span class="td-dots">${online.teams.map((u, j) => j === i ? "" : `<button type="button" style="--tc:${TC[j]}" data-move="${esc(id)}" data-to="${j}" aria-label="Move ${esc(P[id].name || "")} to ${esc(u.name)}" title="${esc(u.name)}"></button>`).join("")}</span></div>`).join("") || `<span class="muted">Nobody yet</span>`}</div>`; }).join("")}</div>
+      return `<div class="td-col" style="--tc:${TC[i]}"><h3><input class="td-name" data-tn="${i}" value="${esc(t.name)}" maxlength="24" aria-label="Name of team ${i + 1}" title="Click to rename"><span>${m.length}</span></h3>${m.map(id => `<div class="td-p"><span>${esc(P[id].name || "?")}</span><span class="td-dots">${online.teams.map((u, j) => j === i ? "" : `<button type="button" style="--tc:${TC[j]}" data-move="${esc(id)}" data-to="${j}" aria-label="Move ${esc(P[id].name || "")} to ${esc(u.name)}" title="${esc(u.name)}"></button>`).join("")}</span></div>`).join("") || `<span class="muted">Nobody yet</span>`}</div>`; }).join("")}</div>
     <div class="controls"><button type="button" class="btn" id="tdShuffle">Shuffle evenly</button></div>`;
 }
+$("#teamDlg").addEventListener("input", e => {
+  const i = e.target.dataset && e.target.dataset.tn; if (i == null || !online.teams[+i]) return;
+  online.teams[+i].name = e.target.value.trim() || "Team " + (+i + 1); saveOnline(); renderScoreboard();
+});
+$("#teamDlg").addEventListener("change", e => { if (e.target.classList.contains("td-name")) { pushTeams(); rerender(); } });
+$("#teamDlg").addEventListener("keydown", e => { if (e.target.classList.contains("td-name")) { e.stopPropagation(); if (e.key === "Enter") e.target.blur(); } });
+$("#teamDlg").addEventListener("focusout", e => { if (e.target.classList.contains("td-name")) setTimeout(teamDlgRender, 0); });
 $("#teamDlg").addEventListener("click", e => {
   if (e.target.id === "teamDlg" || e.target.closest("#tdClose")) return teamDlgClose();
   if (e.target.closest("#tdShuffle")) { shuffleTeams(); renderScoreboard(); return teamDlgRender(); }
