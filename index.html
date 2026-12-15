@@ -20,10 +20,12 @@
 <script src="js/tenlights-sound.js?v=2026-12-08a"></script>
 <script src="js/tenlights.js?v=2026-12-08a"></script>
 <script src="js/onepct-questions.js?v=2026-12-15a"></script>
+<script src="js/onepct-snow.js?v=2026-12-15b"></script>
 <script src="js/onepct-bank.js?v=2026-12-15a"></script>
+<script src="js/onepct-extra.js?v=2026-12-15b"></script>
 <script src="js/onepct-art.js?v=2026-12-15a"></script>
 <script src="js/onepct-music.js?v=2026-12-09a"></script>
-<script src="js/onepct.js?v=2026-12-15a"></script>
+<script src="js/onepct.js?v=2026-12-15b"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect x=%272%27 y=%272%27 width=%2760%27 height=%2760%27 rx=%2718%27 fill=%27%234547C2%27/%3E%3Ccircle cx=%2722%27 cy=%2722%27 r=%276.5%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2742%27 cy=%2742%27 r=%276.5%27 fill=%27%23F5A524%27/%3E%3C/svg%3E">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
@@ -3272,7 +3274,7 @@ const GAMES = {
   quiz:      {title: "Quiz", render: root => window.GridQuiz ? GridQuiz.render(root) : (root.innerHTML = '<p class="hint">The quiz didn\'t load. Refresh the page.</p>'), glyph: "◆", levels: ["a"], doors: ["classroom"], kind: "show", blurb: "Multiple choice on phones. The question goes on the board, phones show four coloured shapes, and the fastest right answers score most. Leaderboard, podium and a summary of who missed what.", time: "10–15 min"},
   hotseat:   {title: "Hot Seat", render: root => window.HotSeat ? HotSeat.render(root) : (root.innerHTML = '<p class="hint">Hot Seat didn\'t load. Refresh the page.</p>'), glyph: "★", levels: ["g", "a", "f"], doors: ["party", "christmas"], kind: "show", blurb: "One player sits with their back to the screen while their team describes the words. Christmas and general word banks, passes, a rule-break warning and as many rounds as you like.", time: "5 min a round"},
   tenlights: {title: "Ten Lights", render: root => window.TenLights ? TenLights.render(root) : (root.innerHTML = '<p class="hint">Ten Lights didn\'t load. Refresh the page.</p>'), glyph: "✦", levels: ["g", "a", "f"], doors: ["party", "christmas"], kind: "show", blurb: "Name all ten answers before the clock runs out. Each light moves your pin along a string of fairy lights, with Surge, Power cut and Call it spaces on the way. Answers are ticked on a phone.", time: "30–45 min"},
-  onepct:    {title: "100:1", render: root => window.OnePct ? OnePct.render(root) : (root.innerHTML = '<p class="hint">100:1 didn\'t load. Refresh the page.</p>'), glyph: "%", levels: ["g", "a", "f"], doors: ["party", "christmas"], kind: "show", blurb: "Fifteen puzzles, from the one 90% of people get right down to the one only 1% can. Get one wrong and you're out of the club, with one pass each. It all comes down to one. Four Christmas sets, played on phones or on paper.", time: "20 min a set"},
+  onepct:    {title: "100:1", render: root => window.OnePct ? OnePct.render(root) : (root.innerHTML = '<p class="hint">100:1 didn\'t load. Refresh the page.</p>'), glyph: "%", levels: ["g", "a", "f"], doors: ["party", "christmas"], kind: "show", blurb: "Fifteen puzzles, from the one 90% of people get right down to the one only 1% can. Get one wrong and you're out of the club, with one pass each. It all comes down to one. Fresh Christmas or classic questions every game, played on phones or on paper.", time: "20 min a set"},
   clues:     {title: "Clue Countdown", render: renderClues, glyph: "5", levels: ["g", "a", "f"], doors: ["classroom"], kind: "show", blurb: "A mystery number, shape or idea with five clues, from hardest to easiest. Buzz in early for five points, but a wrong guess puts you out.", time: "3 min a mystery"},
 };
 const SOON = [

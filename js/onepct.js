@@ -49,11 +49,13 @@
   const saveUsed = u => { try { sessionStorage.setItem("op:used", JSON.stringify([...u])); } catch (e) {} };
   const fresh = (kind = O.cfg.pool) => { const u = usedIds(), by = pool(kind); return Math.min(...LV().map(lv => by[lv].filter(q => !u.has(q.id)).length)); };
   function draw15() {
-    const by = pool(), u = usedIds();
+    const by = pool(), u = usedIds(), tricks = new Set();
     const qs = LV().map(lv => {
       const all = by[lv], left = all.filter(q => !u.has(q.id));
       if (!left.length) all.forEach(q => u.delete(q.id));                         // that level has run dry: start it again
-      const from = left.length ? left : all, q = from[Math.floor(Math.random() * from.length)];
+      const base = left.length ? left : all, other = base.filter(q => !q.trick || !tricks.has(q.trick));
+      const from = other.length ? other : base, q = from[Math.floor(Math.random() * from.length)];   // one question per trick per game
+      if (q.trick) tricks.add(q.trick);
       u.add(q.id); return q;
     });
     saveUsed(u);

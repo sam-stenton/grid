@@ -78,7 +78,9 @@ section.lv>h2 small{font:600 14px "Plus Jakarta Sans",sans-serif;color:var(--mu)
 <div id="notes"><b>My notes</b> <button class="btn" id="copy">Copy</button> <button class="btn" id="clear">Clear</button><pre id="noteText"></pre></div>
 <main id="main"></main>
 <script src="js/onepct-questions.js"></script>
+<script src="js/onepct-snow.js"></script>
 <script src="js/onepct-bank.js"></script>
+<script src="js/onepct-extra.js"></script>
 <script src="js/onepct-art.js"></script>
 <script>
 (function () {
@@ -90,7 +92,7 @@ section.lv>h2 small{font:600 14px "Plus Jakarta Sans",sans-serif;color:var(--mu)
   const levelOf = q => { const m = measured(q); return m == null ? q.lv : LV.reduce((b, lv) => Math.abs(lv - m) < Math.abs(b - m) ? lv : b, LV[0]); };
   const all = [];
   OnePctSets.sets.forEach(s => s.qs.forEach(q => all.push({q, pool: "xmas", from: s.title})));
-  (window.OnePctBank ? OnePctBank.qs : []).forEach(q => all.push({q, pool: "classic", from: "Book " + q.id.replace(/^otf-b(\d+)g(\d+)q0?(\d+)$/, "$1 · game $2 · Q$3")}));
+  (window.OnePctBank ? OnePctBank.qs : []).forEach(q => all.push({q, pool: "classic", from: /^tes-/.test(q.id) ? "Quiz pack · game " + q.id.split("-")[1].slice(1) : "Book " + q.id.replace(/^otf-b(\d+)g(\d+)q0?(\d+)$/, "$1 · game $2 · Q$3")}));
   let notes = read("op:review", {}), pool = "all";
   const optText = o => typeof o === "string" ? o : o.t;
   function card({q, pool: p, from}) {
