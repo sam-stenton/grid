@@ -56,7 +56,7 @@
     if (spec.startsWith("b:")) { const [, c, z] = spec.split(":"); return `<span class="of-bsz ${z}">${bauble(c)}</span>`; }
     return "";
   }
-  const optPic = o => o.pic ? `<span class="of-tile"><img src="${pic(o.pic)}" alt=""></span>` : o.svg ? `<span class="of-optsvg">${icon(o.svg)}</span>` : "";
+  const optPic = o => o.img ? `<span class="of-optsvg of-optimg"><img src="${esc(o.img)}" alt=""></span>` : o.pic ? `<span class="of-tile"><img src="${pic(o.pic)}" alt=""></span>` : o.svg ? `<span class="of-optsvg">${icon(o.svg)}</span>` : "";
 
   /* ---------- puzzle data (checked by tools/check-onepct.js) ---------- */
   const PAIRS = [["red", "gold", "stripe"], ["blue", "silver", "dots"], ["green", "gold", "star"], ["red", "silver", "stripe"], ["gold", "gold", "plain"], ["blue", "silver", "dots"],
@@ -265,6 +265,8 @@
       <line x1="${C[0][0]}" y1="${bar}" x2="${C[3][0]}" y2="${bar}"/><line x1="${feet[0]}" y1="${base}" x2="${feet[3]}" y2="${base}"/></g>
       <rect x="185" y="${base + 3}" width="30" height="38" rx="3" fill="#7A4E2A"/><circle cx="${ax}" cy="${ay}" r="9" fill="${COL.gold}"/></svg></div>`;
   };
+
+  R.img = s => `<div class="of-svgbox of-imgbox"><img src="${esc(s.src)}" alt=""></div>`;
 
   function stim(s, final) {
     if (!s || !R[s.t]) return "";

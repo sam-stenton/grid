@@ -18,11 +18,36 @@
   let G = null;
   const SETS = () => window.OnePctSets ? OnePctSets.sets : [];
   const LV = () => window.OnePctSets ? OnePctSets.LV : [];
+  /* Each game draws one question per level from the chosen pool, skipping ones this laptop has already played
+     (G.store "onepct:used") until that level runs dry. */
+  const POOLS = [["xmas", "Christmas", "Festive puzzles: reindeer, crackers, carols and calendars."],
+    ["classic", "Classic", "Logic, words and pictures in the style of the show."],
+    ["mix", "Mixed", "Both, shuffled together at every level."]];
+  function pool(kind = O.cfg.pool) {
+    const by = {};
+    LV().forEach(lv => by[lv] = []);
+    if (kind !== "classic") SETS().forEach(st => st.qs.forEach(q => { q.id = q.id || st.id + "-" + q.lv; (by[q.lv] = by[q.lv] || []).push(q); }));
+    if (kind !== "xmas" && window.OnePctBank) OnePctBank.qs.forEach(q => (by[q.lv] = by[q.lv] || []).push(q));
+    return by;
+  }
+  const usedIds = () => new Set(G.store.get("onepct:used", []));
+  const fresh = (kind = O.cfg.pool) => { const u = usedIds(), by = pool(kind); return Math.min(...LV().map(lv => by[lv].filter(q => !u.has(q.id)).length)); };
+  function draw15() {
+    const by = pool(), u = usedIds();
+    const qs = LV().map(lv => {
+      const all = by[lv], left = all.filter(q => !u.has(q.id));
+      if (!left.length) all.forEach(q => u.delete(q.id));                         // that level has run dry: start it again
+      const from = left.length ? left : all, q = from[Math.floor(Math.random() * from.length)];
+      u.add(q.id); return q;
+    });
+    G.store.set("onepct:used", [...u]);
+    return {title: (POOLS.find(p => p[0] === O.cfg.pool) || POOLS[0])[1], qs};
+  }
   const VAL = [1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 10];     // a right answer in the club; the crowd always scores 1
   const TIMES = [20, 30, 45, 60];
   const LEVEL_MS = 6200, FINAL_MS = 9800, RISE = 3.2;                              // the gap between rounds; the reveal's drum-roll
   const O = {
-    phase: "title", cfg: {set: 0, mode: "phones", time: 30, passes: true},
+    phase: "title", cfg: {pool: "mix", mode: "phones", time: 30, passes: true}, run: null,
     gameId: "", i: 0, ppl: {}, order: [], marks: {}, answers: [], acc: [], key: "", seen: {}, endsAt: 0,
     tick: null, autoT: null, timers: [], rvAnim: false, waitUntil: 0, tl: null, awarded: null, endArm: 0, root: null, lastHTML: "",
     rules: false, page: 0, bookFresh: false, bookTouched: false, introEl: null, introT: [], endStep: 1, podPip: false, fxDone: "",
@@ -30,7 +55,7 @@
   const esc = s => G.esc(String(s));
   const M = () => window.OnePctMusic || {};
   const music = (k, ...a) => { try { const f = M()[k]; if (f) f(...a); } catch (e) {} };
-  const set = () => SETS()[O.cfg.set] || SETS()[0];
+  const set = () => O.run || {title: "", qs: LV().map(lv => (pool()[lv] || [])[0])};
   const Q = (i = O.i) => set().qs[i];
   const isLast = () => O.i >= set().qs.length - 1;
   const players = () => (G.live && G.live.players) || {};
@@ -46,7 +71,7 @@
   const ptsTxt = n => `${n} ${n === 1 ? "pt" : "pts"}`;
   const later = (ms, fn) => { const t = setTimeout(fn, ms); O.timers.push(t); return t; };
 
-  function loadCfg() { const s = G.store.get("onepct", null); if (s) Object.assign(O.cfg, s); if (!SETS()[O.cfg.set]) O.cfg.set = 0; }
+  function loadCfg() { const s = G.store.get("onepct", null); if (s) Object.assign(O.cfg, s); if (!POOLS.some(p => p[0] === O.cfg.pool)) O.cfg.pool = "mix"; delete O.cfg.set; }
   const saveCfg = () => G.store.set("onepct", O.cfg);
 
   /* ---------- who's playing ---------- */
@@ -151,7 +176,8 @@
     if (q.kind === "num") return a !== "" && Number(String(a).replace(/[, ]/g, "")) === q.ans;
     return [q.ans].concat(q.accept || []).map(norm).includes(norm(a)) || (O.acc[k] || []).includes(norm(a));
   }
-  function showAns(q, a) { if (q.kind === "mc") return q.opts[a] != null ? `${letter(a)} · ${optText(q.opts[a])}` : "?"; return q.kind === "num" ? String(a) : String(a).toUpperCase(); }
+  const mcTxt = (q, a) => optText(q.opts[a]) === letter(a) ? letter(a) : `${letter(a)} · ${optText(q.opts[a])}`;
+  function showAns(q, a) { if (q.kind === "mc") return q.opts[a] != null ? mcTxt(q, a) : "?"; return q.kind === "num" ? String(a) : String(a).toUpperCase(); }
   const answerText = q => q.kind === "mc" ? optText(q.opts[q.ans]) : String(q.ans);
   function markLevel() {                                           // phones: from the answers; paper: everyone right until tapped
     const q = Q(), A = O.answers[O.i] || {};
@@ -172,7 +198,7 @@
     if (phones() && !G.live.code) return G.openLive();
     G.stopOthers && G.stopOthers(); stopTimers(); closeIntro(true);
     O.rules = false; O.gameId = "op" + Date.now().toString(36); O.i = 0; O.answers = []; O.acc = []; O.awarded = null; O.endArm = 0; O.tl = null;
-    O.endStep = 1; O.podPip = false; O.fxDone = "";
+    O.endStep = 1; O.podPip = false; O.fxDone = ""; O.run = draw15();
     snapshot();
     if (phones()) { subscribe(); G.clearGame().catch(() => {}); }
     goLevel();
@@ -362,9 +388,8 @@
   }
   const canStart = () => !phones() || !!(G.live.code && Object.keys(players()).length);
   function vSetup() {
-    const C = O.cfg, P = players(), ids = Object.keys(P), sets = SETS();
+    const C = O.cfg, P = players(), ids = Object.keys(P);
     const seg = (name, opts, cur) => `<div class="op-seg" role="group">${opts.map(([v, l]) => `<button type="button" data-set="${name}" data-v="${v}" class="${String(cur) === String(v) ? "on" : ""}">${l}</button>`).join("")}</div>`;
-    const kinds = s => { const k = {mc: 0, word: 0, num: 0, pic: 0}; s.qs.forEach(q => { k[q.kind]++; if (q.stim || (q.opts && q.opts.some(o => o.pic || o.svg))) k.pic++; }); return `${k.pic} with pictures · ${k.word} words · ${k.num} numbers`; };
     const who = phones() ? (!G.live.code
       ? `<span><b>Phones needed.</b> Go online so players can join.</span><button type="button" class="op-link" id="ofLive">${G.PHONE} Go online</button>`
       : `<span>${ids.length ? `<b>${plural(ids.length, "player")}</b> joined` : "Nobody's joined yet"} · code <b class="mono">${esc(G.live.code)}</b></span><button type="button" class="op-link" id="ofLive">Show the code</button>`)
@@ -374,14 +399,15 @@
       ${bg("read")}
       <div class="op-head"><div class="op-headl">${LOGO("sm")}<span class="op-pill">${EDITION} edition</span></div><button type="button" class="op-link" id="opRules">How to play</button></div>
       <div class="op-card">
-        <div class="op-sets">${sets.map((s, k) => `<button type="button" class="op-set ${k === C.set ? "on" : ""}" data-pick="${k}"><span class="ttl">${esc(s.title)}</span><span class="bl">${esc(s.blurb)}</span><span class="mx">${kinds(s)}</span></button>`).join("")}</div>
+        <div class="op-sets">${POOLS.map(([k, t, b]) => { const by = pool(k), n = LV().reduce((a, lv) => a + by[lv].length, 0), f = fresh(k);
+          return `<button type="button" class="op-set ${k === C.pool ? "on" : ""}" data-pick="${k}"><span class="ttl">${t}</span><span class="bl">${b}</span><span class="mx">${n} questions · ${f ? `${plural(f, "game")} before any repeats` : "all played: repeats from here"}</span></button>`; }).join("")}</div>
         <div class="op-fields">
           <div class="op-field"><span>Answers</span>${seg("mode", [["phones", "On phones"], ["paper", "On paper"]], C.mode)}</div>
           <div class="op-field"><span>Time per question</span>${seg("time", TIMES.map(t => [t, t + " s"]), C.time)}</div>
           <div class="op-field"><span>One pass each</span>${seg("passes", [["true", "On"], ["false", "Off"]], C.passes)}</div>
         </div>
         <p class="op-rules">${teamsOn ? "Teams go on the podium afterwards." : "Everyone's points ÷ 5 go on the scoreboard afterwards."}</p>
-        <div class="op-foot"><span class="who">${who}</span><button type="button" class="op-link" id="ofSound">Sound check</button><button type="button" class="op-btn" id="ofStart" ${canStart() ? "" : "disabled"}>Start ${esc(set().title)}${KC("Space")}</button></div>
+        <div class="op-foot"><span class="who">${who}</span>${usedIds().size ? `<button type="button" class="op-link" id="ofFresh" title="Let every question be drawn again">Reset played questions</button>` : ""}<button type="button" class="op-link" id="ofSound">Sound check</button><button type="button" class="op-btn" id="ofStart" ${canStart() ? "" : "disabled"}>Start${KC("Space")}</button></div>
       </div>
     </div></section>`;
   }
@@ -516,10 +542,10 @@
     if (q.kind !== "mc") return "";
     const rv = O.phase === "reveal", counts = q.opts.map(() => 0), A = O.answers[O.i] || {};
     if (rv) Object.values(A).forEach(a => { if (typeof a === "number" && counts[a] != null) counts[a]++; });
-    const pics = q.opts.some(o => o.pic || o.svg);
+    const pics = q.opts.some(o => o.pic || o.svg || o.img);
     return `<div style="--n:${q.opts.length}" class="of-opts n${q.opts.length} ${pics ? "pics" : ""} ${rv ? "rv" : ""} ${rv && !O.rvAnim ? "fin" : ""}">${q.opts.map((o, k) => {
       const t = optText(o), hl = typeof o === "object" && o.hl;
-      let label = esc(t);
+      let label = typeof o === "object" && o.img && t === letter(k) ? "" : esc(t);      // a bank picture whose label is just its letter
       if (hl && rv) label = t.includes(hl) ? esc(t).replace(hl, `<mark>${hl}</mark>`) : [...t].map(c => hl.includes(c) ? `<mark>${c}</mark>` : esc(c)).join("");
       return `<div class="of-opt ${rv ? (k === q.ans ? "right" : "wrong") : ""}" style="--d:${(k * .08).toFixed(2)}s">
         <span class="lt">${letter(k)}</span>${typeof o === "object" ? window.OnePctArt.optPic(o) : ""}<span class="tx">${label}</span>
@@ -542,7 +568,7 @@
     const stim = q.stim ? {...q.stim} : null;
     if (stim && stim.t === "seq" && q.kind === "mc") stim._ans = q.opts[q.ans].svg;
     const A = O.answers[O.i] || {}, got = Object.keys(A).length, nAll = O.order.filter(id => players()[id]).length;
-    const ansTxt = q.kind === "mc" ? `${letter(q.ans)} · ${optText(q.opts[q.ans])}` : answerText(q);
+    const ansTxt = q.kind === "mc" ? mcTxt(q, q.ans) : answerText(q);
     const answer = rv ? `<div class="of-answer ${O.rvAnim ? "" : "fin"}"><span class="op-num">${esc(ansTxt)}</span><div><p>${esc(q.why)}</p>${others(q)}</div></div>` : "";
     const hint = !rv && q.kind !== "mc" ? `<p class="of-hint">${q.kind === "num" ? "Answer with a number" : "Type your answer"}${phones() ? " on your phone" : ""}</p>` : "";
     const tl = O.tl || {ta: 4.4, tr: 6.3, tn: 7.9};
@@ -558,7 +584,7 @@
         <div class="op-lv">${pctNum(lv)}<span class="op-worth"><span>Worth <b>${v}</b> ${v === 1 ? "point" : "points"}</span><small>${fin ? "the final question" : "in the club"}</small></span></div>
         <div class="op-club">${tracked() ? `<b class="op-cnum" id="ofLeft" data-from="${before}" data-to="${n}">${rv && O.rvAnim ? before : n}</b><span>in the club</span>` : ""}</div>
       </header>
-      <section class="of-board ${q.stim ? "has-stim" : "no-stim"} k-${q.kind} ${q.opts && q.opts.some(o => o.pic || o.svg) ? "picopts" : ""}">
+      <section class="of-board ${q.stim ? "has-stim" : "no-stim"} k-${q.kind} ${q.opts && q.opts.some(o => o.pic || o.svg || o.img) ? "picopts" : ""}">
         <h2 class="of-q">${esc(q.q)}</h2>
         <div class="of-body">${stim ? `<div class="of-stimbox">${window.OnePctArt.stim(stim, rv && !O.rvAnim)}</div>` : ""}${optsHTML(q)}${hint}</div>
         ${answer}
@@ -594,7 +620,7 @@
     if (!tracked() || O.podPip) return vBack();
     return vPodium();
   }
-  const endBtns = () => `<button type="button" class="op-link" id="ofAgain">Choose another set</button><button type="button" class="op-btn" id="ofReplay">Play ${esc(SETS()[(O.cfg.set + 1) % SETS().length].title)} next</button>`;
+  const endBtns = () => `<button type="button" class="op-link" id="ofAgain">Back to setup</button><button type="button" class="op-btn" id="ofReplay">Play again: new questions</button>`;
   function vBack() {                                                // behind Pip's podium (teams), or on paper with no teams
     const few = clubIds(14), rows = ranked(board(14));
     const sub = !tracked() ? `Count up your points. In the club: 1 a question to the 60%, 2 to the 30%, 3 to the 5% and 10 for the 1%. In the crowd: 1 for each right answer.`
@@ -755,7 +781,7 @@
   function wire(root) {
     const on = (id, fn) => { const el = root.querySelector("#" + id); if (el) el.onclick = fn; };
     root.querySelectorAll("[data-set]").forEach(b => b.onclick = () => { const k = b.dataset.set, v = b.dataset.v; O.cfg[k] = k === "time" ? +v : k === "passes" ? v === "true" : v; saveCfg(); draw(); });
-    root.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => { O.cfg.set = +b.dataset.pick; saveCfg(); draw(); });
+    root.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => { O.cfg.pool = b.dataset.pick; saveCfg(); draw(); });
     root.querySelectorAll("[data-tog]").forEach(b => b.onclick = () => toggle(b.dataset.tog));
     root.querySelectorAll("[data-acc]").forEach(b => b.onclick = () => accept(b.dataset.acc));
     on("opGo", playIntro);
@@ -768,7 +794,8 @@
     on("opScores", toScores);
     on("opPodAgain", pipPodium);
     on("ofAgain", () => { leave("setup"); draw(); });
-    on("ofReplay", () => { O.cfg.set = (O.cfg.set + 1) % SETS().length; saveCfg(); leave("setup"); begin(); });
+    on("ofFresh", () => { G.store.set("onepct:used", []); draw(); });
+    on("ofReplay", () => { leave("setup"); begin(); });
     on("ofExit", () => {
       if (O.phase === "end" || O.endArm) { leave("setup"); draw(); return; }
       O.endArm = 1; draw(); setTimeout(() => { if (O.endArm) { O.endArm = 0; draw(); } }, 3000);
