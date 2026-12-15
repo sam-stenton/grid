@@ -48,5 +48,11 @@
       ans: 13112221, why: "Read each number aloud: 312211 is one 3, one 1, two 2s and two 1s, so 13 11 22 21."},
   ];
   (window.OnePctBank = window.OnePctBank || {qs: []}).qs.push(...qs);
-  const twin = window.OnePctBank.qs.find(q => q.id === "otf-b1g1q15"); if (twin) twin.trick = "letters";   // same letter-counting trick: never two in one game
+  const bank = window.OnePctBank.qs, byId = id => bank.find(q => q.id === id) || {};
+  byId("otf-b1g1q15").trick = "letters";                                  // same letter-counting trick: never two in one game
+  byId("otf-b1g8q10").trick = "shift";                                    // letters shifted by one
+  // Sam's review, 15 Dec: easier, harder, and two picture puzzles taken out
+  Object.assign(byId("otf-b1g10q07"), {lv: 70});
+  Object.assign(byId("otf-b1g8q10"), {lv: 5});
+  ["otf-b1g6q11", "otf-b1g8q11"].forEach(id => { const i = bank.findIndex(q => q.id === id); if (i >= 0) bank.splice(i, 1); });
 })();

@@ -113,7 +113,7 @@
       ans: "R AND L", accept: ["RL", "LR", "L AND R", "R L", "L R", "R+L", "L+R"], why: "BRUSSELS SPROUTS: R, L and R again."},
     {id: "snow-25c", lv: 25, kind: "word", q: "Which letter from the first half of the alphabet does NOT appear in this sentence?", stim: {t: "quote", text: "Jolly elves wrap big cuddly toys and fix Mum's sack."},
       ans: "H", why: "Every letter from A to M is there except H."},
-    {id: "snow-25d", lv: 25, kind: "mc", q: "Xibu dpmpvs jt Svepmqi't optf?",
+    {id: "snow-25d", lv: 5, trick: "shift", kind: "mc", q: "Xibu dpmpvs jt Svepmqi't optf?",
       opts: ["Red", "Seven", "Lapland", "Elf"], ans: 0, why: "Move every letter back one: \"What colour is Rudolph's nose?\""},
     {id: "snow-25e", lv: 25, kind: "num", q: "How many letter Es are there in the names of Santa's eight reindeer?", stim: {t: "lines", lines: ["Dasher · Dancer · Prancer · Vixen", "Comet · Cupid · Donner · Blitzen"]},
       ans: 7, why: "One in every name except Cupid."},
@@ -145,7 +145,7 @@
       ans: 7, why: "4 boys and 3 girls. Holly has 4 brothers and 2 sisters, and each boy has 3 brothers and 3 sisters."},
     {id: "snow-1a", trick: "letters", lv: 1, kind: "num", q: "If 1 + 6 = 6, 3 + 3 = 10 and 5 + 4 = 8, then on Christmas Day what is 12 + 25?",
       ans: 16, why: "Count the letters: ONE + SIX is 3 + 3, THREE + THREE is 5 + 5, FIVE + FOUR is 4 + 4, and TWELVE + TWENTYFIVE is 6 + 10."},
-    {id: "snow-1b", lv: 1, kind: "word", q: "In the elves' door codes, EVIE is 0522 and KATIE is 1120. What is CASEY's code?",
+    {id: "snow-1b", lv: 1, trick: "spoken", kind: "word", q: "In the elves' door codes, EVIE is 0522 and KATIE is 1120. What is CASEY's code?",
       ans: "1103", why: "Say the names: E-V is 5 and 22, K-T is 11 and 20, and K-C is 11 and 3."},
     /* ---------- Christmas versions of the quiz pack ---------- */
     {id: "snow-p90a", lv: 90, kind: "num", q: "There are 16 words in this line. How many DIFFERENT words are there?", stim: {t: "quote", text: "Deck the halls with boughs of holly, fa la la la la, la la la la."},

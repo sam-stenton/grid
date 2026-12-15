@@ -196,10 +196,10 @@
     for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) outs += sq(x, y, 1, k++, "s1");
     for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) outs += sq(x, y, 2, k++ + .5, "s2");
     outs += sq(0, 0, 3, k + 1, "s3");
-    return `<div class="of-svgbox"><svg viewBox="0 0 304 304" class="of-g3"><rect x="${o}" y="${o}" width="${3 * g}" height="${3 * g}" rx="6" fill="#B23A41"/>
-      ${nums.map((n, i) => `<g><rect x="${o + (i % 3) * g + 6}" y="${o + Math.floor(i / 3) * g + 6}" width="${g - 12}" height="${g - 12}" rx="6" fill="#C9484F" stroke="#F2D46B" stroke-opacity=".5" stroke-width="2"/>
+    return `<div class="of-svgbox"><svg viewBox="0 0 304 304" class="of-g3"><rect x="${o}" y="${o}" width="${3 * g}" height="${3 * g}" fill="#B23A41"/>
+      ${nums.map((n, i) => `<g><rect x="${o + (i % 3) * g}" y="${o + Math.floor(i / 3) * g}" width="${g}" height="${g}" fill="#C9484F" stroke="#F2D46B" stroke-width="4"/>
         <text x="${o + (i % 3) * g + g / 2}" y="${o + Math.floor(i / 3) * g + g / 2 + 11}" text-anchor="middle" font-size="30" font-weight="800" fill="#FBE9C5">${n}</text></g>`).join("")}
-      ${outs}</svg></div>`;
+      <rect x="${o}" y="${o}" width="${3 * g}" height="${3 * g}" fill="none" stroke="#F2D46B" stroke-width="6"/>${outs}</svg></div>`;
   };
   R.strip = s => `<div class="of-strip">${s.items.map((t, i) => `<span class="${i === s.items.length - 1 ? "end" : ""}"><small>${esc(t)}</small><b>${i === 0 && s.top ? esc(s.top[0]) : `<i style="${d(i, .3)}">${esc(s.fill[i])}</i>`}</b></span>`).join("")}</div>`;
   R.cards = s => {

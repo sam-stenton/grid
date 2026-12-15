@@ -126,7 +126,7 @@
         ans: 5, why: "Hat 5p, cracker £1.05. Together £1.10, and the difference is £1."},
       {kind: "mc", q: "Which snowflake is different from the others?",
         opts: [{t: "A", svg: "flake:0"}, {t: "B", svg: "flake:0"}, {t: "C", svg: "flake:1"}, {t: "D", svg: "flake:0"}], ans: 2, why: "Snowflake C is missing the tip of one branch."},
-      {kind: "num", q: "Christmas Day is on a Friday. How many Tuesdays are there in that December?", stim: {t: "month", first: 1, show: [25], col: 1},
+      {kind: "num", q: "Christmas Day is on a Friday. How many Tuesdays are there in that December?",
         ans: 5, why: "December starts on a Tuesday: the 1st, 8th, 15th, 22nd and 29th."},
       {kind: "num", q: "Write the numbers one to twelve in words. How many of them don't contain the letter E?", stim: {t: "list", items: ["ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT", "NINE", "TEN", "ELEVEN", "TWELVE"], letter: "E"},
         ans: 3, why: "Only TWO, FOUR and SIX."},
@@ -148,7 +148,7 @@
     {id: "frost", title: "Frost", free: true, qs: [
       {id: "frost-1a", lv: 1, kind: "num", q: "An elf's calculator says 1 + 3 = 8, 5 + 6 = 7 and 10 + 4 = 7. Using the same rule, what is 12 + 11?",
         ans: 12, why: "Count the letters: ONE + THREE is 3 + 5 = 8, FIVE + SIX is 4 + 3, TEN + FOUR is 3 + 4. TWELVE + ELEVEN is 6 + 6 = 12."},
-      {id: "frost-1b", lv: 1, kind: "word", q: "On Christmas morning Katie's stocking is labelled 1120 and Essie's is labelled 1905. What number is on Abby's stocking?",
+      {id: "frost-1b", lv: 1, trick: "spoken", kind: "word", q: "On Christmas morning Katie's stocking is labelled 1120 and Essie's is labelled 1905. What number is on Abby's stocking?",
         ans: "0102", accept: ["102"], why: "Say each name as letters: Katie is K-T, letters 11 and 20. Essie is S-E, 19 and 05. Abby is A-B: 0102."},
       {id: "frost-1c", lv: 1, kind: "word", q: "What comes next? AE, AE, AE, IE, OE, UI, OE, ?",
         ans: "IE", why: "The vowels of Santa's reindeer in order: dAshEr, dAncEr, prAncEr, vIxEn, cOmEt, cUpId, dOnnEr, then blItzEn: IE."},
