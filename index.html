@@ -6,7 +6,7 @@
 <title>Pip</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@800;900&family=Monoton&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@800;900&family=Monoton&family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#F6F5F1">
 <script src="js/settings.js?v=2026-12-09a"></script>
 <script src="js/chars.js?v=2026-12-01a"></script>
@@ -26,6 +26,9 @@
 <script src="js/onepct-art.js?v=2026-12-15c"></script>
 <script src="js/onepct-music.js?v=2026-12-09a"></script>
 <script src="js/onepct.js?v=2026-12-15d"></script>
+<script src="vendor/katex/katex.min.js" defer></script>
+<script src="js/auction-lots.js?v=2026-12-16a"></script>
+<script src="js/auction.js?v=2026-12-16a"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect x=%272%27 y=%272%27 width=%2760%27 height=%2760%27 rx=%2718%27 fill=%27%234547C2%27/%3E%3Ccircle cx=%2722%27 cy=%2722%27 r=%276.5%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2742%27 cy=%2742%27 r=%276.5%27 fill=%27%23F5A524%27/%3E%3C/svg%3E">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
@@ -792,12 +795,6 @@ svg.hexes .hex text{font-family:var(--display);font-weight:900;font-size:44px;po
 .clue.hidden{border-style:dashed;border-color:var(--line);color:var(--muted);font-weight:400;background:transparent}
 .clue.hidden .w{color:var(--line)}
 
-/* ---------- auction ---------- */
-.banks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.bank{border:2px solid var(--ink);border-left:10px solid var(--tc);border-radius:12px;padding:8px 12px;background:var(--surface);font-weight:700}
-.bank b{display:block;font-family:var(--display);font-size:42px;font-variant-numeric:tabular-nums;line-height:1}
-.lot{font-size:clamp(26px,3vw,42px);font-weight:700;line-height:1.25;margin:0;text-wrap:balance}
-
 /* ---------- argand battleships ---------- */
 .ab-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(340px,1fr);gap:20px;align-items:start}
 svg.argand{width:100%;height:auto;max-height:max(380px,calc(100vh - 330px));background:var(--surface);border-radius:12px}
@@ -940,6 +937,8 @@ svg.argand .preview{stroke-dasharray:8 6;fill-opacity:.45}
 <link rel="stylesheet" href="css/hotseat.css?v=2026-12-08b">
 <link rel="stylesheet" href="css/tenlights.css?v=2026-12-08a">
 <link rel="stylesheet" href="css/onepct.css?v=2026-12-15b">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="css/auction.css?v=2026-12-16a">
 </head>
 <body>
 <header class="topbar">
@@ -1377,6 +1376,7 @@ const POD_THEMES = {
   tenlights: {bg: "#0C1030", pn: "#161B4A", ink: "#FFF3D6", gold: "#FFE08A", mu: "#B9B6D6", font: "'Plus Jakarta Sans',sans-serif", glow: "rgba(255,224,138,.4)", lights: 1},
   hotseat:   {bg: "#0E1024", pn: "#1A1D3A", ink: "#FFF3DC", gold: "#FFC450", mu: "#B5B3CC", font: "'Plus Jakarta Sans',sans-serif", glow: "rgba(255,196,80,.45)", spot: 1, slam: "CHAMPIONS", fx: ["#FFC450", "#E8452C", "#FFF3DC", "#F59A3A"]},
   onepct:    {bg: "#03061A", pn: "#0D1A44", ink: "#F5F7FA", gold: "#FFC845", mu: "#BFC8E8", font: "'Plus Jakarta Sans',sans-serif", glow: "rgba(255,200,69,.4)", pct: 1, slam: "BEAT THE ODDS", fx: ["#FFC845", "#FFE48A", "#FFFFFF", "#C98A12"]},
+  auction:   {bg: "#0B261F", pn: "#123A2F", ink: "#F6EEDC", gold: "#D9AA52", mu: "#A4BEB2", font: "'Plus Jakarta Sans',sans-serif", glow: "rgba(217,170,82,.4)", slam: "SOLD!", fx: ["#D9AA52", "#F1D08A", "#F6EEDC", "#A57A2C"]},
 };
 /* Hot Seat's podium: the chair (its logo) on the winner's step, with a crown dropping onto it */
 const POD_CHAIR = `<svg class="pod-chair" viewBox="0 0 160 200"><rect x="30" y="8" width="100" height="92" rx="14" fill="#FFC450"/><rect x="18" y="104" width="124" height="26" rx="10" fill="#E8452C"/><rect x="30" y="130" width="14" height="64" rx="5" fill="#E8452C"/><rect x="116" y="130" width="14" height="64" rx="5" fill="#E8452C"/></svg>`;
@@ -3237,115 +3237,7 @@ function renderClues(root) {
   keyHandler = e => { if (e.code === "Space") { e.preventDefault(); more(); } };
 }
 
-/* ================= Expected Value Auction ================= */
-const EV = {
-  gcse: [
-    {t: "Roll one die. Win 10 × the score.", ev: 35, why: "The mean score is 3.5, so 10 × 3.5 = 35.", sim: () => { const d = rand6(); return {pay: 10 * d, detail: `Rolled a ${d}`}; }},
-    {t: "Flip a coin. Heads wins 60. Tails wins nothing.", ev: 30, why: "½ × 60 = 30.", sim: () => { const h = Math.random() < 0.5; return {pay: h ? 60 : 0, detail: h ? "Heads" : "Tails"}; }},
-    {t: "Roll two dice. Win 60 for each six.", ev: 20, why: "Expected number of sixes = 2 × 1/6 = 1/3, and 60 × 1/3 = 20.", sim: () => { const d = [rand6(), rand6()], n = d.filter(x => x === 6).length; return {pay: 60 * n, detail: `Rolled ${d.join(" and ")}`}; }},
-    {t: "Roll two dice. A total of 7 wins 150. Any other total wins nothing.", ev: 25, why: "P(total = 7) = 6/36 = 1/6, and 150 × 1/6 = 25.", sim: () => { const d = [rand6(), rand6()], s = d[0] + d[1]; return {pay: s === 7 ? 150 : 0, detail: `Rolled ${d.join(" + ")} = ${s}`}; }},
-    {t: "Spin a spinner: ½ chance of 10, ¼ chance of 40, ¼ chance of 80.", ev: 35, why: "½ × 10 + ¼ × 40 + ¼ × 80 = 5 + 10 + 20 = 35.", sim: () => { const u = Math.random(), p = u < 0.5 ? 10 : u < 0.75 ? 40 : 80; return {pay: p, detail: `The spinner landed on ${p}`}; }},
-    {t: "Flip three coins. Win 40 if all three land the same way up.", ev: 10, why: "P(HHH or TTT) = 2/8 = ¼, and 40 × ¼ = 10.", sim: () => { const c = [0, 0, 0].map(() => Math.random() < 0.5 ? "H" : "T"); return {pay: c.every(x => x === c[0]) ? 40 : 0, detail: `Flipped ${c.join(" ")}`}; }},
-    {t: "Roll a die. A prime (2, 3 or 5) wins 50. Anything else wins 5.", ev: 27.5, why: "½ × 50 + ½ × 5 = 27.5.", sim: () => { const d = rand6(); return {pay: [2, 3, 5].includes(d) ? 50 : 5, detail: `Rolled a ${d}`}; }},
-    {t: "A bag holds 3 red, 2 blue and 5 green balls. Pick one: red wins 50, blue wins 30, green wins nothing.", ev: 21, why: "3/10 × 50 + 2/10 × 30 = 15 + 6 = 21.", sim: () => { const k = Math.floor(Math.random() * 10), c = k < 3 ? "red" : k < 5 ? "blue" : "green"; return {pay: {red: 50, blue: 30, green: 0}[c], detail: `Picked a ${c} ball`}; }},
-    {t: "Roll two dice. Win 4 × the total.", ev: 28, why: "The mean total is 7, so 4 × 7 = 28.", sim: () => { const d = [rand6(), rand6()]; return {pay: 4 * (d[0] + d[1]), detail: `Rolled ${d.join(" + ")} = ${d[0] + d[1]}`}; }},
-  ],
-  alevel: [
-    {t: "Roll two dice. Win 5 × the higher score.", ev: 5 * 161 / 36, why: "P(higher = k) = (2k − 1)/36, so E(higher) = 161/36 ≈ 4.47, and 5 × 4.47 ≈ 22.36.", sim: () => { const d = [rand6(), rand6()]; return {pay: 5 * Math.max(...d), detail: `Rolled ${d.join(" and ")}`}; }},
-    {t: "Flip a coin until it lands heads. Win 2^n, where n is the number of flips, up to a maximum of 64.", ev: 7, why: "For n = 1 to 5, each outcome adds 2^n × (½)^n = 1. P(n ≥ 6) = 1/32, which adds 64/32 = 2. Total 5 + 2 = 7.", sim: () => { let n = 1; while (Math.random() < 0.5) n++; return {pay: Math.min(2 ** n, 64), detail: `Heads on flip ${n}`}; }},
-    {t: "X ~ B(10, 0.3). Win 10X.", ev: 30, why: "E(X) = np = 10 × 0.3 = 3, so 10 × 3 = 30.", sim: () => { let x = 0; for (let i = 0; i < 10; i++) if (Math.random() < 0.3) x++; return {pay: 10 * x, detail: `X = ${x}`}; }},
-    {t: "Roll a die. Win the square of the score.", ev: 91 / 6, why: "E(X²) = (1 + 4 + 9 + 16 + 25 + 36)/6 = 91/6 ≈ 15.17. Note this is not 3.5² = 12.25.", sim: () => { const d = rand6(); return {pay: d * d, detail: `Rolled a ${d}`}; }},
-    {t: "Roll three dice. Win 100 if all three show different numbers.", ev: 500 / 9, why: "P(all different) = (6 × 5 × 4)/216 = 5/9, and 100 × 5/9 ≈ 55.56.", sim: () => { const d = [rand6(), rand6(), rand6()]; return {pay: new Set(d).size === 3 ? 100 : 0, detail: `Rolled ${d.join(", ")}`}; }},
-    {t: "From 4 aces and 4 kings, draw two cards without replacement. Two aces win 60.", ev: 60 * 3 / 14, why: "P(two aces) = 4/8 × 3/7 = 3/14, and 60 × 3/14 ≈ 12.86.", sim: () => { const deck = shuffle(["A", "A", "A", "A", "K", "K", "K", "K"]); const h = deck.slice(0, 2); return {pay: h[0] === "A" && h[1] === "A" ? 60 : 0, detail: `Drew ${h.map(x => x === "A" ? "an ace" : "a king").join(" and ")}`}; }},
-    {t: "Roll a die. Every 6 lets you roll again and add on. Win 10 × the total.", ev: 42, why: "E = 3.5 + E/6, so (5/6)E = 3.5 and E = 4.2. Then 10 × 4.2 = 42.", sim: () => { const r = []; let d; do { d = rand6(); r.push(d); } while (d === 6); const s = r.reduce((a, b) => a + b, 0); return {pay: 10 * s, detail: `Rolled ${r.join(" + ")} = ${s}`}; }},
-    {t: "Roll two dice. Win 2 × the product.", ev: 24.5, why: "The dice are independent, so E(XY) = 3.5 × 3.5 = 12.25, and 2 × 12.25 = 24.5.", sim: () => { const d = [rand6(), rand6()]; return {pay: 2 * d[0] * d[1], detail: `Rolled ${d.join(" × ")} = ${d[0] * d[1]}`}; }},
-  ],
-  fm: [
-    {t: "X ~ Po(3). Win 10X.", ev: 30, why: "E(X) = λ = 3, so 10 × 3 = 30.", sim: () => { const L = Math.exp(-3); let k = 0, p = 1; do { k++; p *= Math.random(); } while (p > L); return {pay: 10 * (k - 1), detail: `X = ${k - 1}`}; }},
-    {t: "U ~ U(0, 100), continuous. Win U if U > 50, otherwise nothing.", ev: 37.5, why: "∫ from 50 to 100 of u × (1/100) du = (100² − 50²)/200 = 37.5.", sim: () => { const u = Math.random() * 100; return {pay: u > 50 ? +u.toFixed(1) : 0, detail: `U = ${u.toFixed(1)}`}; }},
-    {t: "Take two independent U(0, 1) values. Win 100 × the larger.", ev: 200 / 3, why: "The larger has CDF x², so pdf 2x. E = ∫ 2x² dx from 0 to 1 = 2/3, and 100 × 2/3 ≈ 66.67.", sim: () => { const a = Math.random(), b = Math.random(); return {pay: +(100 * Math.max(a, b)).toFixed(1), detail: `Values ${a.toFixed(3)} and ${b.toFixed(3)}`}; }},
-    {t: "Pick a random point in the unit square. Win 100 if it is within 1 of the origin.", ev: 25 * Math.PI, why: "The quarter circle has area π/4, so the chance is π/4, and 100 × π/4 ≈ 78.54.", sim: () => { const x = Math.random(), y = Math.random(), d = Math.hypot(x, y); return {pay: d <= 1 ? 100 : 0, detail: `Point (${x.toFixed(2)}, ${y.toFixed(2)}), distance ${d.toFixed(3)}`}; }},
-    {t: "Roll a die until the first 6. Win 60 if it takes 3 rolls or fewer.", ev: 60 * 91 / 216, why: "P(X ≤ 3) = 1 − (5/6)³ = 91/216, and 60 × 91/216 ≈ 25.28.", sim: () => { let n = 1; while (rand6() !== 6) n++; return {pay: n <= 3 ? 60 : 0, detail: `First 6 on roll ${n}`}; }},
-    {t: "Flip a coin until it lands heads. Win 2^n for n flips, up to a maximum of 128.", ev: 8, why: "n = 1 to 6 add 1 each. P(n ≥ 7) = 1/64, which adds 128/64 = 2. Total 6 + 2 = 8.", sim: () => { let n = 1; while (Math.random() < 0.5) n++; return {pay: Math.min(2 ** n, 128), detail: `Heads on flip ${n}`}; }},
-    {t: "Z ~ N(0, 1). Win 50 × |Z|.", ev: 50 * Math.sqrt(2 / Math.PI), why: "E|Z| = √(2/π) ≈ 0.798, and 50 × 0.798 ≈ 39.89.", sim: () => { const z = Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random()); return {pay: +(50 * Math.abs(z)).toFixed(1), detail: `Z = ${minus(z.toFixed(3))}`}; }},
-    {t: "Roll three dice. Win 10 × the middle score.", ev: 35, why: "The distribution of the middle score is symmetric about 3.5, so its mean is 3.5, and 10 × 3.5 = 35.", sim: () => { const d = [rand6(), rand6(), rand6()].sort((a, b) => a - b); return {pay: 10 * d[1], detail: `Rolled ${d.join(", ")}`}; }},
-    {t: "X ~ Geo(1/4), counting trials up to and including the first success. Win 10X.", ev: 40, why: "E(X) = 1/p = 4, so 10 × 4 = 40.", sim: () => { let n = 1; while (Math.random() >= 0.25) n++; return {pay: 10 * n, detail: `First success on trial ${n}`}; }},
-  ],
-};
-const ev = {level: "gcse", lots: [], pos: 0, banks: [], phase: "bid", buyer: null, price: "", res: null, uid: 0, nLots: 6, budget: 100, err: ""};
-function evNew() {
-  ev.lots = shuffle(EV[ev.level]).slice(0, Math.min(ev.nLots, EV[ev.level].length));
-  Object.assign(ev, {pos: 0, banks: teams.map(() => ev.budget), phase: "bid", buyer: null, price: "", res: null, uid: uid(), err: ""});
-}
-const money = v => minus(Number.isInteger(v) ? v : +v.toFixed(2));
-function renderAuction(root) {
-  if (!ev.uid || ev.banks.length !== teams.length) evNew();
-  const L = ev.lots[ev.pos], plc = placingsFor(ev.banks);
-  root.innerHTML = `
-  <section class="game">
-    <div class="game-head">
-      <div><p class="eyebrow">Every level · expected value · bid what it's worth</p><h1>Expected Value Auction</h1></div>
-      <div class="controls">${levelSeg(ev.level)}
-        <div class="seg" role="group" aria-label="Lots per game">${[4, 6, 8].map(n => `<button type="button" data-n="${n}" class="${ev.nLots === n ? "on" : ""}">${n} lots</button>`).join("")}</div>
-        <button type="button" class="btn ghost" id="evNew">New game</button></div>
-    </div>
-    <div class="banks">${teams.map((t, i) => `<div class="bank" style="--tc:${TC[i]}"><span>${esc(t.name)}</span><b>${money(ev.banks[i])}</b></div>`).join("")}</div>
-    ${ev.phase === "over" ? `
-      <div class="panel">
-        <div class="panel-head"><h2>Final banks</h2></div>
-        <table class="probes"><tr><th>Place</th><th>Team</th><th>Coins</th><th>Scoreboard</th></tr>
-          ${plc.map(p => `<tr><td>${p.place}</td><td style="color:${TC[p.i]}">${esc(teams[p.i].name)}</td><td>${money(p.total)}</td><td>+${p.pts}</td></tr>`).join("")}</table>
-        ${multiAwardRow("ev-" + ev.uid, plc.map(p => ({i: p.i, pts: p.pts})), "Placings")}
-        <button type="button" class="btn primary xl" id="evAgain">Play again</button>
-      </div>` : `
-    <div class="two-col" style="grid-template-columns:minmax(0,1.4fr) minmax(320px,1fr)">
-      <div class="panel">
-        <p class="label" style="margin:0">Lot ${ev.pos + 1} of ${ev.lots.length}</p>
-        <p class="lot">${fmt(L.t)}</p>
-        ${ev.phase === "played" ? `
-          <div class="reveal ${ev.res && ev.res.buyer !== null ? (ev.res.pay - ev.res.price >= 0 ? "win" : "lose") : ""}">
-            <p class="label" style="margin:0">What happened</p>
-            <h3>${esc(ev.res.detail)}: pays ${money(ev.res.pay)}</h3>
-            ${ev.res.buyer !== null ? `<p><b style="color:${TC[ev.res.buyer]}">${esc(teams[ev.res.buyer].name)}</b> paid ${money(ev.res.price)} and got ${money(ev.res.pay)}: <b style="color:${ev.res.pay - ev.res.price >= 0 ? "var(--good)" : "var(--bad)"}">${ev.res.pay - ev.res.price >= 0 ? "+" : "−"}${money(Math.abs(ev.res.pay - ev.res.price))}</b></p>` : `<p class="muted">No sale, so nobody won or lost anything.</p>`}
-          </div>` : ""}
-      </div>
-      <div class="panel">
-        ${ev.phase === "bid" ? `
-          <p class="hint">Run an open auction: teams shout bids, and the highest bid wins the lot. Every team starts with ${ev.budget} coins.</p>
-          <p class="label" style="margin:0">Winning team</p>
-          <div class="controls">${teams.map((t, i) => `<button type="button" class="tbtn" style="--tc:${TC[i]};${ev.buyer === i ? `background:${TC[i]};color:var(--t-ink)` : ""}" data-buyer="${i}" aria-pressed="${ev.buyer === i}">${esc(t.name)}</button>`).join("")}</div>
-          <label class="label" for="evPrice" style="margin:0">Winning bid</label>
-          <div class="machine"><input id="evPrice" inputmode="numeric" value="${esc(ev.price)}" placeholder="0" autocomplete="off"></div>
-          ${ev.err ? `<p class="msg bad">${esc(ev.err)}</p>` : ""}
-          <div class="controls"><button type="button" class="btn primary xl" id="evPlay">Sold! Play it</button><button type="button" class="btn ghost" id="evSkip">No sale</button></div>` : `
-          <div class="mathbox"><h3>Fair price: ${fmtVal(L.ev).replace("≈ ", "≈")}</h3><p>${fmt(L.why)}</p>
-            <p class="muted">The fair price is the expected payout. Bidding below it is a good deal on average, even if this one went badly.</p></div>
-          <button type="button" class="btn primary xl" id="evNext">${ev.pos + 1 >= ev.lots.length ? "Final results" : "Next lot"}</button>`}
-      </div>
-    </div>`}
-  </section>`;
-  root.querySelectorAll("[data-lvl]").forEach(b => b.onclick = () => { ev.level = b.dataset.lvl; evNew(); renderAuction(root); });
-  root.querySelectorAll("[data-n]").forEach(b => b.onclick = () => { ev.nLots = +b.dataset.n; evNew(); renderAuction(root); });
-  $("#evNew").onclick = () => { evNew(); renderAuction(root); };
-  const ag = $("#evAgain"); if (ag) ag.onclick = () => { evNew(); renderAuction(root); };
-  root.querySelectorAll("[data-buyer]").forEach(b => b.onclick = () => { ev.price = $("#evPrice").value; ev.buyer = +b.dataset.buyer; renderAuction(root); });
-  const pr = $("#evPrice"); if (pr) pr.oninput = () => { ev.price = pr.value; };
-  const play = $("#evPlay"); if (play) play.onclick = () => {
-    const p = parseNum(ev.price);
-    if (ev.buyer === null) { ev.err = "Pick the team that won the bidding."; renderAuction(root); return; }
-    if (p === null || p < 0) { ev.err = "Type the winning bid as a number of coins."; renderAuction(root); return; }
-    if (p > ev.banks[ev.buyer]) { ev.err = `${teams[ev.buyer].name} only have ${money(ev.banks[ev.buyer])} coins.`; renderAuction(root); return; }
-    const r = L.sim(); ev.banks[ev.buyer] += r.pay - p;
-    ev.res = {...r, buyer: ev.buyer, price: p}; ev.phase = "played"; ev.err = ""; renderAuction(root);
-  };
-  const sk = $("#evSkip"); if (sk) sk.onclick = () => { const r = L.sim(); ev.res = {...r, buyer: null, price: 0}; ev.phase = "played"; ev.err = ""; renderAuction(root); };
-  const nx = $("#evNext"); if (nx) nx.onclick = () => {
-    if (ev.pos + 1 >= ev.lots.length) ev.phase = "over";
-    else { ev.pos++; ev.phase = "bid"; ev.buyer = null; ev.price = ""; ev.res = null; }
-    renderAuction(root);
-  };
-  keyHandler = null;
-}
+/* Auction House is js/auction.js, with its lots in js/auction-lots.js; it reaches the rest of Pip through Auction.init below. */
 
 /* ================= Argand Battleships ================= */
 const AB_N = 5, AB_U = 40, AB_P = 34;
@@ -3524,7 +3416,7 @@ const GAMES = {
   bingo:     {title: "Probability Bingo", render: renderBingo, glyph: "⚄", levels: ["g", "a", "f"], doors: ["classroom"], kind: "maths", blurb: "Your bingo, run from the board. Five calling rules: sum, difference, product, higher of two dice, or sum of three. Show the theory afterwards to see who picked well.", time: "15 min"},
   skunk:     {title: "Skunk", render: renderSkunk, glyph: "S", levels: ["g", "a"], doors: ["classroom"], kind: "maths", blurb: "Push your luck over five rounds. Teams sit down to bank the pot before a 1 wipes it out. Turn on the maths to see when standing is worth the risk.", time: "15 min"},
   rigged:    {title: "Is It Rigged?", render: renderRigged, glyph: "⚅", levels: ["g", "a"], doors: ["classroom"], kind: "maths", blurb: "Is the die fair or loaded? Every roll costs points from the prize pot, so teams must decide how much evidence is enough. Includes a binomial test.", time: "5 min a die"},
-  auction:   {title: "Expected Value Auction", render: renderAuction, glyph: "£", levels: ["g", "a", "f"], doors: ["classroom"], kind: "maths", blurb: "Teams bid coins on dice games, coin flips and random variables, then watch them play out. The fair price is revealed after every lot.", time: "20 min"},
+  auction:   {title: "Auction House", render: root => window.Auction ? Auction.render(root) : (root.innerHTML = '<p class="hint">Auction House didn\'t load. Refresh the page.</p>'), glyph: "£", levels: ["g", "a", "f"], doors: ["classroom"], kind: "maths", blurb: "An evening sale of games of chance. Teams bid by paddle, sealed bid or falling price, the lot is played out, and the bill of sale shows what it was really worth. Most coins wins.", time: "20 min"},
   rule:      {title: "Guess the Rule", render: renderRule, glyph: "?", levels: ["g", "a", "f"], doors: ["classroom"], kind: "maths", blurb: "A hidden function or matrix. Teams call out inputs and watch the outputs and graph build up. Fewer probes before the right guess means more points.", time: "5 min a rule"},
   argand:    {title: "Argand Battleships", render: renderArgand, glyph: "i", levels: ["f"], doors: ["classroom"], kind: "maths", blurb: "A hidden fleet on the Argand diagram. Scan with loci such as |z − 2i| ≤ 3 or arg(z) = π/4 to count ship points, then fire to sink them.", time: "20 min"},
   wall:      {title: "Connect Wall", render: renderWall, glyph: "▦", levels: ["g", "a", "f"], doors: ["classroom"], kind: "show", blurb: "Sixteen tiles, four hidden groups, red herrings everywhere. Nine walls are ready to play, and you can type your own for any topic.", time: "3 min a team"},
@@ -3554,6 +3446,14 @@ if (window.HotSeat) HotSeat.init({
   podium: o => podiumShow(o),
 });
 /* js/tenlights.js runs Ten Lights; it reaches the rest of Pip only through this. */
+/* js/auction.js runs Auction House (projector; the teacher types the bids); it reaches the rest of Pip only through this. */
+if (window.Auction) Auction.init({
+  $, esc, store,
+  get onlineOn() { return onlineOn; },
+  teams: () => teams, teamMode: () => teamMode,
+  setKey: fn => { keyHandler = fn; }, isCurrent: () => current === "auction", rerender: () => rerender(),
+  podium: o => podiumShow(o),
+});
 if (window.TenLights) TenLights.init({
   $, esc, store, TC,
   bank: () => lastShelf === "#christmas" ? "christmas" : lastShelf === "#party" ? "general" : (inChristmasSeason() ? "christmas" : "general"),   // the categories follow the door you came through
@@ -3618,7 +3518,7 @@ const HOWTO = `
 /* Each game's look on the shelves: an icon and a colour, plus a one-line description. */
 const GLOOK = {
   bingo: ["die", "#4547C2", "Roll, call and cross off."], skunk: ["pig", "#E2734F", "Push your luck before a 1."],
-  rigged: ["die2", "#3A93A6", "Fair or loaded? Test it."], auction: ["coin", "#D9A441", "Bid on games of chance."],
+  rigged: ["die2", "#3A93A6", "Fair or loaded? Test it."], auction: ["coin", "#D9A441", "Bid on the odds."],
   rule: ["graph", "#3E9A6C", "Probe the hidden function."], argand: ["target", "#8A67C0", "Sink ships with loci."],
   wall: ["wall", "#D97092", "Sixteen tiles, four groups."], hex: ["hex", "#D9A441", "Race across the board."],
   pointless: ["zero", "#3A93A6", "The rarer the answer, the better."], hilo: ["updown", "#3E9A6C", "Estimate against the clock."],
@@ -4057,6 +3957,7 @@ function route() {
   clearTimers(); keyHandler = null; onAwarded = null; $("#app").onclick = null; $("#app").onkeydown = null; bingo.busy = false; bingo.skip = null; bingoStop(); skunk.busy = false;
   if (id === "wall" && wall.phase === "playing") wall.phase = "ready";
   if (window.HotSeat && current === "hotseat" && id !== "hotseat") HotSeat.leave();   // leaving starts Hot Seat fresh next time
+  if (window.Auction && current === "auction" && id !== "auction") Auction.leave();
   if (window.TenLights && current === "tenlights" && id !== "tenlights") TenLights.leave();
   if (window.OnePct && current === "onepct" && id !== "onepct") { OnePct.leave(); document.body.classList.remove("of-on"); }
   current = GAMES[id] ? id : "";
