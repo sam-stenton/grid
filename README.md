@@ -11,6 +11,7 @@ Students join at `https://YOUR-USERNAME.github.io/grid/join`.
 | File | What it does |
 |---|---|
 | `index.html` | Pip on the projector: the home screen's three doors (**Party**, **Classroom** and, from November to early January, **Christmas**), the subject screen, all the games, the scoreboard and the **Offline | 📱 Online** switch. Each game is listed once in `GAMES` with the doors it appears behind; planned games are in `SOON` (a `SOON` entry can give `art`, an image path, to show box art on its Coming soon card, as Monkey Blast does with `img/monkey-blast/banner.webp`). |
+| Leaderboard | The **Leaderboard** button in the top bar (or press **L**) shows the scores full screen, from any screen including the lobby: one slanted bar per team (or per player online without teams), and rows overtake each other as scores change. **+ Add a round** (also **+ Round** on the scoreboard) takes a round name (Music round, Best team name…) and each team's points at once. The **Rounds** tab breaks the totals down by round, with Undo for the last one; game podiums are logged as rounds too, and anything from the scoreboard's + and − shows as Other. Reset scores clears the rounds. |
 | `join.html` | The page students open on their phones. The short link is `/join`. |
 | `test.html` | A connection check. Open it on a student phone on the college Wi-Fi to confirm live play works there. |
 | `js/firebase-config.js` | Your Firebase settings. Paste them in once. These values aren't secret. |
@@ -25,6 +26,7 @@ Students join at `https://YOUR-USERNAME.github.io/grid/join`.
 | `js/quiz-phone.js` and `css/quiz-phone.css` | The Quiz on phones (loaded by `join.html`): four shape buttons, "Locked in", then right or wrong with points, rank and streak. |
 | `questions/` | The question banks the Quiz reads: `index.json` (the catalogue) and one file per topic, with diagrams in `fig/`. Built from `questions/src/` by `questions/tools/build.py`; check a topic at `questions/preview.html`. See `questions/README.md`. |
 | `js/mathfmt.js` and `css/maths.css` | The maths typesetting (stacked fractions, roots, italic variables) and diagram styles, shared by the projector and the question preview. |
+| `js/auction.js`, `js/auction-lots.js` and `css/auction.css` | **Auction House** (Classroom): an evening sale of games of chance in its own green-and-brass look. Setup picks the sale (open auction, sealed bids, falling price or mixed), 3, 5 or 8 lots and the maths level; the teacher types the bids from the room or the whiteboards. Each lot is played out (dice, coins, cards, Plinko or a probability wheel) and its bill of sale shows the payout table and E(X). The lot bank has 68 lot types in 16 topics that roll fresh numbers every game, with E(X) worked out exactly. KaTeX (`vendor/katex/`, MIT) typesets the maths and is bundled, so it works offline. |
 | `js/sound.js` and `audio/` | Background music (a lobby loop and a quieter game loop) and two short sounds: a player joining and a prize being won. Volume and on/off switches for each are in Settings. The music is original and free to use. |
 
 ## How live play works

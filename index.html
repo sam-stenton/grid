@@ -6,7 +6,7 @@
 <title>Pip</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@800;900&family=Monoton&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@800;900&family=Monoton&family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#F6F5F1">
 <script src="js/settings.js?v=2026-12-09a"></script>
 <script src="js/chars.js?v=2026-12-01a"></script>
@@ -26,6 +26,9 @@
 <script src="js/onepct-art.js?v=2026-12-15c"></script>
 <script src="js/onepct-music.js?v=2026-12-09a"></script>
 <script src="js/onepct.js?v=2026-12-15d"></script>
+<script src="vendor/katex/katex.min.js" defer></script>
+<script src="js/auction-lots.js?v=2026-12-16a"></script>
+<script src="js/auction.js?v=2026-12-16a"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect x=%272%27 y=%272%27 width=%2760%27 height=%2760%27 rx=%2718%27 fill=%27%234547C2%27/%3E%3Ccircle cx=%2722%27 cy=%2722%27 r=%276.5%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2742%27 cy=%2742%27 r=%276.5%27 fill=%27%23F5A524%27/%3E%3C/svg%3E">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
@@ -650,6 +653,16 @@ svg.plot text{fill:var(--muted);font-family:var(--body);font-size:12px}
 .op-boxart .l u{display:block;width:.15em;height:.15em;border-radius:50%;background:#fff;box-shadow:0 0 .4em #FFC845}
 .op-boxart .l em{font-style:normal;background:linear-gradient(#FFF6D0,#FFD86B 40%,#FFC845 60%,#B97C0C);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 .2em #FFC84599)}
 .op-boxart .t{position:relative;font-size:clamp(9px,.8vw,12px);font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:#FFF1C2}
+.ah-boxart{background:radial-gradient(ellipse 80% 70% at 50% 0%,#1F5A47,#0B261F 72%);overflow:hidden;gap:2cqh;padding-bottom:11cqh}
+.art.boxed:has(.ah-boxart){container-type:size}
+.ah-boxart::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 46px,rgba(0,0,0,.16) 46px 47px,rgba(255,255,255,.03) 47px 48px)}
+.ah-boxart::after{content:"";position:absolute;left:0;right:0;bottom:0;height:11%;background:linear-gradient(#3A2414,#22150B);border-top:3px solid #A57A2C}
+.ah-boxart .g{position:relative;height:30cqh;width:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4));transform-origin:80% 90%}
+.gcard:hover .ah-boxart .g{animation:ahBoxTap .5s ease}
+@keyframes ahBoxTap{40%{transform:rotate(-14deg)}70%{transform:rotate(3deg)}}
+.ah-boxart .l{position:relative;font-family:'Fraunces',serif;font-weight:700;font-size:min(9.5cqw,24cqh);letter-spacing:.04em;color:#D9AA52;line-height:1;text-shadow:0 3px 14px rgba(0,0,0,.5);white-space:nowrap}
+.ah-boxart .t{position:relative;font-family:'Fraunces',serif;font-weight:600;font-size:min(5.2cqw,13cqh);color:#F6EEDC}
+@media (prefers-reduced-motion:reduce){.gcard:hover .ah-boxart .g{animation:none}}
 .tl-boxart .s{position:relative;width:72%}
 .tl-boxart .s .tls{width:100%;height:auto}
 .tl-boxart .l{font-family:'Monoton',sans-serif;font-size:clamp(17px,1.75vw,27px);color:#FFE08A;letter-spacing:.06em;text-shadow:0 0 10px rgba(255,200,80,.6);white-space:nowrap}
@@ -664,6 +677,78 @@ svg.plot text{fill:var(--muted);font-family:var(--body);font-size:12px}
 .sb-off b{color:var(--ink)}
 .sb-off button{border:2px solid var(--ink);border-radius:8px;background:var(--surface);font-size:14px;font-weight:700;padding:4px 12px}
 .sb-tools button{border:2px solid var(--ink);border-radius:8px;background:var(--surface);font-size:14px;font-weight:700;padding:4px 10px}
+
+/* ---------- leaderboard ("the table"): a neutral, TV-sports look used by every game and the lobby ----------
+   Each team is a slanted bar with its name inside it and its total at the end. Rows overtake each other when scores
+   change. A Rounds view breaks the totals down by round, and Add a round takes a named round's points for every team. */
+.tb-ov{position:fixed;inset:0;z-index:95;display:flex;flex-direction:column;background:linear-gradient(160deg,#F7F3EA,#EDE6D6);color:#16182C;font-family:'Plus Jakarta Sans',sans-serif;padding:clamp(14px,3.4vh,40px) clamp(20px,5vw,80px) clamp(10px,2vh,22px);overflow:hidden}
+.tb-ov[hidden]{display:none}
+.tb-head{display:flex;align-items:flex-end;gap:18px;margin-bottom:clamp(10px,2.6vh,30px)}
+.tb-head h2{margin:0;font-family:'Anton',sans-serif;font-weight:400;font-size:clamp(34px,8vh,84px);line-height:1;text-transform:uppercase;letter-spacing:.01em}
+.tb-head h2 em{font-style:normal;color:#C8102E}
+.tb-head .sub{font-weight:800;letter-spacing:.2em;text-transform:uppercase;font-size:clamp(12px,1.8vh,17px);color:#6b6b7a;padding-bottom:.6em}
+.tb-tabs{margin-left:auto;display:flex;gap:4px;background:#16182C;padding:4px;border-radius:12px;align-self:center}
+.tb-tabs button{border:0;border-radius:9px;background:none;color:#fff;font:800 15px 'Plus Jakarta Sans',sans-serif;padding:8px 16px;cursor:pointer}
+.tb-tabs button[aria-pressed="true"]{background:#fff;color:#16182C}
+.tb-stage{position:relative;flex:1;min-height:0}
+.tb-row{--c:#2E3192;position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:clamp(10px,1.4vw,22px);transition:transform 1s cubic-bezier(.3,.9,.3,1);will-change:transform;font-size:calc(var(--rh) * .42)}
+.tb-row .rk{flex:0 0 calc(var(--rh) * .8);height:100%;display:grid;place-items:center;background:#16182C;color:#fff;font-family:'Anton',sans-serif;transform:skewX(-10deg)}
+.tb-row .rk span{transform:skewX(10deg);font-size:.95em}
+.tb-row.lead .rk{background:#C8102E}
+.tb-row .track{position:relative;flex:1;height:100%;min-width:0}
+.tb-row .tb-bar{position:absolute;left:0;top:0;bottom:0;width:26%;background:var(--c);transform:skewX(-10deg);transform-origin:0 100%;box-shadow:6px 6px 0 rgba(22,24,44,.14);transition:width 1s cubic-bezier(.3,1.1,.4,1)}
+.tb-row.lead .tb-bar{box-shadow:6px 6px 0 rgba(22,24,44,.14),0 0 0 4px #16182C}
+.tb-row .nm{position:absolute;left:clamp(12px,1.6vw,26px);top:50%;transform:translateY(-50%);max-width:calc(26% - 24px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff;font-family:'Anton',sans-serif;text-transform:uppercase;letter-spacing:.03em;text-shadow:0 2px 0 rgba(0,0,0,.2);z-index:1}
+.tb-row strong{position:absolute;top:50%;left:26%;transform:translateY(-50%);padding-left:clamp(12px,1.4vw,24px);font-family:'Anton',sans-serif;font-weight:400;font-size:1.2em;font-variant-numeric:tabular-nums;transition:left 1s cubic-bezier(.3,1.1,.4,1);z-index:1}
+.tb-row strong.tick{animation:tbTick .22s}
+@keyframes tbTick{0%{color:#C8102E}100%{color:inherit}}
+.tb-row.rise{z-index:3}
+.tb-row .mv{position:absolute;left:-8px;top:-12px;z-index:4;font-weight:800;font-size:clamp(13px,2vh,20px);padding:2px 10px;border-radius:999px;background:#1E9E5A;color:#fff;animation:tbPop .45s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes tbPop{from{opacity:0;transform:scale(.2)}}
+.tb-row .plus{position:absolute;top:-6px;font-style:normal;font-family:'Anton',sans-serif;color:#C8102E;font-size:.8em;animation:tbPlus 1.6s forwards;pointer-events:none;z-index:2}
+@keyframes tbPlus{0%{opacity:0;transform:translateY(10px) scale(.5)}20%{opacity:1;transform:scale(1.2)}100%{opacity:0;transform:translateY(-30px)}}
+.tb-row .ed{display:none;position:absolute;right:0;top:50%;transform:translateY(-50%);gap:6px;z-index:2}
+.tb-ov.edit .tb-row .ed{display:flex}
+.tb-row .ed button{border:2px solid #16182C;background:#fff;color:#16182C;border-radius:999px;font:800 15px 'Plus Jakarta Sans',sans-serif;padding:3px 12px;cursor:pointer}
+.tb-row .ed button:hover{background:#16182C;color:#fff}
+.tb-ov.nomo .tb-row,.tb-ov.nomo .tb-row .tb-bar,.tb-ov.nomo .tb-row strong{transition:none}
+.tb-empty{position:absolute;inset:0;display:grid;place-items:center;color:#6b6b7a;font-size:clamp(18px,3vh,28px);font-weight:700;text-align:center;padding:0 10%}
+/* Rounds view */
+.tb-rounds{position:absolute;inset:0;overflow:auto}
+.tb-rounds table{border-collapse:separate;border-spacing:0 8px;min-width:100%;font-size:clamp(16px,2.6vh,26px)}
+.tb-rounds th{font-size:.62em;letter-spacing:.12em;text-transform:uppercase;color:#6b6b7a;font-weight:800;text-align:center;padding:0 12px 4px;white-space:nowrap}
+.tb-rounds th:first-child{text-align:left}
+.tb-rounds td{background:#fff;padding:clamp(8px,1.4vh,14px) 12px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.tb-rounds td:first-child{text-align:left;border-left:10px solid var(--c);font-family:'Anton',sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
+.tb-rounds td.z{color:#B8B4A8}
+.tb-rounds td.tot,.tb-rounds th.tot{font-family:'Anton',sans-serif;font-weight:400;background:#16182C;color:#fff}
+.tb-rounds th.tot{background:none;color:#16182C}
+.tb-rounds .none{color:#6b6b7a;font-weight:700;margin-top:12px}
+/* foot */
+.tb-foot{display:flex;align-items:center;gap:10px;justify-content:flex-end;padding-top:12px;flex-wrap:wrap}
+.tb-foot .msg{margin-right:auto;color:#6b6b7a;font-weight:600;font-size:14px}
+.tb-foot button{border:2px solid #16182C;background:none;color:#16182C;border-radius:10px;font:800 14px 'Plus Jakarta Sans',sans-serif;padding:7px 14px;cursor:pointer}
+.tb-foot button.go{background:#C8102E;border-color:#C8102E;color:#fff}
+.tb-foot button[aria-pressed="true"]{background:#16182C;color:#fff}
+.tb-foot button:focus-visible,.tb-tabs button:focus-visible,.tb-add button:focus-visible{outline:3px solid #C8102E;outline-offset:2px}
+/* Add a round */
+.tb-add{position:absolute;inset:0;z-index:10;display:grid;place-items:center;background:rgba(22,24,44,.45)}
+.tb-add[hidden]{display:none}
+.tb-add form{background:#fff;border-radius:18px;padding:22px 24px;width:min(560px,92vw);max-height:92vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.tb-add h3{margin:0 0 12px;font-family:'Anton',sans-serif;font-weight:400;font-size:30px;text-transform:uppercase}
+.tb-add label.nm{display:block;font-weight:800;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#6b6b7a;margin-bottom:6px}
+.tb-add input{font:700 18px 'Plus Jakarta Sans',sans-serif;border:2px solid #16182C;border-radius:10px;padding:8px 12px;width:100%;color:#16182C;background:#fff}
+.tb-add .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 16px}
+.tb-add .chips button{border:1.5px solid #C9C3B5;background:#F7F3EA;border-radius:999px;font:700 13px 'Plus Jakarta Sans',sans-serif;padding:5px 11px;cursor:pointer;color:#16182C}
+.tb-add .teams{display:grid;gap:8px}
+.tb-add .tr{display:grid;grid-template-columns:1fr auto 90px auto;gap:8px;align-items:center;border-left:8px solid var(--c);padding-left:10px}
+.tb-add .tr b{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tb-add .tr input{text-align:center;padding:6px 8px}
+.tb-add .tr button{width:36px;height:36px;border:2px solid #16182C;border-radius:9px;background:#fff;font:800 18px 'Plus Jakarta Sans',sans-serif;cursor:pointer;color:#16182C}
+.tb-add .acts{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.tb-add .acts button{border:2px solid #16182C;background:none;border-radius:10px;font:800 15px 'Plus Jakarta Sans',sans-serif;padding:9px 16px;cursor:pointer;color:#16182C}
+.tb-add .acts .go{background:#C8102E;border-color:#C8102E;color:#fff}
+.tb-add .err{color:#C8102E;font-weight:700;font-size:14px;min-height:1.2em;margin:8px 0 0}
 
 /* ---------- shared bits for later games ---------- */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -719,12 +804,6 @@ svg.hexes .hex text{font-family:var(--display);font-weight:900;font-size:44px;po
 .clue .w small{display:block;font-family:var(--body);font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
 .clue.hidden{border-style:dashed;border-color:var(--line);color:var(--muted);font-weight:400;background:transparent}
 .clue.hidden .w{color:var(--line)}
-
-/* ---------- auction ---------- */
-.banks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.bank{border:2px solid var(--ink);border-left:10px solid var(--tc);border-radius:12px;padding:8px 12px;background:var(--surface);font-weight:700}
-.bank b{display:block;font-family:var(--display);font-size:42px;font-variant-numeric:tabular-nums;line-height:1}
-.lot{font-size:clamp(26px,3vw,42px);font-weight:700;line-height:1.25;margin:0;text-wrap:balance}
 
 /* ---------- argand battleships ---------- */
 .ab-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(340px,1fr);gap:20px;align-items:start}
@@ -810,7 +889,8 @@ svg.argand .preview{stroke-dasharray:8 6;fill-opacity:.45}
 .sb-p.off{opacity:.55}
 .sb-oteam{flex:1 1 0;min-width:170px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;column-gap:10px;align-items:center;border-left:8px solid var(--tc);padding:4px 6px 4px 10px;border-radius:4px;transition:background .3s ease}
 .sb-oteam.flash{background:color-mix(in srgb,var(--tc) 25%,transparent)}
-.sb-oteam .tn{font-weight:700;font-size:15px}
+.sb-oteam .tn{font:inherit;font-weight:700;font-size:15px;border:0;border-bottom:1.5px dashed transparent;background:none;color:var(--ink);padding:0;min-width:0;width:100%}
+.sb-oteam .tn:hover,.sb-oteam .tn:focus{border-bottom-color:var(--muted);outline:none}
 .sb-oteam .sc{grid-row:1/3;grid-column:2;font-family:var(--display);font-weight:900;font-size:40px;line-height:1;font-variant-numeric:tabular-nums}
 .sb-oteam .pm{grid-row:1/3;grid-column:3;display:flex;flex-direction:column;gap:3px}
 .sb-oteam .pm button{width:28px;height:24px;border:2px solid var(--ink);border-radius:7px;background:var(--surface);font-weight:700;padding:0;line-height:1}
@@ -823,7 +903,9 @@ svg.argand .preview{stroke-dasharray:8 6;fill-opacity:.45}
 .sb-more{font-size:13px;color:var(--muted);font-weight:700}
 .td-cols{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px}
 .td-col{border:2px solid var(--tc);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:120px}
-.td-col h3{margin:0;font-size:20px;color:var(--tc);display:flex;justify-content:space-between}
+.td-col h3{margin:0;font-size:20px;color:var(--tc);display:flex;justify-content:space-between;gap:6px}
+.td-name{font:inherit;color:inherit;border:0;border-bottom:1.5px dashed color-mix(in srgb,var(--tc) 45%,transparent);background:none;padding:0;min-width:0;width:100%}
+.td-name:hover,.td-name:focus{border-bottom-color:var(--tc);outline:none}
 .td-p{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 8px;border-radius:10px;background:var(--paper);font-weight:700;font-size:16px}
 .td-p span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .td-dots{display:flex;gap:4px;flex:0 0 auto}
@@ -865,6 +947,8 @@ svg.argand .preview{stroke-dasharray:8 6;fill-opacity:.45}
 <link rel="stylesheet" href="css/hotseat.css?v=2026-12-08b">
 <link rel="stylesheet" href="css/tenlights.css?v=2026-12-08a">
 <link rel="stylesheet" href="css/onepct.css?v=2026-12-15b">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="css/auction.css?v=2026-12-16a">
 </head>
 <body>
 <header class="topbar">
@@ -875,6 +959,7 @@ svg.argand .preview{stroke-dasharray:8 6;fill-opacity:.45}
   <span class="spacer"></span>
   <div class="mode" role="group" aria-label="Play mode"><button class="btn ghost" id="offBtn" type="button" aria-pressed="true">Offline</button><button class="btn ghost live-btn" id="liveBtn" type="button" aria-haspopup="dialog" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg> Online</button></div>
   
+  <button class="btn ghost" id="lbBtn" type="button" hidden title="Show the leaderboard full screen (L)">Leaderboard</button>
   <button class="btn ghost" id="podBtn" type="button" hidden title="End this round: rank the teams and give podium points">Podium</button>
   <button class="btn ghost iconbtn" id="fsBtn" type="button" aria-label="Full screen" title="Full screen"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   <button class="btn ghost iconbtn" id="setBtn" type="button" aria-label="Settings" title="Settings: appearance, music and sound" aria-haspopup="dialog"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
@@ -882,6 +967,7 @@ svg.argand .preview{stroke-dasharray:8 6;fill-opacity:.45}
 <main id="app"></main>
 <footer class="scoreboard" id="scoreboard" aria-label="Team scores"></footer>
 <div class="pod-ov" id="podDlg" hidden><div class="pod-beams" aria-hidden="true"><i></i><i></i></div><canvas class="pod-fx" id="podFx" aria-hidden="true"></canvas><div class="pod-string" id="podString" aria-hidden="true"></div><div class="pod-box" role="dialog" aria-modal="true" aria-labelledby="podTitle" id="podBox"></div></div>
+<div class="tb-ov" id="lbDlg" hidden role="dialog" aria-modal="true" aria-label="Leaderboard"><div class="tb-head"><h2>Leader<em>board</em></h2><span class="sub" id="lbSub"></span><div class="tb-tabs" role="group" aria-label="View"><button type="button" data-view="table" aria-pressed="true">Table</button><button type="button" data-view="rounds" aria-pressed="false">Rounds</button></div></div><div class="tb-stage" id="lbStage"></div><div class="tb-foot"><span class="msg" id="lbMsg">L or Esc to close</span><button type="button" class="go" id="lbAdd">+ Add a round</button><button type="button" id="lbEdit" aria-pressed="false">Quick +/−</button><button type="button" id="lbReplay">Replay</button><button type="button" id="lbClose">Close</button></div><div class="tb-add" id="lbAddDlg" hidden></div></div>
 <div class="ldlg" id="teamDlg" hidden><div class="ldlg-box" role="dialog" aria-modal="true" aria-labelledby="tdTitle" id="teamBox"></div></div>
 <div class="ldlg" id="liveDlg" hidden><div class="ldlg-box" role="dialog" aria-modal="true" aria-labelledby="ldTitle" id="liveBox"></div></div>
 
@@ -1089,7 +1175,10 @@ function applyMode() { teams = onlineOn ? online.teams : offlineTeams; teamMode 
 function saveTeams() { if (onlineOn) saveOnline(); else store.set("teams", teams); }
 function renderScoreboard() {
   if (typeof podBtnRender === "function") podBtnRender();
+  try { lbBtnRender(); lbUpdate(); } catch (_) {}
   const sb = $("#scoreboard");
+  const ae = document.activeElement;     // don't redraw under a team name being typed (online, players joining redraw the bar)
+  if (ae && /^tn\d$/.test(ae.id) && sb.contains(ae)) return;
   if (onlineOn) { sb.classList.remove("off"); return renderOnlineBoard(sb); }
   sb.classList.toggle("off", !teamMode);
   if (!teamMode) {
@@ -1104,12 +1193,13 @@ function renderScoreboard() {
     </div>`).join("") + `
     <div class="sb-tools">
       <div class="row">Teams <button type="button" id="tMinus" aria-label="Fewer teams">−</button><span>${teams.length}</span><button type="button" id="tPlus" aria-label="More teams">+</button></div>
-      <div class="row"><button type="button" id="tReset">${resetArmed ? "Click again to reset" : "Reset scores"}</button><button type="button" id="tHide" title="Play as a whole class. Scores are kept.">Hide teams</button></div>
+      <div class="row"><button type="button" id="tRound" title="Name a round and type each team's points">+ Round</button><button type="button" id="tReset">${resetArmed ? "Click again to reset" : "Reset scores"}</button><button type="button" id="tHide" title="Play as a whole class. Scores are kept.">Hide teams</button></div>
     </div>`;
 }
 function award(i, pts) {
   if (!teamMode || !teams[i]) return;
   teams[i].score += pts; saveTeams();
+  try { lbUpdate(); } catch (_) {}
   if (onlineOn) {                       // a team's win counts for each of its players too
     membersOf(i).forEach(id => bumpPlayer(id, pts)); renderScoreboard();
     const box = document.querySelector(`.sb-oteam[data-i="${i}"]`); if (box) { box.classList.add("flash"); setTimeout(() => box.classList.remove("flash"), 700); }
@@ -1123,7 +1213,9 @@ $("#scoreboard").addEventListener("input", e => {
   const m = e.target.id && e.target.id.match(/^tn(\d)$/);
   if (m) { teams[+m[1]].name = e.target.value || "Team " + (+m[1] + 1); saveTeams(); }
 });
-$("#scoreboard").addEventListener("change", e => { if (/^tn\d$/.test(e.target.id)) rerender(); });
+$("#scoreboard").addEventListener("change", e => { if (/^tn\d$/.test(e.target.id)) { if (onlineOn) pushTeams(); e.target.blur(); renderScoreboard(); rerender(); } });
+$("#scoreboard").addEventListener("focusout", e => { if (/^tn\d$/.test(e.target.id)) setTimeout(renderScoreboard, 0); });
+$("#scoreboard").addEventListener("keydown", e => { if (/^tn\d$/.test(e.target.id) && e.key === "Enter") e.target.blur(); });
 /* Type a score: click a team's score, then type a new total (12) or an amount to add (+5, -3) and press Enter.
    It goes through award(), so in online team play each member's points change by the same amount. */
 function editScore(b) {
@@ -1146,13 +1238,14 @@ $("#scoreboard").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.edit != null) { editScore(b); return; }
   if (b.dataset.pm) { award(+b.dataset.i, +b.dataset.pm); return; }
+  if (b.id === "tRound") { lbOpen("add"); return; }
   if (onlineOn) return onlineBoardClick(b);
   if (b.id === "tHide" || b.id === "tShow") { teamMode = offlineTeamMode = b.id === "tShow"; store.set("teamMode", teamMode); renderScoreboard(); rerender(); return; }
   if (b.id === "tMinus" && teams.length > 2) { teams.pop(); saveTeams(); renderScoreboard(); rerender(); }
   if (b.id === "tPlus" && teams.length < 6) { teams.push({name: "Team " + (teams.length + 1), score: 0}); saveTeams(); renderScoreboard(); rerender(); }
   if (b.id === "tReset") {
     if (!resetArmed) { resetArmed = true; renderScoreboard(); const t = setTimeout(() => { resetArmed = false; renderScoreboard(); }, 3000); return; }
-    resetArmed = false; teams.forEach(t => t.score = 0); saveTeams(); roundRebase(); renderScoreboard();
+    resetArmed = false; teams.forEach(t => t.score = 0); saveTeams(); roundsClear(); roundRebase(); renderScoreboard();
   }
 });
 
@@ -1197,7 +1290,7 @@ function renderOnlineBoard(sb) {
   const P = liveSess.players, ids = Object.keys(P), T = online.group === "teams";
   const tools = `<div class="sb-tools">
       <div class="row oseg" role="group" aria-label="Score by"><button type="button" data-og="players" aria-pressed="${!T}">Players</button><button type="button" data-og="teams" aria-pressed="${T}">Teams</button></div>
-      <div class="row">${T ? `<button type="button" id="oMinus" aria-label="Fewer teams">−</button><span>${online.teams.length}</span><button type="button" id="oPlus" aria-label="More teams">+</button><button type="button" id="oArrange">Arrange</button>` : `<span class="sb-more" id="oMore"></span>`}<button type="button" id="oReset">${resetArmed ? "Click again" : "Reset points"}</button></div>
+      <div class="row">${T ? `<button type="button" id="oMinus" aria-label="Fewer teams">−</button><span>${online.teams.length}</span><button type="button" id="oPlus" aria-label="More teams">+</button><button type="button" id="oArrange">Arrange</button><button type="button" id="tRound" title="Name a round and type each team's points">+ Round</button>` : `<span class="sb-more" id="oMore"></span>`}<button type="button" id="oReset">${resetArmed ? "Click again" : "Reset points"}</button></div>
     </div>`;
   let body;
   if (!ids.length) body = `<div class="sb-off"><span><b>Online.</b> Nobody's joined yet. The code is <b>${esc(liveSess.code || "")}</b>.</span></div>`;
@@ -1208,7 +1301,7 @@ function renderOnlineBoard(sb) {
       return `<div class="sb-p ${r <= 3 && p > 0 ? "r" + r : ""} ${shownPts[id] != null && p > shownPts[id] ? "up" : ""} ${P[id].online === false ? "off" : ""}"><span class="rk">${p > 0 ? (tie ? "=" : "") + ordinal(r) : "–"}</span>${AV(P[id], id, 20)}<b>${esc(P[id].name || "?")}</b><span class="sc">${p}</span></div>`; }).join("")}</div>`;
   } else {
     body = online.teams.map((t, i) => { const m = membersOf(i);
-      return `<div class="sb-oteam" style="--tc:${TC[i]}" data-i="${i}"><span class="tn">${esc(t.name)}</span><button type="button" class="sc sc-edit" data-edit="${i}" title="Click to type a score" aria-label="${esc(t.name)} score ${t.score}. Click to type a score">${minus(t.score)}</button><span class="mem">${m.length ? m.map(id => esc(P[id].name || "?")).join(", ") : "Nobody yet"}</span><span class="pm"><button type="button" data-pm="1" data-i="${i}" aria-label="Give ${esc(t.name)} a point (each player gets one too)">+</button><button type="button" data-pm="-1" data-i="${i}" aria-label="Take a point from ${esc(t.name)}">−</button></span></div>`; }).join("");
+      return `<div class="sb-oteam" style="--tc:${TC[i]}" data-i="${i}"><input class="tn" id="tn${i}" value="${esc(t.name)}" aria-label="Name of team ${i + 1}" maxlength="24"><button type="button" class="sc sc-edit" data-edit="${i}" title="Click to type a score" aria-label="${esc(t.name)} score ${t.score}. Click to type a score">${minus(t.score)}</button><span class="mem">${m.length ? m.map(id => esc(P[id].name || "?")).join(", ") : "Nobody yet"}</span><span class="pm"><button type="button" data-pm="1" data-i="${i}" aria-label="Give ${esc(t.name)} a point (each player gets one too)">+</button><button type="button" data-pm="-1" data-i="${i}" aria-label="Take a point from ${esc(t.name)}">−</button></span></div>`; }).join("");
   }
   sb.innerHTML = body + tools;
   const up = sb.querySelectorAll(".sb-p.up"); if (up.length) setTimeout(() => up.forEach(e => e.classList.remove("up")), 900);
@@ -1235,7 +1328,7 @@ function onlineBoardClick(b) {
   if (b.id === "oArrange") teamDlgOpen();
   if (b.id === "oReset") {
     if (!resetArmed) { resetArmed = true; renderScoreboard(); setTimeout(() => { resetArmed = false; renderScoreboard(); }, 3000); return; }
-    resetArmed = false; online.teams.forEach(t => t.score = 0); saveOnline(); if (teams === online.teams) roundRebase();
+    resetArmed = false; online.teams.forEach(t => t.score = 0); saveOnline(); roundsClear(); if (teams === online.teams) roundRebase();
     Object.keys(liveSess.players).forEach(id => { liveSess.points[id] = 0; if (window.Live) Live.host.setScore(id, 0); });
     renderScoreboard(); rerender();
   }
@@ -1245,13 +1338,21 @@ function teamDlgOpen() { $("#teamDlg").hidden = false; teamDlgRender(); const c 
 function teamDlgClose() { $("#teamDlg").hidden = true; }
 function teamDlgRender() {
   const dlg = $("#teamDlg"); if (!dlg || dlg.hidden) return;
+  if (document.activeElement && document.activeElement.classList.contains("td-name") && dlg.contains(document.activeElement)) return;   // not while a name is being typed
   const P = liveSess.players, n = online.teams.length;
   $("#teamBox").innerHTML = `<div class="ldlg-head"><div><p class="eyebrow">Online · teams</p><h2 id="tdTitle">Arrange teams</h2></div><button type="button" class="btn ghost" id="tdClose">Done</button></div>
     <p class="hint">Tap a colour to move someone to that team. New players join the smallest team. Team points stay with the team when someone moves.</p>
     <div class="td-cols" style="--n:${n}">${online.teams.map((t, i) => { const m = membersOf(i);
-      return `<div class="td-col" style="--tc:${TC[i]}"><h3><span>${esc(t.name)}</span><span>${m.length}</span></h3>${m.map(id => `<div class="td-p"><span>${esc(P[id].name || "?")}</span><span class="td-dots">${online.teams.map((u, j) => j === i ? "" : `<button type="button" style="--tc:${TC[j]}" data-move="${esc(id)}" data-to="${j}" aria-label="Move ${esc(P[id].name || "")} to ${esc(u.name)}" title="${esc(u.name)}"></button>`).join("")}</span></div>`).join("") || `<span class="muted">Nobody yet</span>`}</div>`; }).join("")}</div>
+      return `<div class="td-col" style="--tc:${TC[i]}"><h3><input class="td-name" data-tn="${i}" value="${esc(t.name)}" maxlength="24" aria-label="Name of team ${i + 1}" title="Click to rename"><span>${m.length}</span></h3>${m.map(id => `<div class="td-p"><span>${esc(P[id].name || "?")}</span><span class="td-dots">${online.teams.map((u, j) => j === i ? "" : `<button type="button" style="--tc:${TC[j]}" data-move="${esc(id)}" data-to="${j}" aria-label="Move ${esc(P[id].name || "")} to ${esc(u.name)}" title="${esc(u.name)}"></button>`).join("")}</span></div>`).join("") || `<span class="muted">Nobody yet</span>`}</div>`; }).join("")}</div>
     <div class="controls"><button type="button" class="btn" id="tdShuffle">Shuffle evenly</button></div>`;
 }
+$("#teamDlg").addEventListener("input", e => {
+  const i = e.target.dataset && e.target.dataset.tn; if (i == null || !online.teams[+i]) return;
+  online.teams[+i].name = e.target.value.trim() || "Team " + (+i + 1); saveOnline(); renderScoreboard();
+});
+$("#teamDlg").addEventListener("change", e => { if (e.target.classList.contains("td-name")) { pushTeams(); rerender(); } });
+$("#teamDlg").addEventListener("keydown", e => { if (e.target.classList.contains("td-name")) { e.stopPropagation(); if (e.key === "Enter") e.target.blur(); } });
+$("#teamDlg").addEventListener("focusout", e => { if (e.target.classList.contains("td-name")) setTimeout(teamDlgRender, 0); });
 $("#teamDlg").addEventListener("click", e => {
   if (e.target.id === "teamDlg" || e.target.closest("#tdClose")) return teamDlgClose();
   if (e.target.closest("#tdShuffle")) { shuffleTeams(); renderScoreboard(); return teamDlgRender(); }
@@ -1289,6 +1390,7 @@ const POD_THEMES = {
   tenlights: {bg: "#0C1030", pn: "#161B4A", ink: "#FFF3D6", gold: "#FFE08A", mu: "#B9B6D6", font: "'Plus Jakarta Sans',sans-serif", glow: "rgba(255,224,138,.4)", lights: 1},
   hotseat:   {bg: "#0E1024", pn: "#1A1D3A", ink: "#FFF3DC", gold: "#FFC450", mu: "#B5B3CC", font: "'Plus Jakarta Sans',sans-serif", glow: "rgba(255,196,80,.45)", spot: 1, slam: "CHAMPIONS", fx: ["#FFC450", "#E8452C", "#FFF3DC", "#F59A3A"]},
   onepct:    {bg: "#03061A", pn: "#0D1A44", ink: "#F5F7FA", gold: "#FFC845", mu: "#BFC8E8", font: "'Plus Jakarta Sans',sans-serif", glow: "rgba(255,200,69,.4)", pct: 1, slam: "BEAT THE ODDS", fx: ["#FFC845", "#FFE48A", "#FFFFFF", "#C98A12"]},
+  auction:   {bg: "#0B261F", pn: "#123A2F", ink: "#F6EEDC", gold: "#D9AA52", mu: "#A4BEB2", font: "'Plus Jakarta Sans',sans-serif", glow: "rgba(217,170,82,.4)", slam: "SOLD!", fx: ["#D9AA52", "#F1D08A", "#F6EEDC", "#A57A2C"]},
 };
 /* Hot Seat's podium: the chair (its logo) on the winner's step, with a crown dropping onto it */
 const POD_CHAIR = `<svg class="pod-chair" viewBox="0 0 160 200"><rect x="30" y="8" width="100" height="92" rx="14" fill="#FFC450"/><rect x="18" y="104" width="124" height="26" rx="10" fill="#E8452C"/><rect x="30" y="130" width="14" height="64" rx="5" fill="#E8452C"/><rect x="116" y="130" width="14" height="64" rx="5" fill="#E8452C"/></svg>`;
@@ -1480,7 +1582,8 @@ function podTransfer() {
   const L = pod.list, d = pod.delta, ov = $("#podDlg"), snd = (n, ...a) => { if (pod.snd) pod.snd(n, ...a); };
   const before = teams.map((t, i) => t.score - (d[i] || 0)), after = before.slice();
   L.forEach(x => after[x.i] = before[x.i] + x.pts);
-  L.forEach(x => { const ch = x.pts - (d[x.i] || 0); if (ch) award(x.i, ch); });     // the real scoreboard: round points swapped for podium points
+  L.forEach(x => { const ch = x.pts - (d[x.i] || 0); if (ch) award(x.i, ch); });
+  try { const g = typeof GAMES !== "undefined" && GAMES[current]; const P = {}; L.forEach(x => P["t" + x.i] = x.pts); roundsLog(g ? g.title : "Game", P); } catch (_) {}     // the real scoreboard: round points swapped for podium points
   renderScoreboard(); roundStart(current);
   const r0 = podRank(before), r1 = podRank(after);
   const order0 = teams.map((_, i) => i).sort((a, b) => before[b] - before[a] || a - b);
@@ -1554,6 +1657,173 @@ document.addEventListener("keydown", e => {
 /* the old name, kept for the topbar button and the leave-the-game hook */
 function podOpen(after) { podiumShow(after ? {onExit: after, onAgain: () => {}} : {}); }
 $("#podBtn").addEventListener("click", () => podOpen());
+/* ---------- leaderboard ----------
+   Full screen, for the projector or a shared screen, at any time (lobby included): one slanted bar per team (or per
+   player when playing online without teams). Rows overtake each other as scores change. Opening it replays from what
+   was last shown, so each reveal is a little show. Add a round takes a named round's points (Music round, Best team
+   name...) for every team at once; every round is kept in a log so the Rounds view can break the totals down.
+   The log: store "rounds:offline" / "rounds:online" = [{name, pts: {key: n}}]. Points that came another way (the
+   scoreboard's + and −) show in an Other column, so the columns always add up to the total. */
+const lb = {open: false, rows: {}, pos: {}, val: {}, edit: false, view: "table", seen: store.get("lbSeen", {}), t: 0};
+const roundsKey = () => "rounds:" + (onlineOn ? "online" : "offline");
+const roundsGet = () => { const r = store.get(roundsKey(), []); return Array.isArray(r) ? r : []; };
+function roundsLog(name, pts) {
+  const p = {}; Object.keys(pts).forEach(k => { if (pts[k]) p[k] = pts[k]; });
+  if (!Object.keys(p).length) return;
+  const r = roundsGet(); r.push({name: String(name || "Round " + (r.length + 1)).slice(0, 30), pts: p}); store.set(roundsKey(), r);
+}
+function roundsClear() { store.set(roundsKey(), []); }
+function lbEntries() {
+  if (onlineOn && online.group === "players") {
+    const P = liveSess.players;
+    return Object.keys(P).map(id => ({key: "p" + id, name: P[id].name || "?", score: livePts(id), color: TC_HEX[hashStr(id) % TC_HEX.length], add: d => awardPlayer(id, d)}));
+  }
+  if (!teamMode) return [];
+  return teams.map((t, i) => ({key: "t" + i, name: t.name, score: t.score, color: TC_HEX[i % 6], add: d => award(i, d)}));
+}
+function lbSorted(list) { return list.map((e, k) => ({e, k})).sort((a, b) => b.e.score - a.e.score || a.k - b.k).map(x => x.e); }
+function lbBtnRender() { const b = $("#lbBtn"); if (b) b.hidden = lbEntries().length < 2; }
+function lbCount(el, from, to, ms) {
+  cancelAnimationFrame(el._raf);
+  if (from === to || podCalm()) { el.textContent = minus(to); return; }
+  el.classList.remove("tick"); void el.offsetWidth; el.classList.add("tick");
+  const t0 = performance.now(), f = t => { const p = Math.min(1, (t - t0) / ms); el.textContent = minus(Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3)))); if (p < 1) el._raf = requestAnimationFrame(f); };
+  el._raf = requestAnimationFrame(f);
+}
+function lbSub() {
+  const n = roundsGet().length, P = onlineOn && online.group === "players";
+  $("#lbSub").textContent = (P ? "Players" : "Teams") + (n ? ` · after ${n} round${n === 1 ? "" : "s"}` : "");
+}
+/* Bring the bars to the current scores. */
+function lbUpdate(opts = {}) {
+  if (!lb.open) return;
+  lbSub();
+  if (lb.view === "rounds") return lbRounds();
+  const stage = $("#lbStage"), all = opts.entries || lbEntries(), sorted = lbSorted(all), shown = sorted.slice(0, 12);
+  stage.querySelector(".tb-empty")?.remove(); stage.querySelector(".tb-rounds")?.remove();
+  if (!shown.length) { Object.values(lb.rows).forEach(r => r.remove()); lb.rows = {}; lb.pos = {}; stage.insertAdjacentHTML("beforeend", `<div class="tb-empty">${onlineOn && online.group === "players" ? "Nobody has joined yet." : "Team scores are hidden. Show teams on the scoreboard to use the leaderboard."}</div>`); return; }
+  const n = shown.length, H = stage.clientHeight, gap = Math.max(8, Math.min(20, H * 0.024)), rh = Math.max(30, Math.min(110, (H - (n - 1) * gap) / n));
+  const off = Math.max(0, (H - (n * rh + (n - 1) * gap)) / 2);
+  stage.style.setProperty("--rh", rh + "px");
+  const keys = new Set(shown.map(e => e.key));
+  Object.keys(lb.rows).forEach(k => { if (!keys.has(k)) { lb.rows[k].remove(); delete lb.rows[k]; delete lb.pos[k]; delete lb.val[k]; } });
+  const max = Math.max(1, ...shown.map(e => e.score)), W = 86;     // the longest bar fills 86%, leaving room for its number
+  shown.forEach((e, idx) => {
+    let r = lb.rows[e.key], isNew = !r;
+    if (isNew) {
+      r = document.createElement("div"); r.className = "tb-row"; r.dataset.k = e.key;
+      r.innerHTML = `<div class="rk"><span></span></div><div class="track"><div class="tb-bar"></div><b class="nm"></b><strong>0</strong></div><div class="ed"><button type="button" data-d="-1" aria-label="Take a point">−1</button><button type="button" data-d="1">+1</button><button type="button" data-d="5">+5</button></div>`;
+      stage.appendChild(r); lb.rows[e.key] = r; lb.val[e.key] = 0;
+    }
+    const y = off + idx * (rh + gap), was = lb.pos[e.key];
+    r.style.setProperty("--c", e.color); r.style.height = rh + "px";
+    if (isNew) { r.style.transition = "none"; r.style.transform = `translateY(${y}px)`; void r.offsetWidth; r.style.transition = ""; }
+    else r.style.transform = `translateY(${y}px)`;
+    if (was != null && was > idx && !opts.quiet) {
+      const mv = document.createElement("span"); mv.className = "mv"; mv.textContent = "▲ " + (was - idx); r.appendChild(mv);
+      r.classList.add("rise"); setTimeout(() => { mv.remove(); r.classList.remove("rise"); }, 2600);
+    }
+    lb.pos[e.key] = idx;
+    const rank = 1 + sorted.filter(x => x.score > e.score).length, tie = sorted.filter(x => x.score === e.score).length > 1;
+    r.querySelector(".rk span").textContent = (tie ? "=" : "") + rank;
+    r.classList.toggle("lead", rank === 1 && !tie && e.score > 0);
+    r.setAttribute("aria-label", `${ordinal(rank)}: ${e.name}, ${e.score}`);
+    const w = (Math.max(0.3, Math.max(0, e.score) / max) * W).toFixed(1) + "%";
+    r.querySelector(".tb-bar").style.width = w; r.querySelector("strong").style.left = w;
+    const nm = r.querySelector(".nm"); nm.textContent = e.name; nm.style.maxWidth = `calc(${w} - 24px)`;
+    const gain = e.score - (lb.val[e.key] || 0);
+    if (gain > 0 && !isNew && !opts.quiet && !opts.replay && !podCalm()) { const p = document.createElement("i"); p.className = "plus"; p.textContent = "+" + gain; p.style.left = `calc(${w} + 3.2em)`; r.querySelector(".track").appendChild(p); setTimeout(() => p.remove(), 1600); }
+    lbCount(r.querySelector("strong"), lb.val[e.key] || 0, e.score, 900); lb.val[e.key] = e.score;
+  });
+  if (!opts.quiet) { lb.seen = {}; sorted.forEach(e => lb.seen[e.key] = e.score); store.set("lbSeen", lb.seen); }
+}
+/* The Rounds view: a row per team (in rank order), a column per round, then Other (if any) and the total. */
+function lbRounds() {
+  const stage = $("#lbStage"); Object.values(lb.rows).forEach(r => r.remove()); lb.rows = {}; lb.pos = {};
+  stage.querySelector(".tb-empty")?.remove(); stage.querySelector(".tb-rounds")?.remove();
+  const sorted = lbSorted(lbEntries()), R = roundsGet();
+  const other = {}; sorted.forEach(e => other[e.key] = e.score - R.reduce((s, r) => s + (r.pts[e.key] || 0), 0));
+  const anyOther = sorted.some(e => other[e.key]);
+  const cell = v => `<td class="${v ? "" : "z"}">${v ? minus(v) : "–"}</td>`;
+  stage.insertAdjacentHTML("beforeend", `<div class="tb-rounds"><table><tr><th>${onlineOn && online.group === "players" ? "Player" : "Team"}</th>${R.map(r => `<th>${esc(r.name)}</th>`).join("")}${anyOther ? "<th>Other</th>" : ""}<th class="tot">Total</th></tr>
+    ${sorted.map(e => `<tr style="--c:${e.color}"><td>${esc(e.name)}</td>${R.map(r => cell(r.pts[e.key] || 0)).join("")}${anyOther ? cell(other[e.key]) : ""}<td class="tot">${minus(e.score)}</td></tr>`).join("")}</table>
+    ${R.length ? `<p class="none"><button type="button" class="linkbtn" id="lbUndo">Undo the last round (${esc(R[R.length - 1].name)})</button></p>` : `<p class="none">No rounds yet. Rounds from Add a round and from game podiums appear here.</p>`}</div>`);
+}
+function lbView(v) {
+  lb.view = v; document.querySelectorAll("#lbDlg [data-view]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === v)));
+  $("#lbEdit").hidden = $("#lbReplay").hidden = v !== "table";
+  if (v === "table") lbPlay(); else lbUpdate();
+}
+function lbPlay() {            // place the bars at what was last seen, then move to now
+  Object.values(lb.rows).forEach(r => r.remove()); lb.rows = {}; lb.pos = {}; lb.val = {};
+  const seen = {...lb.seen};
+  lbUpdate({quiet: true, entries: lbEntries().map(e => ({...e, score: seen[e.key] != null ? seen[e.key] : 0}))});
+  clearTimeout(lb.t); lb.t = setTimeout(() => lbUpdate({replay: true}), podCalm() ? 0 : 900);
+}
+function lbOpen(view) {
+  lb.open = true; const ov = $("#lbDlg"); ov.hidden = false; ov.classList.toggle("nomo", podCalm());
+  lb.edit = false; ov.classList.remove("edit"); $("#lbEdit").setAttribute("aria-pressed", "false");
+  requestAnimationFrame(() => { lbView(view === "rounds" ? "rounds" : "table"); if (view !== "add") $("#lbClose").focus({preventScroll: true}); else addOpen(); });
+}
+function lbClose() { addClose(); lb.open = false; clearTimeout(lb.t); $("#lbDlg").hidden = true; const b = $("#lbBtn"); if (b && !b.hidden) b.focus({preventScroll: true}); }
+/* Add a round: a name and each team's points, added together so the bars race. */
+const ROUND_CHIPS = ["Music round", "Picture round", "Rebus round", "General knowledge", "Best team name", "Bonus"];
+function addOpen() {
+  const E = lbEntries(), d = $("#lbAddDlg"); if (!E.length) return;
+  const n = roundsGet().length + 1;
+  d.innerHTML = `<form id="lbAddForm" autocomplete="off"><h3>Add a round</h3>
+    <label class="nm" for="lbRName">Round name</label><input id="lbRName" maxlength="30" placeholder="Round ${n}">
+    <div class="chips">${ROUND_CHIPS.map(c => `<button type="button" data-chip="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+    <label class="nm">Points this round</label>
+    <div class="teams">${E.map(e => `<div class="tr" style="--c:${e.color}"><b>${esc(e.name)}</b><button type="button" data-step="-1" data-k="${e.key}" aria-label="One less for ${esc(e.name)}">−</button><input data-k="${e.key}" inputmode="numeric" placeholder="0" aria-label="Points for ${esc(e.name)}"><button type="button" data-step="1" data-k="${e.key}" aria-label="One more for ${esc(e.name)}">+</button></div>`).join("")}</div>
+    <p class="err" id="lbAddErr"></p>
+    <div class="acts"><button type="button" id="lbAddCancel">Cancel</button><button type="submit" class="go">Add to the leaderboard</button></div></form>`;
+  d.hidden = false; $("#lbRName").focus();
+}
+function addClose() { const d = $("#lbAddDlg"); d.hidden = true; d.innerHTML = ""; }
+function addSave() {
+  const name = $("#lbRName").value.trim() || $("#lbRName").placeholder, pts = {}; let bad = false;
+  document.querySelectorAll("#lbAddDlg input[data-k]").forEach(inp => { const v = inp.value.trim().replace(/−/g, "-"); if (!v) return; if (!/^[+-]?\d{1,4}$/.test(v)) bad = true; else pts[inp.dataset.k] = +v; });
+  if (bad) { $("#lbAddErr").textContent = "Points must be whole numbers."; return; }
+  if (!Object.values(pts).some(Boolean)) { $("#lbAddErr").textContent = "Type at least one team's points."; return; }
+  addClose(); if (lb.view !== "table") lbView("table");
+  roundsLog(name, pts);
+  const E = lbEntries();
+  setTimeout(() => { E.forEach(e => { if (pts[e.key]) e.add(pts[e.key]); }); lbUpdate(); $("#lbMsg").textContent = `${name} added.`; }, 350);
+}
+function roundsUndo() {
+  const R = roundsGet(), last = R.pop(); if (!last) return;
+  store.set(roundsKey(), R);
+  lbEntries().forEach(e => { if (last.pts[e.key]) e.add(-last.pts[e.key]); });
+  $("#lbMsg").textContent = `${last.name} taken off.`; lbUpdate();
+}
+$("#lbBtn").addEventListener("click", () => lbOpen());
+$("#lbClose").addEventListener("click", lbClose);
+$("#lbReplay").addEventListener("click", () => { lb.seen = {}; lbPlay(); });
+$("#lbAdd").addEventListener("click", addOpen);
+$("#lbEdit").addEventListener("click", () => { lb.edit = !lb.edit; $("#lbDlg").classList.toggle("edit", lb.edit); $("#lbEdit").setAttribute("aria-pressed", String(lb.edit)); });
+$("#lbDlg").addEventListener("click", e => {
+  const v = e.target.closest("[data-view]"); if (v) return lbView(v.dataset.view);
+  if (e.target.closest("#lbUndo")) return roundsUndo();
+  if (e.target.closest("#lbAddCancel")) return addClose();
+  const chip = e.target.closest("[data-chip]"); if (chip) { $("#lbRName").value = chip.dataset.chip; return; }
+  const st = e.target.closest("[data-step]"); if (st) { const inp = $(`#lbAddDlg input[data-k="${st.dataset.k}"]`); inp.value = (parseInt(inp.value, 10) || 0) + +st.dataset.step || ""; return; }
+  const b = e.target.closest(".ed button"); if (b) { const ent = lbEntries().find(x => x.key === b.closest(".tb-row").dataset.k); if (ent) ent.add(+b.dataset.d); }
+});
+$("#lbDlg").addEventListener("submit", e => { e.preventDefault(); addSave(); });
+window.addEventListener("resize", () => { if (lb.open && lb.view === "table") lbUpdate({quiet: true}); });
+document.addEventListener("keydown", e => {
+  if (lb.open) {
+    if (!$("#lbAddDlg").hidden) { if (e.key === "Escape") { e.stopPropagation(); addClose(); } else e.stopPropagation(); return; }
+    if (e.target.closest && e.target.closest("input,textarea,select")) return;
+    if (e.key === "Escape" || e.key.toLowerCase() === "l") { e.stopPropagation(); e.preventDefault(); lbClose(); }
+    else e.stopPropagation();          // the game behind doesn't get keys while the leaderboard is up
+    return;
+  }
+  if (e.target.closest && e.target.closest("input,textarea,select")) return;
+  if (e.key.toLowerCase() === "l" && !e.ctrlKey && !e.metaKey && !e.altKey && $("#podDlg").hidden && $("#liveDlg").hidden && !(window.GridSettings && GridSettings.isOpen) && !$("#lbBtn").hidden) { e.stopPropagation(); lbOpen(); }
+}, true);
+
 
 
 /* award rows inside games */
@@ -2981,115 +3251,7 @@ function renderClues(root) {
   keyHandler = e => { if (e.code === "Space") { e.preventDefault(); more(); } };
 }
 
-/* ================= Expected Value Auction ================= */
-const EV = {
-  gcse: [
-    {t: "Roll one die. Win 10 × the score.", ev: 35, why: "The mean score is 3.5, so 10 × 3.5 = 35.", sim: () => { const d = rand6(); return {pay: 10 * d, detail: `Rolled a ${d}`}; }},
-    {t: "Flip a coin. Heads wins 60. Tails wins nothing.", ev: 30, why: "½ × 60 = 30.", sim: () => { const h = Math.random() < 0.5; return {pay: h ? 60 : 0, detail: h ? "Heads" : "Tails"}; }},
-    {t: "Roll two dice. Win 60 for each six.", ev: 20, why: "Expected number of sixes = 2 × 1/6 = 1/3, and 60 × 1/3 = 20.", sim: () => { const d = [rand6(), rand6()], n = d.filter(x => x === 6).length; return {pay: 60 * n, detail: `Rolled ${d.join(" and ")}`}; }},
-    {t: "Roll two dice. A total of 7 wins 150. Any other total wins nothing.", ev: 25, why: "P(total = 7) = 6/36 = 1/6, and 150 × 1/6 = 25.", sim: () => { const d = [rand6(), rand6()], s = d[0] + d[1]; return {pay: s === 7 ? 150 : 0, detail: `Rolled ${d.join(" + ")} = ${s}`}; }},
-    {t: "Spin a spinner: ½ chance of 10, ¼ chance of 40, ¼ chance of 80.", ev: 35, why: "½ × 10 + ¼ × 40 + ¼ × 80 = 5 + 10 + 20 = 35.", sim: () => { const u = Math.random(), p = u < 0.5 ? 10 : u < 0.75 ? 40 : 80; return {pay: p, detail: `The spinner landed on ${p}`}; }},
-    {t: "Flip three coins. Win 40 if all three land the same way up.", ev: 10, why: "P(HHH or TTT) = 2/8 = ¼, and 40 × ¼ = 10.", sim: () => { const c = [0, 0, 0].map(() => Math.random() < 0.5 ? "H" : "T"); return {pay: c.every(x => x === c[0]) ? 40 : 0, detail: `Flipped ${c.join(" ")}`}; }},
-    {t: "Roll a die. A prime (2, 3 or 5) wins 50. Anything else wins 5.", ev: 27.5, why: "½ × 50 + ½ × 5 = 27.5.", sim: () => { const d = rand6(); return {pay: [2, 3, 5].includes(d) ? 50 : 5, detail: `Rolled a ${d}`}; }},
-    {t: "A bag holds 3 red, 2 blue and 5 green balls. Pick one: red wins 50, blue wins 30, green wins nothing.", ev: 21, why: "3/10 × 50 + 2/10 × 30 = 15 + 6 = 21.", sim: () => { const k = Math.floor(Math.random() * 10), c = k < 3 ? "red" : k < 5 ? "blue" : "green"; return {pay: {red: 50, blue: 30, green: 0}[c], detail: `Picked a ${c} ball`}; }},
-    {t: "Roll two dice. Win 4 × the total.", ev: 28, why: "The mean total is 7, so 4 × 7 = 28.", sim: () => { const d = [rand6(), rand6()]; return {pay: 4 * (d[0] + d[1]), detail: `Rolled ${d.join(" + ")} = ${d[0] + d[1]}`}; }},
-  ],
-  alevel: [
-    {t: "Roll two dice. Win 5 × the higher score.", ev: 5 * 161 / 36, why: "P(higher = k) = (2k − 1)/36, so E(higher) = 161/36 ≈ 4.47, and 5 × 4.47 ≈ 22.36.", sim: () => { const d = [rand6(), rand6()]; return {pay: 5 * Math.max(...d), detail: `Rolled ${d.join(" and ")}`}; }},
-    {t: "Flip a coin until it lands heads. Win 2^n, where n is the number of flips, up to a maximum of 64.", ev: 7, why: "For n = 1 to 5, each outcome adds 2^n × (½)^n = 1. P(n ≥ 6) = 1/32, which adds 64/32 = 2. Total 5 + 2 = 7.", sim: () => { let n = 1; while (Math.random() < 0.5) n++; return {pay: Math.min(2 ** n, 64), detail: `Heads on flip ${n}`}; }},
-    {t: "X ~ B(10, 0.3). Win 10X.", ev: 30, why: "E(X) = np = 10 × 0.3 = 3, so 10 × 3 = 30.", sim: () => { let x = 0; for (let i = 0; i < 10; i++) if (Math.random() < 0.3) x++; return {pay: 10 * x, detail: `X = ${x}`}; }},
-    {t: "Roll a die. Win the square of the score.", ev: 91 / 6, why: "E(X²) = (1 + 4 + 9 + 16 + 25 + 36)/6 = 91/6 ≈ 15.17. Note this is not 3.5² = 12.25.", sim: () => { const d = rand6(); return {pay: d * d, detail: `Rolled a ${d}`}; }},
-    {t: "Roll three dice. Win 100 if all three show different numbers.", ev: 500 / 9, why: "P(all different) = (6 × 5 × 4)/216 = 5/9, and 100 × 5/9 ≈ 55.56.", sim: () => { const d = [rand6(), rand6(), rand6()]; return {pay: new Set(d).size === 3 ? 100 : 0, detail: `Rolled ${d.join(", ")}`}; }},
-    {t: "From 4 aces and 4 kings, draw two cards without replacement. Two aces win 60.", ev: 60 * 3 / 14, why: "P(two aces) = 4/8 × 3/7 = 3/14, and 60 × 3/14 ≈ 12.86.", sim: () => { const deck = shuffle(["A", "A", "A", "A", "K", "K", "K", "K"]); const h = deck.slice(0, 2); return {pay: h[0] === "A" && h[1] === "A" ? 60 : 0, detail: `Drew ${h.map(x => x === "A" ? "an ace" : "a king").join(" and ")}`}; }},
-    {t: "Roll a die. Every 6 lets you roll again and add on. Win 10 × the total.", ev: 42, why: "E = 3.5 + E/6, so (5/6)E = 3.5 and E = 4.2. Then 10 × 4.2 = 42.", sim: () => { const r = []; let d; do { d = rand6(); r.push(d); } while (d === 6); const s = r.reduce((a, b) => a + b, 0); return {pay: 10 * s, detail: `Rolled ${r.join(" + ")} = ${s}`}; }},
-    {t: "Roll two dice. Win 2 × the product.", ev: 24.5, why: "The dice are independent, so E(XY) = 3.5 × 3.5 = 12.25, and 2 × 12.25 = 24.5.", sim: () => { const d = [rand6(), rand6()]; return {pay: 2 * d[0] * d[1], detail: `Rolled ${d.join(" × ")} = ${d[0] * d[1]}`}; }},
-  ],
-  fm: [
-    {t: "X ~ Po(3). Win 10X.", ev: 30, why: "E(X) = λ = 3, so 10 × 3 = 30.", sim: () => { const L = Math.exp(-3); let k = 0, p = 1; do { k++; p *= Math.random(); } while (p > L); return {pay: 10 * (k - 1), detail: `X = ${k - 1}`}; }},
-    {t: "U ~ U(0, 100), continuous. Win U if U > 50, otherwise nothing.", ev: 37.5, why: "∫ from 50 to 100 of u × (1/100) du = (100² − 50²)/200 = 37.5.", sim: () => { const u = Math.random() * 100; return {pay: u > 50 ? +u.toFixed(1) : 0, detail: `U = ${u.toFixed(1)}`}; }},
-    {t: "Take two independent U(0, 1) values. Win 100 × the larger.", ev: 200 / 3, why: "The larger has CDF x², so pdf 2x. E = ∫ 2x² dx from 0 to 1 = 2/3, and 100 × 2/3 ≈ 66.67.", sim: () => { const a = Math.random(), b = Math.random(); return {pay: +(100 * Math.max(a, b)).toFixed(1), detail: `Values ${a.toFixed(3)} and ${b.toFixed(3)}`}; }},
-    {t: "Pick a random point in the unit square. Win 100 if it is within 1 of the origin.", ev: 25 * Math.PI, why: "The quarter circle has area π/4, so the chance is π/4, and 100 × π/4 ≈ 78.54.", sim: () => { const x = Math.random(), y = Math.random(), d = Math.hypot(x, y); return {pay: d <= 1 ? 100 : 0, detail: `Point (${x.toFixed(2)}, ${y.toFixed(2)}), distance ${d.toFixed(3)}`}; }},
-    {t: "Roll a die until the first 6. Win 60 if it takes 3 rolls or fewer.", ev: 60 * 91 / 216, why: "P(X ≤ 3) = 1 − (5/6)³ = 91/216, and 60 × 91/216 ≈ 25.28.", sim: () => { let n = 1; while (rand6() !== 6) n++; return {pay: n <= 3 ? 60 : 0, detail: `First 6 on roll ${n}`}; }},
-    {t: "Flip a coin until it lands heads. Win 2^n for n flips, up to a maximum of 128.", ev: 8, why: "n = 1 to 6 add 1 each. P(n ≥ 7) = 1/64, which adds 128/64 = 2. Total 6 + 2 = 8.", sim: () => { let n = 1; while (Math.random() < 0.5) n++; return {pay: Math.min(2 ** n, 128), detail: `Heads on flip ${n}`}; }},
-    {t: "Z ~ N(0, 1). Win 50 × |Z|.", ev: 50 * Math.sqrt(2 / Math.PI), why: "E|Z| = √(2/π) ≈ 0.798, and 50 × 0.798 ≈ 39.89.", sim: () => { const z = Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random()); return {pay: +(50 * Math.abs(z)).toFixed(1), detail: `Z = ${minus(z.toFixed(3))}`}; }},
-    {t: "Roll three dice. Win 10 × the middle score.", ev: 35, why: "The distribution of the middle score is symmetric about 3.5, so its mean is 3.5, and 10 × 3.5 = 35.", sim: () => { const d = [rand6(), rand6(), rand6()].sort((a, b) => a - b); return {pay: 10 * d[1], detail: `Rolled ${d.join(", ")}`}; }},
-    {t: "X ~ Geo(1/4), counting trials up to and including the first success. Win 10X.", ev: 40, why: "E(X) = 1/p = 4, so 10 × 4 = 40.", sim: () => { let n = 1; while (Math.random() >= 0.25) n++; return {pay: 10 * n, detail: `First success on trial ${n}`}; }},
-  ],
-};
-const ev = {level: "gcse", lots: [], pos: 0, banks: [], phase: "bid", buyer: null, price: "", res: null, uid: 0, nLots: 6, budget: 100, err: ""};
-function evNew() {
-  ev.lots = shuffle(EV[ev.level]).slice(0, Math.min(ev.nLots, EV[ev.level].length));
-  Object.assign(ev, {pos: 0, banks: teams.map(() => ev.budget), phase: "bid", buyer: null, price: "", res: null, uid: uid(), err: ""});
-}
-const money = v => minus(Number.isInteger(v) ? v : +v.toFixed(2));
-function renderAuction(root) {
-  if (!ev.uid || ev.banks.length !== teams.length) evNew();
-  const L = ev.lots[ev.pos], plc = placingsFor(ev.banks);
-  root.innerHTML = `
-  <section class="game">
-    <div class="game-head">
-      <div><p class="eyebrow">Every level · expected value · bid what it's worth</p><h1>Expected Value Auction</h1></div>
-      <div class="controls">${levelSeg(ev.level)}
-        <div class="seg" role="group" aria-label="Lots per game">${[4, 6, 8].map(n => `<button type="button" data-n="${n}" class="${ev.nLots === n ? "on" : ""}">${n} lots</button>`).join("")}</div>
-        <button type="button" class="btn ghost" id="evNew">New game</button></div>
-    </div>
-    <div class="banks">${teams.map((t, i) => `<div class="bank" style="--tc:${TC[i]}"><span>${esc(t.name)}</span><b>${money(ev.banks[i])}</b></div>`).join("")}</div>
-    ${ev.phase === "over" ? `
-      <div class="panel">
-        <div class="panel-head"><h2>Final banks</h2></div>
-        <table class="probes"><tr><th>Place</th><th>Team</th><th>Coins</th><th>Scoreboard</th></tr>
-          ${plc.map(p => `<tr><td>${p.place}</td><td style="color:${TC[p.i]}">${esc(teams[p.i].name)}</td><td>${money(p.total)}</td><td>+${p.pts}</td></tr>`).join("")}</table>
-        ${multiAwardRow("ev-" + ev.uid, plc.map(p => ({i: p.i, pts: p.pts})), "Placings")}
-        <button type="button" class="btn primary xl" id="evAgain">Play again</button>
-      </div>` : `
-    <div class="two-col" style="grid-template-columns:minmax(0,1.4fr) minmax(320px,1fr)">
-      <div class="panel">
-        <p class="label" style="margin:0">Lot ${ev.pos + 1} of ${ev.lots.length}</p>
-        <p class="lot">${fmt(L.t)}</p>
-        ${ev.phase === "played" ? `
-          <div class="reveal ${ev.res && ev.res.buyer !== null ? (ev.res.pay - ev.res.price >= 0 ? "win" : "lose") : ""}">
-            <p class="label" style="margin:0">What happened</p>
-            <h3>${esc(ev.res.detail)}: pays ${money(ev.res.pay)}</h3>
-            ${ev.res.buyer !== null ? `<p><b style="color:${TC[ev.res.buyer]}">${esc(teams[ev.res.buyer].name)}</b> paid ${money(ev.res.price)} and got ${money(ev.res.pay)}: <b style="color:${ev.res.pay - ev.res.price >= 0 ? "var(--good)" : "var(--bad)"}">${ev.res.pay - ev.res.price >= 0 ? "+" : "−"}${money(Math.abs(ev.res.pay - ev.res.price))}</b></p>` : `<p class="muted">No sale, so nobody won or lost anything.</p>`}
-          </div>` : ""}
-      </div>
-      <div class="panel">
-        ${ev.phase === "bid" ? `
-          <p class="hint">Run an open auction: teams shout bids, and the highest bid wins the lot. Every team starts with ${ev.budget} coins.</p>
-          <p class="label" style="margin:0">Winning team</p>
-          <div class="controls">${teams.map((t, i) => `<button type="button" class="tbtn" style="--tc:${TC[i]};${ev.buyer === i ? `background:${TC[i]};color:var(--t-ink)` : ""}" data-buyer="${i}" aria-pressed="${ev.buyer === i}">${esc(t.name)}</button>`).join("")}</div>
-          <label class="label" for="evPrice" style="margin:0">Winning bid</label>
-          <div class="machine"><input id="evPrice" inputmode="numeric" value="${esc(ev.price)}" placeholder="0" autocomplete="off"></div>
-          ${ev.err ? `<p class="msg bad">${esc(ev.err)}</p>` : ""}
-          <div class="controls"><button type="button" class="btn primary xl" id="evPlay">Sold! Play it</button><button type="button" class="btn ghost" id="evSkip">No sale</button></div>` : `
-          <div class="mathbox"><h3>Fair price: ${fmtVal(L.ev).replace("≈ ", "≈")}</h3><p>${fmt(L.why)}</p>
-            <p class="muted">The fair price is the expected payout. Bidding below it is a good deal on average, even if this one went badly.</p></div>
-          <button type="button" class="btn primary xl" id="evNext">${ev.pos + 1 >= ev.lots.length ? "Final results" : "Next lot"}</button>`}
-      </div>
-    </div>`}
-  </section>`;
-  root.querySelectorAll("[data-lvl]").forEach(b => b.onclick = () => { ev.level = b.dataset.lvl; evNew(); renderAuction(root); });
-  root.querySelectorAll("[data-n]").forEach(b => b.onclick = () => { ev.nLots = +b.dataset.n; evNew(); renderAuction(root); });
-  $("#evNew").onclick = () => { evNew(); renderAuction(root); };
-  const ag = $("#evAgain"); if (ag) ag.onclick = () => { evNew(); renderAuction(root); };
-  root.querySelectorAll("[data-buyer]").forEach(b => b.onclick = () => { ev.price = $("#evPrice").value; ev.buyer = +b.dataset.buyer; renderAuction(root); });
-  const pr = $("#evPrice"); if (pr) pr.oninput = () => { ev.price = pr.value; };
-  const play = $("#evPlay"); if (play) play.onclick = () => {
-    const p = parseNum(ev.price);
-    if (ev.buyer === null) { ev.err = "Pick the team that won the bidding."; renderAuction(root); return; }
-    if (p === null || p < 0) { ev.err = "Type the winning bid as a number of coins."; renderAuction(root); return; }
-    if (p > ev.banks[ev.buyer]) { ev.err = `${teams[ev.buyer].name} only have ${money(ev.banks[ev.buyer])} coins.`; renderAuction(root); return; }
-    const r = L.sim(); ev.banks[ev.buyer] += r.pay - p;
-    ev.res = {...r, buyer: ev.buyer, price: p}; ev.phase = "played"; ev.err = ""; renderAuction(root);
-  };
-  const sk = $("#evSkip"); if (sk) sk.onclick = () => { const r = L.sim(); ev.res = {...r, buyer: null, price: 0}; ev.phase = "played"; ev.err = ""; renderAuction(root); };
-  const nx = $("#evNext"); if (nx) nx.onclick = () => {
-    if (ev.pos + 1 >= ev.lots.length) ev.phase = "over";
-    else { ev.pos++; ev.phase = "bid"; ev.buyer = null; ev.price = ""; ev.res = null; }
-    renderAuction(root);
-  };
-  keyHandler = null;
-}
+/* Auction House is js/auction.js, with its lots in js/auction-lots.js; it reaches the rest of Pip through Auction.init below. */
 
 /* ================= Argand Battleships ================= */
 const AB_N = 5, AB_U = 40, AB_P = 34;
@@ -3268,7 +3430,7 @@ const GAMES = {
   bingo:     {title: "Probability Bingo", render: renderBingo, glyph: "⚄", levels: ["g", "a", "f"], doors: ["classroom"], kind: "maths", blurb: "Your bingo, run from the board. Five calling rules: sum, difference, product, higher of two dice, or sum of three. Show the theory afterwards to see who picked well.", time: "15 min"},
   skunk:     {title: "Skunk", render: renderSkunk, glyph: "S", levels: ["g", "a"], doors: ["classroom"], kind: "maths", blurb: "Push your luck over five rounds. Teams sit down to bank the pot before a 1 wipes it out. Turn on the maths to see when standing is worth the risk.", time: "15 min"},
   rigged:    {title: "Is It Rigged?", render: renderRigged, glyph: "⚅", levels: ["g", "a"], doors: ["classroom"], kind: "maths", blurb: "Is the die fair or loaded? Every roll costs points from the prize pot, so teams must decide how much evidence is enough. Includes a binomial test.", time: "5 min a die"},
-  auction:   {title: "Expected Value Auction", render: renderAuction, glyph: "£", levels: ["g", "a", "f"], doors: ["classroom"], kind: "maths", blurb: "Teams bid coins on dice games, coin flips and random variables, then watch them play out. The fair price is revealed after every lot.", time: "20 min"},
+  auction:   {title: "Auction House", render: root => window.Auction ? Auction.render(root) : (root.innerHTML = '<p class="hint">Auction House didn\'t load. Refresh the page.</p>'), glyph: "£", levels: ["g", "a", "f"], doors: ["classroom"], kind: "maths", blurb: "An evening sale of games of chance. Teams bid by paddle, sealed bid or falling price, the lot is played out, and the bill of sale shows what it was really worth. Most coins wins.", time: "20 min"},
   rule:      {title: "Guess the Rule", render: renderRule, glyph: "?", levels: ["g", "a", "f"], doors: ["classroom"], kind: "maths", blurb: "A hidden function or matrix. Teams call out inputs and watch the outputs and graph build up. Fewer probes before the right guess means more points.", time: "5 min a rule"},
   argand:    {title: "Argand Battleships", render: renderArgand, glyph: "i", levels: ["f"], doors: ["classroom"], kind: "maths", blurb: "A hidden fleet on the Argand diagram. Scan with loci such as |z − 2i| ≤ 3 or arg(z) = π/4 to count ship points, then fire to sink them.", time: "20 min"},
   wall:      {title: "Connect Wall", render: renderWall, glyph: "▦", levels: ["g", "a", "f"], doors: ["classroom"], kind: "show", blurb: "Sixteen tiles, four hidden groups, red herrings everywhere. Nine walls are ready to play, and you can type your own for any topic.", time: "3 min a team"},
@@ -3298,6 +3460,14 @@ if (window.HotSeat) HotSeat.init({
   podium: o => podiumShow(o),
 });
 /* js/tenlights.js runs Ten Lights; it reaches the rest of Pip only through this. */
+/* js/auction.js runs Auction House (projector; the teacher types the bids); it reaches the rest of Pip only through this. */
+if (window.Auction) Auction.init({
+  $, esc, store,
+  get onlineOn() { return onlineOn; },
+  teams: () => teams, teamMode: () => teamMode,
+  setKey: fn => { keyHandler = fn; }, isCurrent: () => current === "auction", rerender: () => rerender(),
+  podium: o => podiumShow(o),
+});
 if (window.TenLights) TenLights.init({
   $, esc, store, TC,
   bank: () => lastShelf === "#christmas" ? "christmas" : lastShelf === "#party" ? "general" : (inChristmasSeason() ? "christmas" : "general"),   // the categories follow the door you came through
@@ -3362,7 +3532,7 @@ const HOWTO = `
 /* Each game's look on the shelves: an icon and a colour, plus a one-line description. */
 const GLOOK = {
   bingo: ["die", "#4547C2", "Roll, call and cross off."], skunk: ["pig", "#E2734F", "Push your luck before a 1."],
-  rigged: ["die2", "#3A93A6", "Fair or loaded? Test it."], auction: ["coin", "#D9A441", "Bid on games of chance."],
+  rigged: ["die2", "#3A93A6", "Fair or loaded? Test it."], auction: ["coin", "#D9A441", "Bid on the odds."],
   rule: ["graph", "#3E9A6C", "Probe the hidden function."], argand: ["target", "#8A67C0", "Sink ships with loci."],
   wall: ["wall", "#D97092", "Sixteen tiles, four groups."], hex: ["hex", "#D9A441", "Race across the board."],
   pointless: ["zero", "#3A93A6", "The rarer the answer, the better."], hilo: ["updown", "#3E9A6C", "Estimate against the clock."],
@@ -3397,6 +3567,7 @@ const CHEV_L = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 
 /* Games with their own look show it on their card: box art instead of an icon. */
 const BOXART = {
+  auction: () => `<div class="boxart ah-boxart"><svg class="g" viewBox="0 0 120 120" aria-hidden="true"><g transform="rotate(-32 60 54)"><rect x="22" y="14" width="56" height="34" rx="9" fill="#D9AA52"/><rect x="16" y="20" width="10" height="22" rx="4" fill="#A57A2C"/><rect x="74" y="20" width="10" height="22" rx="4" fill="#A57A2C"/><rect x="46" y="46" width="9" height="62" rx="4.5" fill="#D9AA52"/></g><rect x="62" y="100" width="52" height="12" rx="6" fill="#A57A2C"/></svg><span class="l">AUCTION HOUSE</span><span class="t">What\u2019s it really worth?</span></div>`,
   tenlights: () => `<div class="boxart tl-boxart"><div class="s">${window.TLString ? TLString.svg({w: 300, h: 54, n: 10, swags: 2, size: 18, top: 3, sag: 8, pad: 16, cls: "twinkle", id: "tlBox", rope: 1.6}) : ""}</div><span class="l">TEN LIGHTS</span></div>`,
   onepct: () => `<div class="boxart op-boxart"><svg class="r" viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${[3, 2, 1, 0].map(i => `<ellipse cx="200" cy="112" rx="${70 + i * 52}" ry="${35 + i * 26}" class="${i % 2 ? "d" : "s"}"/>`).join("")}<g>${Array.from({length: 40}, (_, i) => { const a = -Math.PI / 2 + i / 40 * Math.PI * 2; return `<circle cx="${(200 + Math.cos(a) * 170).toFixed(1)}" cy="${(112 + Math.sin(a) * 86).toFixed(1)}" r="2.6" style="--i:${i}"/>`; }).join("")}</g></svg><span class="l"><b>100</b><i><u></u><u></u></i><em>1</em></span><span class="t">It all comes down to one</span></div>`,
   hotseat: () => `<div class="boxart hs-boxart"><div class="c" aria-hidden="true"></div><svg viewBox="0 0 160 200" aria-hidden="true"><rect x="30" y="8" width="100" height="92" rx="14" fill="#FFC450"/><rect x="18" y="104" width="124" height="26" rx="10" fill="#E8452C"/><rect x="30" y="130" width="14" height="64" rx="5" fill="#E8452C"/><rect x="116" y="130" width="14" height="64" rx="5" fill="#E8452C"/></svg><span class="l">HOT SEAT</span></div>`,
@@ -3801,6 +3972,7 @@ function route() {
   clearTimers(); keyHandler = null; onAwarded = null; $("#app").onclick = null; $("#app").onkeydown = null; bingo.busy = false; bingo.skip = null; bingoStop(); skunk.busy = false;
   if (id === "wall" && wall.phase === "playing") wall.phase = "ready";
   if (window.HotSeat && current === "hotseat" && id !== "hotseat") HotSeat.leave();   // leaving starts Hot Seat fresh next time
+  if (window.Auction && current === "auction" && id !== "auction") Auction.leave();
   if (window.TenLights && current === "tenlights" && id !== "tenlights") TenLights.leave();
   if (window.OnePct && current === "onepct" && id !== "onepct") { OnePct.leave(); document.body.classList.remove("of-on"); }
   current = GAMES[id] ? id : "";
