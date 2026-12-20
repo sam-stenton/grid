@@ -9,312 +9,599 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#2A1810;--sun:#FFC83D;--red:#F2373F;--cream:#FFF4DC;--jng:#123D33}
+:root{--ink:#2A1810;--sun:#FFC83D;--red:#F2373F;--cream:#FFF4DC;
+  --page:#110B20;--p1:#3A2357;--p2:#141A3D;--panel:rgba(22,14,40,.84);--line:rgba(255,244,220,.14)}
 *{box-sizing:border-box}
-body{margin:0;background:#0B2A22;color:var(--cream);font:700 16px/1.5 Nunito,system-ui,sans-serif}
-.wrap{max-width:1500px;margin:0 auto;padding:36px 24px 80px}
-h1{font-family:'Lilita One',sans-serif;font-weight:400;font-size:clamp(36px,5vw,58px);margin:0;color:#fff;line-height:1}
+body{margin:0;background:var(--page);color:var(--cream);font:700 16px/1.5 Nunito,system-ui,sans-serif;transition:background .4s}
+.wrap{max-width:1560px;margin:0 auto;padding:34px 28px 90px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:18px 30px;margin-bottom:10px}
+h1{font-family:'Lilita One',sans-serif;font-weight:400;font-size:clamp(34px,4.4vw,54px);margin:0;color:#fff;line-height:1}
 h1 b{color:var(--red);font-weight:400}
-.lede{max-width:52em;opacity:.85;margin:10px 0 34px}
-.shot{margin:0 0 56px}
-.shot h2{font-family:'Lilita One',sans-serif;font-weight:400;font-size:30px;color:var(--sun);margin:0 0 4px;display:flex;gap:12px;align-items:baseline}
+h1 small{display:block;font:800 15px Nunito,sans-serif;color:var(--sun);letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px}
+.looks{display:flex;gap:6px;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:999px;padding:5px}
+.looks button{all:unset;cursor:pointer;padding:8px 16px;border-radius:999px;font:800 14px Nunito,sans-serif;color:rgba(255,244,220,.75);display:flex;gap:8px;align-items:center}
+.looks button i{width:14px;height:14px;border-radius:50%;display:block;border:2px solid rgba(255,255,255,.5)}
+.looks button[aria-pressed=true]{background:var(--cream);color:var(--ink)}
+.looks button:focus-visible{outline:3px solid var(--sun)}
+.lede{max-width:60em;opacity:.85;margin:16px 0 8px}
+.new{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 40px;padding:0;list-style:none}
+.new li{border:1px solid var(--line);border-radius:999px;padding:5px 14px;font-size:14px;background:rgba(255,255,255,.04)}
+.shot{margin:0 0 64px}
+.shot h2{font-family:'Lilita One',sans-serif;font-weight:400;font-size:30px;color:#fff;margin:0 0 4px;display:flex;gap:14px;align-items:baseline}
+.shot h2 em{font-style:normal;color:var(--sun);font-size:20px}
 .shot h2 span{font:800 15px Nunito,sans-serif;color:var(--cream);opacity:.6}
-.shot p.why{margin:0 0 14px;max-width:60em;opacity:.85}
-.pair{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:22px;align-items:start}
-.board{border:4px solid var(--ink);border-radius:18px;overflow:hidden;background:#000;aspect-ratio:16/9}
+.shot p.why{margin:0 0 16px;max-width:64em;opacity:.85}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:26px;align-items:start}
+.board{border-radius:20px;overflow:hidden;background:#000;aspect-ratio:16/9;box-shadow:0 0 0 4px var(--ink),0 24px 60px rgba(0,0,0,.45)}
 .board canvas{display:block;width:100%;height:100%}
-.phone{width:250px;aspect-ratio:9/19;border:8px solid #15100C;border-radius:36px;background:radial-gradient(ellipse at 50% 30%,#24624F,#123D33 60%,#09241D);position:relative;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.4)}
-.phone.land{width:250px;aspect-ratio:19/9;border-radius:28px}
-.phone .in{position:absolute;inset:0;padding:16px 14px;display:flex;flex-direction:column;gap:10px;font-size:13px}
-.cap{font-size:13px;opacity:.7;margin-top:8px;text-align:center}
+.tabs{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{all:unset;cursor:pointer;padding:8px 16px;border-radius:12px;border:2px solid var(--line);font:800 14px Nunito,sans-serif}
+.tabs button[aria-pressed=true]{background:var(--sun);color:var(--ink);border-color:var(--sun)}
+.tabs button:focus-visible{outline:3px solid #fff}
+/* phones */
+.phone{width:270px;margin:0 auto;aspect-ratio:9/19.5;border:9px solid #0D0A08;border-radius:40px;position:relative;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.08);
+  background:radial-gradient(120% 70% at 50% 0%,var(--p1),var(--p2) 70%)}
+.phone::before{content:"";position:absolute;top:7px;left:50%;width:76px;height:20px;margin-left:-38px;border-radius:12px;background:#0D0A08;z-index:3}
+.phone.land{width:290px;aspect-ratio:19.5/9;border-radius:30px}
+.phone.land::before{top:50%;left:6px;width:18px;height:60px;margin:-30px 0 0}
+.phone .in{position:absolute;inset:0;padding:38px 16px 18px;display:flex;flex-direction:column;gap:10px;font-size:13px}
+.cap{font-size:13px;opacity:.65;margin-top:10px;text-align:center}
+.ph-top{display:flex;justify-content:space-between;align-items:center}
+.mark{font-family:'Lilita One',sans-serif;font-size:15px;line-height:.9;color:#fff}.mark b{color:var(--red);font-weight:400;display:block}
+.code{font:900 12px Nunito,sans-serif;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:999px;padding:3px 10px;letter-spacing:.12em}
 .pl{font-family:'Lilita One',sans-serif;font-weight:400}
-.inp{background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:10px;padding:6px 10px;font-weight:900;font-size:16px}
-.btn{border:3px solid var(--ink);background:var(--red);color:#fff;border-radius:12px;padding:8px;text-align:center;font-family:'Lilita One',sans-serif;font-size:18px;box-shadow:0 4px 0 var(--ink)}
+.h{font-family:'Lilita One',sans-serif;font-size:24px;line-height:1.05;color:#fff}
+.sub{opacity:.7;font-size:12px;margin-top:-6px}
+.boxes{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.boxes span{aspect-ratio:1/1.15;display:grid;place-items:center;background:#FFF8EA;color:var(--ink);border-radius:12px;font:400 30px 'Lilita One',sans-serif;box-shadow:inset 0 -4px 0 rgba(42,24,16,.15),0 0 0 3px var(--ink)}
+.field{background:#FFF8EA;color:var(--ink);border-radius:12px;padding:9px 12px;font:900 16px Nunito,sans-serif;box-shadow:0 0 0 3px var(--ink)}
+.lbl{font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;opacity:.6;margin-bottom:-4px}
+.btn{border:3px solid var(--ink);background:var(--red);color:#fff;border-radius:14px;padding:9px;text-align:center;font-family:'Lilita One',sans-serif;font-size:20px;box-shadow:0 5px 0 var(--ink);margin-bottom:5px}
 .btn.y{background:var(--sun);color:var(--ink)}
-.btn.q{background:transparent;color:var(--cream);border-color:rgba(255,244,220,.5);box-shadow:none;font:800 13px Nunito,sans-serif}
-.lbl{font-size:11px;opacity:.75;margin-bottom:-6px}
-.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
-.mgrid div{border:2px solid var(--ink);border-radius:10px;background:#215A4B;text-align:center;padding:2px 2px 4px;font-family:'Lilita One',sans-serif;font-size:10px}
-.mgrid div.on{background:var(--sun);color:var(--ink)}
-.mgrid canvas{width:100%;aspect-ratio:1;display:block}
-.chips{display:flex;gap:6px;justify-content:center}
-.chips i{width:22px;height:22px;border-radius:50%;border:3px solid var(--ink);display:block}
+.btn.q{background:transparent;color:var(--cream);border:2px solid var(--line);box-shadow:none;font:800 14px Nunito,sans-serif;margin:0}
+.hero{display:block;width:100%;aspect-ratio:1.25;border-radius:18px;background:radial-gradient(60% 60% at 50% 60%,rgba(255,255,255,.12),rgba(255,255,255,0));}
+.strip{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.strip div{position:relative;aspect-ratio:1;border-radius:50%;background:rgba(0,0,0,.28);box-shadow:0 0 0 2px var(--line);overflow:hidden}
+.strip div.on{box-shadow:0 0 0 3px var(--sun)}
+.strip div.taken{opacity:.32}
+.strip canvas{width:100%;height:100%;display:block}
+.chips{display:flex;gap:8px;justify-content:center}
+.chips i{width:24px;height:24px;border-radius:50%;border:3px solid var(--ink);display:block}
 .chips i.on{box-shadow:0 0 0 3px #fff}
-.chips i.taken{opacity:.25}
-.ctrl{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:10px}
-.pad{justify-self:center;width:86px;aspect-ratio:1;border-radius:50%;background:rgba(9,36,29,.75);border:3px solid var(--ink);position:relative}
-.pad::after{content:"";position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;border-radius:50%;background:var(--red);border:3px solid var(--ink)}
-.bt{justify-self:center;display:grid;grid-template-columns:auto auto;gap:6px;justify-items:center;align-items:end}
-.bt i{display:grid;place-items:center;border:3px solid var(--ink);border-radius:50%;font:400 9px 'Lilita One',sans-serif;color:#fff;font-style:normal}
-.bt .b{grid-column:1/3;width:64px;height:64px;background:#323651;font-size:13px}
-.bt .d{width:34px;height:34px;background:#3B3F4C;color:rgba(255,255,255,.45)}
-.bt .s{width:34px;height:34px;background:#FF7A1C;box-shadow:0 0 0 3px var(--sun)}
-.glow{animation:glow 1.2s ease-in-out infinite alternate}
-@keyframes glow{to{box-shadow:0 0 0 5px var(--sun),0 0 18px var(--sun)}}
-.big{font-family:'Lilita One',sans-serif;font-size:30px;line-height:1.05;text-align:center;color:var(--sun)}
-.stat{display:flex;justify-content:space-between;background:rgba(9,36,29,.7);border:2px solid var(--ink);border-radius:10px;padding:6px 10px}
-.hero{display:block;width:100%;aspect-ratio:1}
-@media(max-width:900px){.pair{grid-template-columns:minmax(0,1fr)}.phone{margin:0 auto}}
-@media(prefers-reduced-motion:reduce){.glow{animation:none;box-shadow:0 0 0 4px var(--sun)}}
+.chips i.taken{opacity:.22}
+.ctrl{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:12px 18px 12px 30px}
+.pad{justify-self:center;width:98px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(0,0,0,.15),rgba(0,0,0,.4));box-shadow:0 0 0 3px var(--ink),inset 0 0 0 10px rgba(255,255,255,.04);position:relative}
+.pad::after{content:"";position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px var(--ink),inset 0 -4px 0 rgba(0,0,0,.2)}
+.bt{justify-self:center;display:grid;grid-template-columns:auto auto;gap:8px;justify-items:center;align-items:end}
+.bt i{display:grid;place-items:center;border-radius:50%;font:400 10px 'Lilita One',sans-serif;color:#fff;font-style:normal;box-shadow:0 0 0 3px var(--ink),inset 0 -4px 0 rgba(0,0,0,.25)}
+.bt .b{grid-column:1/3;width:70px;height:70px;background:#323A5C;font-size:15px}
+.bt .d{width:38px;height:38px;background:#3B3F4C;color:rgba(255,255,255,.45)}
+.bt .d.live{background:#EE4A7B;color:#fff}
+.bt .s{width:38px;height:38px;background:#3B3F4C;color:rgba(255,255,255,.45)}
+.bt .s.full{background:#FF7A1C;color:#fff;box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--sun)}
+.glow{animation:glow 1.1s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:0 0 0 3px var(--ink),0 0 0 7px var(--sun),0 0 22px var(--sun)}}
+.big{font-family:'Lilita One',sans-serif;font-size:34px;line-height:1.05;text-align:center;color:var(--sun)}
+.stat{display:flex;justify-content:space-between;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:7px 12px}
+.stat b{font-family:'Lilita One',sans-serif;font-weight:400;font-size:16px}
+.ring{width:110px;height:110px;margin:4px auto;border-radius:50%;display:grid;place-items:center;font:400 54px 'Lilita One',sans-serif;color:#fff;background:conic-gradient(var(--sun) var(--a,70%),rgba(255,255,255,.1) 0);position:relative}
+.ring::after{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--p2)}
+.ring span{position:relative;z-index:1}
+.arena-card{border-radius:16px;overflow:hidden;box-shadow:0 0 0 3px var(--ink)}
+.arena-card canvas{display:block;width:100%}
+.medal{width:92px;height:92px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font:400 44px 'Lilita One',sans-serif;color:var(--ink);background:radial-gradient(circle at 35% 30%,#F4F6FA,#AEB7C6);box-shadow:0 0 0 4px var(--ink),inset 0 -6px 0 rgba(0,0,0,.15)}
+@media(max-width:960px){.pair{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.glow{animation:none;box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--sun)}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>MONKEY <b>BLAST</b> · game-night screens</h1>
-  <p class="lede">Mock-ups of every screen a group goes through, from opening Pip to the next round, with the big screen on the left and the phone on the right. Everything here moves. The arena preview at step 5 is a real match between computer monkeys in Frostbite Peaks.</p>
+  <header>
+    <h1><small>Game-night screens · version 2</small>MONKEY <b>BLAST</b></h1>
+    <div class="looks" role="group" aria-label="Colour look">
+      <button data-look="dusk" aria-pressed="true"><i style="background:linear-gradient(#3A2357,#B8584A)"></i>Dusk</button>
+      <button data-look="midnight" aria-pressed="false"><i style="background:linear-gradient(#13234A,#2E5C9A)"></i>Midnight</button>
+      <button data-look="jungle" aria-pressed="false"><i style="background:linear-gradient(#0D3A2F,#2F8466)"></i>Jungle</button>
+    </div>
+  </header>
+  <p class="lede">Every screen a group sees, from opening Pip to the next round: the big screen on the left, the phone on the right. The screens now share one world: every arena sits on the horizon, so the game has a home before a match even starts. Try the three colour looks at the top right; everything changes with them except the arenas, which keep their own colours.</p>
+  <ul class="new"><li>Gizmo's Lab, a new arena</li><li>Frostbite Peaks, redone</li><li>All blocks the same height</li><li>Gizmo alone on the title</li><li>Lobby on a lit stage</li><li>How to play shown in a real arena</li><li>Real map previews in the arena spin</li></ul>
 
-  <section class="shot"><h2>1. Title <span>open Pip, pick Monkey Blast</span></h2>
-    <p class="why">The room learns two things in five seconds: what the game is, and how to get in. The join code and QR code stay big until the first phone joins.</p>
-    <div class="pair"><div class="board"><canvas id="cTitle" width="1280" height="720"></canvas></div>
+  <section class="shot"><h2><em>1</em>Title <span>open Pip, pick Monkey Blast</span></h2>
+    <p class="why">One hero, one job: say what the game is and how to get in. Gizmo stands in front of the arenas on the horizon, with a lit bomb for company. The join code stays big until the first phone joins.</p>
+    <div class="pair"><div class="board"><canvas id="cTitle"></canvas></div>
       <div><div class="phone"><div class="in">
-        <div class="pl" style="font-size:30px;line-height:.95;color:#fff;margin-top:6px">MONKEY<br><span style="color:var(--red)">BLAST</span></div>
-        <div class="lbl">Room code</div><div class="inp" style="letter-spacing:.2em;font-family:'Lilita One',sans-serif;font-weight:400;font-size:22px">KPWX</div>
-        <div class="lbl">Your name</div><div class="inp">Sam</div>
-        <div class="btn" style="margin-top:6px">Join</div>
-        <div style="opacity:.7;font-size:12px;text-align:center">Scanning the QR fills in the code</div>
+        <div class="ph-top"><div class="mark">MONKEY<b>BLAST</b></div></div>
+        <div class="h" style="margin-top:14px">Join the game</div><div class="sub">The code is on the big screen</div>
+        <div class="lbl" style="margin-top:6px">Room code</div>
+        <div class="boxes"><span>K</span><span>P</span><span>W</span><span>X</span></div>
+        <div class="lbl" style="margin-top:6px">Your name</div><div class="field">Sam</div>
+        <div class="btn" style="margin-top:auto">Join</div>
+        <div style="opacity:.6;font-size:12px;text-align:center;margin-top:-2px">Scanning the QR code fills in the room code</div>
       </div></div><div class="cap">Phone: join</div></div></div></section>
 
-  <section class="shot"><h2>2. Lobby <span>everyone picks a monkey</span></h2>
-    <p class="why">Each slot comes alive as a phone joins: the chosen monkey does its idle moves in its team colour. A tick shows who's ready, and the host starts when the room is ready. Each monkey can only be picked once, so there's no arguing over who's who.</p>
-    <div class="pair"><div class="board"><canvas id="cLobby" width="1280" height="720"></canvas></div>
+  <section class="shot"><h2><em>2</em>Lobby <span>everyone picks a monkey</span></h2>
+    <p class="why">Six pedestals on a stage. A spotlight comes on as each phone joins, and the chosen monkey steps up in its team colour and does its idle moves. Each monkey can be picked once. The host sets computer monkeys and their level along the bottom, then starts.</p>
+    <div class="pair"><div class="board"><canvas id="cLobby"></canvas></div>
       <div><div class="phone"><div class="in">
-        <div class="pl" style="font-size:20px">Pick your monkey</div>
-        <div class="mgrid" id="pickGrid"></div>
-        <div class="lbl" style="margin-bottom:0">Team colour</div>
+        <div class="ph-top"><div class="mark">MONKEY<b>BLAST</b></div><div class="code">KPWX</div></div>
+        <canvas class="hero" id="pickHero" width="400" height="320"></canvas>
+        <div style="text-align:center;margin-top:-6px"><div class="h" id="pickName">Mango</div><div class="sub" style="margin-top:0" id="pickRole"></div></div>
+        <div class="strip" id="pickStrip"></div>
         <div class="chips"><i style="background:#F2373F" class="taken"></i><i style="background:#2F7BF5" class="taken"></i><i style="background:#25B85A" class="on"></i><i style="background:#F7B917" class="taken"></i><i style="background:#9145EA"></i><i style="background:#FF7A1C"></i></div>
         <div class="btn y" style="margin-top:auto">I'm ready</div>
       </div></div><div class="cap">Leo's phone: pick and ready up</div></div></div></section>
 
-  <section class="shot"><h2>3. How to play <span>20 seconds, once a night</span></h2>
-    <p class="why">Four cards, one per button, each with a monkey showing it. The same button glows on every phone as its card lights up, so people learn the controls on the thing they're holding. Skippable once anyone has played.</p>
-    <div class="pair"><div class="board"><canvas id="cHow" width="1280" height="720"></canvas></div>
-      <div><div class="phone land"><div class="ctrl"><div class="pad" id="hpPad"></div><div class="bt"><i class="d" id="hpDet">Boom!</i><i class="s" id="hpSp" style="box-shadow:none;background:#3B3F4C;color:rgba(255,255,255,.45)">Special</i><i class="b" id="hpBomb">Bomb</i></div></div></div><div class="cap">Phone: the matching button glows</div></div></div></section>
+  <section class="shot"><h2><em>3</em>How to play <span>20 seconds, once a night</span></h2>
+    <p class="why">Each button is shown working in a real arena (Gizmo's Lab here), and the same button glows on every phone as its card lights up, so people learn the controls on the thing they're holding. Any button skips it.</p>
+    <div class="pair"><div class="board"><canvas id="cHow"></canvas></div>
+      <div><div class="phone land"><div class="ctrl"><div class="pad" id="hpPad"></div><div class="bt"><i class="d" id="hpDet">Boom!</i><i class="s" id="hpSp">Special</i><i class="b" id="hpBomb">Bomb</i></div></div></div><div class="cap">Phone: the matching button glows</div></div></div></section>
 
-  <section class="shot"><h2>4. Arena spin <span>always random</span></h2>
-    <p class="why">The arenas spin past like a slot machine and land on one. Then its hazard is explained in one line, with one picture, before the round starts.</p>
-    <div class="pair"><div class="board"><canvas id="cSpin" width="1280" height="720"></canvas></div>
-      <div><div class="phone"><div class="in" style="justify-content:center;text-align:center;gap:14px">
-        <div style="opacity:.75">Next arena</div>
-        <div class="big" style="font-size:34px">Frostbite<br>Peaks</div>
-        <div style="background:rgba(9,36,29,.7);border:2px solid var(--ink);border-radius:12px;padding:10px">Ice! You slide until something stops you.</div>
-        <div class="big" style="color:#fff;font-size:64px">3</div>
-        <div style="opacity:.7;font-size:12px">The phone buzzes on 3, 2, 1 and Go</div>
+  <section class="shot"><h2><em>4</em>Arena spin and intro <span>always random</span></h2>
+    <p class="why">The arenas spin past as real previews and land on one. Then the arena itself fills the screen, live, with its hazard explained in two short lines before the countdown. The reel shows the three arenas drawn so far; the rest join as they're designed.</p>
+    <div class="pair"><div class="board"><canvas id="cSpin"></canvas></div>
+      <div><div class="phone"><div class="in">
+        <div class="ph-top"><div class="mark">MONKEY<b>BLAST</b></div><div class="code">KPWX</div></div>
+        <div class="lbl" style="margin-top:12px;text-align:center">Next arena</div>
+        <div class="big" style="color:#fff">Gizmo's Lab</div>
+        <div class="arena-card"><canvas id="phArena" width="480" height="300"></canvas></div>
+        <div class="stat" style="display:block;font-size:12px;line-height:1.45"><b style="color:var(--sun)">Belts</b> carry you and your bombs.<br><b style="color:#FF6B86">Lasers</b> switch on and off.</div>
+        <div class="ring" id="phRing"><span id="phCount">3</span></div>
+        <div style="opacity:.6;font-size:12px;text-align:center">Your phone buzzes on 3, 2, 1 and Go</div>
       </div></div><div class="cap">Phone: get ready</div></div></div></section>
 
-  <section class="shot"><h2>5. The round <span>Frostbite Peaks, live</span></h2>
-    <p class="why">The new arena in its game look: snowy walls, ice pillars and a diamond of ice in the middle. In the playable version the ice will slide you along until you hit something. Here the computer monkeys walk on it normally so you can judge the look.</p>
-    <div class="pair"><div class="board"><canvas id="game" width="1280" height="720"></canvas></div>
-      <div><div class="phone land"><div class="ctrl"><div class="pad"></div><div class="bt"><i class="d">Boom!</i><i class="s glow">Special</i><i class="b">Bomb</i></div></div></div><div class="cap">Phone: special is charged</div></div></div></section>
+  <section class="shot"><h2><em>5</em>The round <span>live, computer monkeys only</span></h2>
+    <p class="why">The real game running, with the new art. Gizmo's Lab has conveyor belts and laser gates; Frostbite Peaks has a frozen lake in the middle. In this mock-up the belts, lasers and ice are looks only: the monkeys aren't moved or hurt by them yet. That's the next build.</p>
+    <div class="tabs" role="group" aria-label="Arena"><button data-arena="lab" aria-pressed="true">Gizmo's Lab</button><button data-arena="frost" aria-pressed="false">Frostbite Peaks</button><button data-arena="temple" aria-pressed="false">Temple Trouble</button></div>
+    <div class="pair"><div class="board"><canvas id="game"></canvas></div>
+      <div><div class="phone land"><div class="ctrl"><div class="pad"></div><div class="bt"><i class="d live">Boom!</i><i class="s full glow">Special</i><i class="b">Bomb</i></div></div></div><div class="cap">Phone: remote picked up, special charged</div></div></div></section>
 
-  <section class="shot"><h2>6. Round result <span>then straight into the next</span></h2>
-    <p class="why">The winner's victory move on the top step, with the runners-up beside them. Three fun awards, and the night's tally of wins underneath. A bar counts down to the next round; the host can pause it, and anyone can change monkey from their phone.</p>
-    <div class="pair"><div class="board"><canvas id="cPod" width="1280" height="720"></canvas></div>
+  <section class="shot"><h2><em>6</em>Round result <span>then straight into the next</span></h2>
+    <p class="why">The winner on the top step doing their victory move, the runners-up beside them, three awards, and the night's tally of wins. A bar counts down to the next round in a new random arena; the host can pause it, and anyone can change monkey from their phone.</p>
+    <div class="pair"><div class="board"><canvas id="cPod"></canvas></div>
       <div><div class="phone"><div class="in">
-        <div class="big">2nd place!</div>
-        <canvas class="hero" id="podHero" width="300" height="300"></canvas>
+        <div class="ph-top"><div class="mark">MONKEY<b>BLAST</b></div><div class="code">KPWX</div></div>
+        <div class="medal" style="margin-top:16px">2</div>
+        <div class="big">Second place!</div>
         <div class="stat"><span>Knockouts</span><b>2</b></div>
         <div class="stat"><span>Crates smashed</span><b>14</b></div>
         <div class="stat"><span>Wins tonight</span><b>3</b></div>
         <div class="btn" style="margin-top:auto">Play again</div>
         <div class="btn q">Change monkey</div>
-      </div></div><div class="cap">Phone: your result</div></div></div></section>
+      </div></div><div class="cap">Sam's phone: the result</div></div></div></section>
 </div>
 <script src="monkey.js?v=1"></script>
 <script src="engine.js?v=2"></script>
-<script src="game.js?v=2"></script>
+<script src="game.js?v=3"></script>
 <script>
 (() => {
 "use strict";
-const {make, Rig, render, TEAMS, ORDER, SPECIES} = MB, OL = "#2A1810", SUN = "#FFC83D", RED = "#F2373F";
-const W = 1280, H = 720;
-const ctx = id => document.getElementById(id).getContext("2d");
+const {make, Rig, render, TEAMS, ORDER, SPECIES} = MB, OL = "#2A1810", SUN = "#FFC83D", RED = "#F2373F", CREAM = "#FFF4DC";
+const W = 1280, H = 720, Q = 1.5;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- the three colour looks ---------- */
+const LOOKS = {
+  dusk:     {sky: ["#141A3D", "#3A2357", "#C0644E"], glow: "#FF9A5C", far: "#55305F", farHi: "#7A4A78", mid: "#2D1B44", near: "#170E27", floor: "#21153A", panel: "rgba(24,15,44,.86)", ped: ["#2E2638", "#40364D"], stars: 40, mote: "255,205,150", p1: "#3A2357", p2: "#141A3D", page: "#110B20"},
+  midnight: {sky: ["#070D1F", "#13234A", "#2E5C9A"], glow: "#5FA8FF", far: "#1F3563", farHi: "#3A5D93", mid: "#111F3D", near: "#080F22", floor: "#0E1A36", panel: "rgba(10,17,38,.88)", ped: ["#1A2440", "#2A3860"], stars: 90, mote: "170,210,255", p1: "#1D3A6B", p2: "#0A1226", page: "#070C18"},
+  jungle:   {sky: ["#08211A", "#0D3A2F", "#2F8466"], glow: "#62D29B", far: "#1C5444", farHi: "#2E7560", mid: "#0F3A2E", near: "#08211A", floor: "#0C2C23", panel: "rgba(7,32,25,.86)", ped: ["#12352B", "#1F4C3E"], stars: 20, mote: "255,214,90", p1: "#24624F", p2: "#0B2A22", page: "#0B2A22"},
+};
+let L = LOOKS.dusk;
+function setLook(k) {
+  L = LOOKS[k]; const s = document.documentElement.style;
+  s.setProperty("--page", L.page); s.setProperty("--p1", L.p1); s.setProperty("--p2", L.p2);
+  document.querySelectorAll(".looks button").forEach(b => b.setAttribute("aria-pressed", b.dataset.look === k));
+}
+document.querySelectorAll(".looks button").forEach(b => b.onclick = () => setLook(b.dataset.look));
+
+/* ---------- drawing helpers ---------- */
 const rr = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect(x, y, w, h, r); };
+const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+const hsh = (i, j) => { let h = (i * 374761393 + j * 668265263) ^ 0x5bd1e995; h = (h ^ (h >>> 13)) * 1274126177; return (h ^ (h >>> 16)) >>> 0; };
 function word(c, txt, x, y, size, fill, ow, align = "left") {
   c.font = `${size}px "Lilita One"`; c.textAlign = align; c.textBaseline = "alphabetic"; c.lineJoin = "round"; c.miterLimit = 2;
-  c.lineWidth = ow; c.strokeStyle = OL; c.fillStyle = OL; c.strokeText(txt, x, y + size * .09); c.fillText(txt, x, y + size * .09); c.strokeText(txt, x, y); c.fillStyle = fill; c.fillText(txt, x, y);
+  c.lineWidth = ow; c.strokeStyle = OL; c.fillStyle = OL; c.strokeText(txt, x, y + size * .08); c.fillText(txt, x, y + size * .08); c.strokeText(txt, x, y); c.fillStyle = fill; c.fillText(txt, x, y);
 }
 function text(c, s, x, y, size, col, align = "left", weight = 800) { c.font = `${weight} ${size}px Nunito,sans-serif`; c.textAlign = align; c.textBaseline = "alphabetic"; c.fillStyle = col; c.fillText(s, x, y); }
-function jungle(c, t, glowX = 640, glowY = 360) {
-  const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#0E3A2F"); g.addColorStop(1, "#08211A"); c.fillStyle = g; c.fillRect(0, 0, W, H);
-  const gl = c.createRadialGradient(glowX, glowY, 20, glowX, glowY, 720); gl.addColorStop(0, "#2F8466"); gl.addColorStop(.6, "rgba(31,94,74,.55)"); gl.addColorStop(1, "rgba(14,58,47,0)"); c.fillStyle = gl; c.fillRect(0, 0, W, H);
-  c.save(); c.globalAlpha = .06; for (let i = 0; i < 14; i++) { const a = t * .04 + i * Math.PI / 7; c.beginPath(); c.moveTo(glowX, glowY); c.arc(glowX, glowY, 1500, a, a + Math.PI / 16); c.closePath(); c.fillStyle = "#BFF5D8"; c.fill(); } c.restore();
-  for (let i = 0; i < 18; i++) { const x = (i * 137 + 40 * Math.sin(t * .4 + i)) % W, y = 40 + (i * 89) % 600 + 10 * Math.sin(t * .7 + i * 2), a = .35 + .35 * Math.sin(t * 2 + i * 1.7); c.fillStyle = `rgba(255,214,90,${a})`; c.beginPath(); c.arc(x, y, 3, 0, 7); c.fill(); }
-  const canopy = (y, amp, step, col, seed) => { c.beginPath(); c.moveTo(0, H); c.lineTo(0, y); for (let x = 0; x <= W + step; x += step) { const h = amp * (.6 + .4 * Math.sin(x * .05 + seed) * Math.sin(x * .013 + seed * 2)); c.quadraticCurveTo(x + step / 2, y - h, x + step, y); } c.lineTo(W, H); c.closePath(); c.fillStyle = col; c.fill(); };
-  canopy(H - 110, 70, 110, "#0D3429", 1.3); canopy(H - 46, 50, 90, "#081F18", 4.1);
+function spaced(c, s, x, y, size, col, gap, align = "center", weight = 900) {
+  c.font = `${weight} ${size}px Nunito,sans-serif`; c.textAlign = "left"; c.fillStyle = col;
+  const ws = [...s].map(ch => c.measureText(ch).width), tw = ws.reduce((a, b) => a + b, 0) + gap * (s.length - 1);
+  let cx = align === "center" ? x - tw / 2 : align === "right" ? x - tw : x; [...s].forEach((ch, i) => { c.fillText(ch, cx, y); cx += ws[i] + gap; }); return tw;
 }
 function logo(c, x, y, k, align = "left") {
-  const m = align === "center" ? "center" : "left";
-  word(c, "MONKEY", x, y, 96 * k, "#fff", 18 * k, m); word(c, "BLAST", x - (m === "left" ? 3 * k : 0), y + 112 * k, 140 * k, RED, 22 * k, m);
+  word(c, "MONKEY", x, y, 96 * k, "#fff", 18 * k, align); word(c, "BLAST", x - (align === "left" ? 3 * k : 0), y + 112 * k, 140 * k, RED, 22 * k, align);
 }
-function pill(c, s, x, y, bg, fg, size = 22, align = "center") {
-  c.font = `${size}px "Lilita One"`; const w = c.measureText(s).width + size * 1.2, h = size * 1.6, x0 = align === "center" ? x - w / 2 : x;
-  rr(c, x0, y - h / 2, w, h, h / 2); c.fillStyle = bg; c.fill(); c.lineWidth = 3; c.strokeStyle = OL; c.stroke();
-  c.fillStyle = fg; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(s, x0 + w / 2, y + 1); c.textBaseline = "alphabetic";
+function panel(c, x, y, w, h, r = 22) {
+  rr(c, x, y, w, h, r); c.fillStyle = L.panel; c.fill();
+  const g = c.createLinearGradient(0, y, 0, y + h * .5); g.addColorStop(0, "rgba(255,255,255,.07)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fill();
+  c.lineWidth = 3; c.strokeStyle = OL; c.stroke(); rr(c, x + 3, y + 3, w - 6, h - 6, r - 3); c.lineWidth = 1; c.strokeStyle = "rgba(255,244,220,.1)"; c.stroke();
+}
+function button(c, label, x, y, w, h, col, fg = "#fff") {
+  rr(c, x, y + 6, w, h, 16); c.fillStyle = OL; c.fill(); rr(c, x, y, w, h, 16); c.fillStyle = col; c.fill(); c.lineWidth = 3.5; c.strokeStyle = OL; c.stroke();
+  c.fillStyle = "rgba(255,255,255,.18)"; rr(c, x + 6, y + 5, w - 12, 8, 4); c.fill();
+  c.font = `${h * .5}px "Lilita One"`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = fg; c.fillText(label, x + w / 2, y + h / 2 + 2); c.textBaseline = "alphabetic";
+}
+function chip(c, label, value, x, y) {
+  c.font = "800 17px Nunito,sans-serif"; const w1 = c.measureText(label).width; c.font = '19px "Lilita One"'; const w2 = c.measureText(value).width, w = w1 + w2 + 40;
+  rr(c, x, y, w, 40, 20); c.fillStyle = "rgba(0,0,0,.28)"; c.fill(); c.lineWidth = 1.5; c.strokeStyle = "rgba(255,244,220,.18)"; c.stroke();
+  text(c, label, x + 16, y + 26, 17, "rgba(255,244,220,.7)"); c.font = '19px "Lilita One"'; c.fillStyle = "#fff"; c.textAlign = "left"; c.fillText(value, x + 24 + w1, y + 27); return w;
 }
 function fakeQR(c, x, y, s) {
-  c.fillStyle = "#fff"; rr(c, x - 12, y - 12, s + 24, s + 24, 14); c.fill(); const n = 25, u = s / n;
-  c.fillStyle = OL; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const fin = (a, b) => i >= a && i < a + 7 && j >= b && j < b + 7; const f = fin(0, 0) || fin(n - 7, 0) || fin(0, n - 7);
-    if (f) { const ii = i % (n - 7) === 0 || i === n - 1 ? 0 : 1; } let on;
-    if (f) { const li = i < 7 ? i : i - (n - 7), lj = j < 7 ? j : j - (n - 7); on = li === 0 || li === 6 || lj === 0 || lj === 6 || (li >= 2 && li <= 4 && lj >= 2 && lj <= 4); }
+  c.fillStyle = "#FFF8EA"; rr(c, x - s * .07, y - s * .07, s * 1.14, s * 1.14, s * .08); c.fill(); const n = 25, u = s / n;
+  c.fillStyle = OL; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const fin = (a, b) => i >= a && i < a + 7 && j >= b && j < b + 7; let on;
+    if (fin(0, 0) || fin(n - 7, 0) || fin(0, n - 7)) { const li = i < 7 ? i : i - (n - 7), lj = j < 7 ? j : j - (n - 7); on = li === 0 || li === 6 || lj === 0 || lj === 6 || (li >= 2 && li <= 4 && lj >= 2 && lj <= 4); }
     else on = ((i * 7919 + j * 104729 + i * j * 31) % 7) < 3;
     if (on) c.fillRect(x + i * u, y + j * u, u + .5, u + .5); }
 }
 const rig = (id, team, o = {}) => { const r = new Rig(make(id, TEAMS[team][1]), o); r.t = Math.random() * 3; return r; };
+function portrait(c, r, x, y, R, col) {
+  c.save(); c.beginPath(); c.arc(x, y, R, 0, 7); c.fillStyle = col; c.fill(); c.clip(); const s = R / 24 * .33; render(c, r, x, y + 150 * s, s); c.restore();
+  c.beginPath(); c.arc(x, y, R, 0, 7); c.lineWidth = 3; c.strokeStyle = OL; c.stroke();
+}
+
+/* ---------- the shared world: every arena on the horizon ---------- */
+function landmarks(c, t, hz) {
+  const F = L.far, FH = L.farHi; c.fillStyle = F; c.strokeStyle = F;
+  // Temple Trouble: a stepped temple
+  for (let i = 0; i < 5; i++) { const w = 230 - i * 40; c.fillRect(120 - w / 2, hz - 24 * (i + 1), w, 25); } c.fillRect(104, hz - 150, 32, 30);
+  // Frostbite Peaks: two snowy peaks
+  const pk = (x, w, h) => { c.fillStyle = F; c.beginPath(); c.moveTo(x - w / 2, hz); c.lineTo(x, hz - h); c.lineTo(x + w / 2, hz); c.fill();
+    c.fillStyle = FH; c.beginPath(); c.moveTo(x, hz - h); c.lineTo(x - w * .13, hz - h * .74); c.lineTo(x - w * .04, hz - h * .79); c.lineTo(x + w * .04, hz - h * .72); c.lineTo(x + w * .13, hz - h * .74); c.closePath(); c.fill(); };
+  pk(300, 230, 190); pk(390, 170, 130);
+  // Gizmo's Lab: a tower with a dome, a turning cog and a blinking aerial
+  c.fillStyle = F; c.fillRect(520, hz - 200, 54, 200); c.beginPath(); c.arc(547, hz - 200, 34, Math.PI, 0); c.fill(); c.fillRect(545, hz - 270, 4, 40);
+  c.fillStyle = Math.sin(t * 3) > 0 ? "#FF5A4E" : FH; c.beginPath(); c.arc(547, hz - 272, 5, 0, 7); c.fill();
+  c.save(); c.translate(500, hz - 120); c.rotate(t * .3); c.fillStyle = F; for (let i = 0; i < 9; i++) { c.rotate(Math.PI * 2 / 9); c.fillRect(-6, -36, 12, 12); } c.beginPath(); c.arc(0, 0, 28, 0, 7); c.fill(); c.fillStyle = L.sky[2]; c.beginPath(); c.arc(0, 0, 9, 0, 7); c.fill(); c.restore();
+  // Lava Labs: a volcano with smoke
+  c.fillStyle = F; c.beginPath(); c.moveTo(640, hz); c.lineTo(712, hz - 120); c.lineTo(768, hz - 120); c.lineTo(860, hz); c.fill();
+  for (let i = 0; i < 5; i++) { const u = (t * .12 + i / 5) % 1; c.fillStyle = hexA(FH, .55 * (1 - u)); c.beginPath(); c.arc(740 + Math.sin(u * 5 + i) * 14 + u * 40, hz - 130 - u * 160, 14 + u * 30, 0, 7); c.fill(); }
+  // Scrapyard: a crane
+  c.fillStyle = F; c.fillRect(940, hz - 230, 12, 230); c.fillRect(880, hz - 232, 210, 10); c.fillRect(880, hz - 222, 26, 22); c.fillRect(1062, hz - 222, 2, 70); c.fillRect(1052, hz - 152, 22, 12);
+  // Sky Docks: a floating island and a balloon
+  const fy = hz - 230 + Math.sin(t * .6) * 6; c.beginPath(); c.ellipse(1150, fy, 70, 14, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(1084, fy); c.lineTo(1150, fy + 60); c.lineTo(1216, fy); c.fill();
+  c.beginPath(); c.arc(1210, fy - 90 + Math.sin(t * .8) * 4, 26, 0, 7); c.fill(); c.fillRect(1203, fy - 56, 14, 10);
+  // Boom Beach: palms
+  const palm = (x, lean) => { c.strokeStyle = F; c.lineWidth = 9; c.lineCap = "round"; c.beginPath(); c.moveTo(x, hz); c.quadraticCurveTo(x + lean * .4, hz - 80, x + lean, hz - 130); c.stroke();
+    c.fillStyle = F; for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + (i - 2) * .62 + Math.sin(t + i) * .04; c.save(); c.translate(x + lean, hz - 130); c.rotate(a); c.beginPath(); c.ellipse(34, 0, 38, 9, 0, 0, 7); c.fill(); c.restore(); } };
+  palm(1250, -26); palm(30, 30);
+}
+function hills(c, y, col, seed, amp, step) {
+  c.beginPath(); c.moveTo(0, H); c.lineTo(0, y);
+  for (let x = 0; x <= W + step; x += step) { const h = amp * (.55 + .45 * Math.sin(x * .021 + seed) * Math.sin(x * .007 + seed * 2)); c.quadraticCurveTo(x + step / 2, y - h, x + step, y); }
+  c.lineTo(W, H); c.closePath(); c.fillStyle = col; c.fill();
+}
+function world(c, t, o = {}) {
+  const hz = o.hz || 560, gx = o.gx || 640;
+  const g = c.createLinearGradient(0, 0, 0, hz); g.addColorStop(0, L.sky[0]); g.addColorStop(.62, L.sky[1]); g.addColorStop(1, L.sky[2]); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  for (let i = 0; i < L.stars; i++) { const h = hsh(i, 5), a = .25 + .3 * Math.sin(t * (1 + h % 4 * .5) + i); c.fillStyle = `rgba(255,245,230,${a})`; c.fillRect(h % W, (h >>> 11) % (hz * .6), h % 3 ? 1.5 : 2.5, h % 3 ? 1.5 : 2.5); }
+  const gl = c.createRadialGradient(gx, hz, 10, gx, hz, 680); gl.addColorStop(0, hexA(L.glow, .6)); gl.addColorStop(.45, hexA(L.glow, .18)); gl.addColorStop(1, hexA(L.glow, 0)); c.fillStyle = gl; c.fillRect(0, 0, W, H);
+  landmarks(c, t, hz);
+  hills(c, hz + 14, L.mid, 1.3, 46, 120);
+  if (!o.noGround) { hills(c, hz + 70, L.near, 4.1, 30, 90); c.fillStyle = L.near; c.fillRect(0, hz + 90, W, H); }
+  if (!reduce) for (let i = 0; i < 22; i++) { const h = hsh(i, 9), x = (h % W + Math.sin(t * .3 + i) * 30), y = (h >>> 9) % H - ((t * (8 + h % 10)) % H), yy = (y + H) % H, a = .25 + .3 * Math.sin(t * 2 + i);
+    c.fillStyle = `rgba(${L.mote},${a})`; c.beginPath(); c.arc(x, yy, 2 + h % 2, 0, 7); c.fill(); }
+}
+function vignette(c) { const v = c.createRadialGradient(W / 2, H / 2, 300, W / 2, H / 2, 820); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.45)"); c.fillStyle = v; c.fillRect(0, 0, W, H); }
+function stage(c, y) {
+  const g = c.createLinearGradient(0, y, 0, H); g.addColorStop(0, hexA(L.floor, 1)); g.addColorStop(1, "#050308"); c.fillStyle = g;
+  c.beginPath(); c.moveTo(0, y + 30); c.quadraticCurveTo(W / 2, y - 20, W, y + 30); c.lineTo(W, H); c.lineTo(0, H); c.closePath(); c.fill();
+  c.strokeStyle = hexA(L.glow, .35); c.lineWidth = 2; c.beginPath(); c.moveTo(0, y + 30); c.quadraticCurveTo(W / 2, y - 20, W, y + 30); c.stroke();
+}
+function spot(c, x, top, y, w, a = .16) {
+  const g = c.createLinearGradient(0, top, 0, y); g.addColorStop(0, `rgba(255,240,210,${a})`); g.addColorStop(1, "rgba(255,240,210,0)"); c.fillStyle = g;
+  c.beginPath(); c.moveTo(x - 24, top); c.lineTo(x + 24, top); c.lineTo(x + w, y); c.lineTo(x - w, y); c.closePath(); c.fill();
+  const p = c.createRadialGradient(x, y, 4, x, y, w * 1.1); p.addColorStop(0, `rgba(255,240,210,${a * 1.4})`); p.addColorStop(1, "rgba(255,240,210,0)"); c.fillStyle = p; c.beginPath(); c.ellipse(x, y, w * 1.1, w * .3, 0, 0, 7); c.fill();
+}
+function topbar(c, sub) {
+  c.save(); c.translate(56, 70); logo(c, 0, 0, .34); c.restore();
+  if (sub) spaced(c, sub.toUpperCase(), 250, 82, 15, "rgba(255,244,220,.6)", 3, "left");
+  panel(c, 958, 30, 266, 92, 20); fakeQR(c, 976, 46, 60);
+  text(c, "pip.games/join", 1056, 66, 16, "rgba(255,244,220,.75)", "left", 800); word(c, "KPWX", 1056, 108, 36, SUN, 7);
+}
 
 /* ---------- 1. title ---------- */
-const runners = ["gizmo", "bolt", "mango", "pixel", "coco", "echo"].map((m, i) => { const r = rig(m, i, {view: "side", anim: "run"}); r.face = 1; r.px = -200 - i * 230; return r; });
+const hero = rig("gizmo", 0, {fid: true, turn: .1});
 function drawTitle(c, t, dt) {
-  jungle(c, t, 420, 300);
-  logo(c, 90, 250, 1.25);
-  pill(c, "READY. SET. BOOM.", 270, 470, OL, SUN, 28);
-  // join panel
-  c.fillStyle = "rgba(9,36,29,.75)"; rr(c, 790, 110, 410, 430, 28); c.fill(); c.lineWidth = 4; c.strokeStyle = OL; c.stroke();
-  text(c, "Scan to join", 995, 160, 28, "#FFF4DC", "center", 900);
-  fakeQR(c, 905, 190, 180);
-  text(c, "or go to pip.games/join and type", 995, 438, 18, "rgba(255,244,220,.8)", "center", 700);
-  word(c, "KPWX", 995, 515, 76, SUN, 12, "center");
-  for (const r of runners) { r.update(dt); r.px += dt * 230; if (r.px > W + 200) r.px -= 6 * 230 + 200; render(c, r, r.px, H - 30, .5); }
+  world(c, t, {hz: 560, gx: 930});
+  // a slow ring of light behind the hero
+  c.save(); c.translate(930, 350); c.rotate(t * .05); c.globalAlpha = .055; c.fillStyle = "#FFF4DC";
+  for (let i = 0; i < 16; i++) { c.rotate(Math.PI / 8); c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 520, -.07, .07); c.closePath(); c.fill(); } c.restore();
+  // the pedestal
+  const px = 930, py = 612;
+  c.fillStyle = "rgba(0,0,0,.35)"; c.beginPath(); c.ellipse(px, py + 52, 210, 26, 0, 0, 7); c.fill();
+  c.fillStyle = L.ped[0]; rr(c, px - 170, py, 340, 48, [0, 0, 30, 30]); c.fill(); c.lineWidth = 4; c.strokeStyle = OL; c.stroke();
+  c.fillStyle = "#D4A24C"; c.fillRect(px - 170, py + 8, 340, 6); c.strokeRect(px - 170, py + 8, 340, 6);
+  c.beginPath(); c.ellipse(px, py, 170, 30, 0, 0, 7); c.fillStyle = L.ped[1]; c.fill(); c.stroke();
+  c.beginPath(); c.ellipse(px, py, 136, 22, 0, 0, 7); c.strokeStyle = hexA(L.glow, .7); c.lineWidth = 3; c.stroke();
+  hero.update(dt); render(c, hero, px - 10, py + 6, 1.18);
+  MB.drawBomb(c, px + 132, py - 6, .95);
+  // logo and strapline
+  logo(c, 86, 196, 1.08);
+  c.strokeStyle = hexA(SUN, .6); c.lineWidth = 2; c.beginPath(); c.moveTo(90, 382); c.lineTo(130, 382); c.moveTo(452, 382); c.lineTo(492, 382); c.stroke();
+  spaced(c, "READY. SET. BOOM.", 291, 389, 20, SUN, 5);
+  // join card
+  panel(c, 86, 440, 520, 200, 26);
+  fakeQR(c, 116, 470, 140);
+  text(c, "Join on your phone", 288, 492, 24, "#fff", "left", 900);
+  text(c, "Scan, or go to pip.games/join", 288, 520, 17, "rgba(255,244,220,.7)", "left", 700);
+  "KPWX".split("").forEach((ch, i) => { const x = 288 + i * 72; rr(c, x, 542, 60, 70, 12); c.fillStyle = "#FFF8EA"; c.fill(); c.lineWidth = 3.5; c.strokeStyle = OL; c.stroke();
+    c.font = '46px "Lilita One"'; c.textAlign = "center"; c.fillStyle = OL; c.fillText(ch, x + 30, 594); });
+  spaced(c, "UP TO 6 PLAYERS  ·  YOUR PHONE IS THE CONTROLLER", 930, 700, 13, "rgba(255,244,220,.55)", 2.5);
+  vignette(c);
 }
+
 /* ---------- 2. lobby ---------- */
-const lob = [["Sam", "bolt", 0, true], ["Ava", "pixel", 1, true], ["Leo", "mango", 2, false], ["Yuki", "yuki", 3, true, true]].map(([n, m, tm, rd, cpu]) => ({n, m, tm, rd, cpu, r: rig(m, tm, {fid: true, turn: .15})}));
+const seats = [["Sam", "bolt", 0, 1], ["Ava", "pixel", 1, 1], ["Leo", "mango", 2, 0], ["Yuki", "yuki", 3, 1, 1], null, null]
+  .map(s => s && ({n: s[0], m: s[1], tm: s[2], rd: s[3], cpu: s[4], r: rig(s[1], s[2], {fid: true, turn: .12})}));
+function ghost(c, x, y) {
+  c.fillStyle = "rgba(255,244,220,.07)"; c.beginPath(); c.arc(x, y - 132, 44, 0, 7); c.arc(x - 46, y - 138, 18, 0, 7); c.arc(x + 46, y - 138, 18, 0, 7); c.fill();
+  rr(c, x - 34, y - 92, 68, 86, 26); c.fill();
+}
 function drawLobby(c, t, dt) {
-  jungle(c, t, 640, 200);
-  word(c, "Who's playing?", 60, 96, 60, "#fff", 10);
-  text(c, "Join at pip.games/join with code", 820, 70, 20, "rgba(255,244,220,.8)", "left", 800); word(c, "KPWX", 820, 110, 42, SUN, 8);
-  for (let i = 0; i < 6; i++) {
-    const x = 60 + (i % 3) * 395, y = 140 + Math.floor(i / 3) * 270, p = lob[i];
-    c.save(); rr(c, x, y, 370, 250, 24); c.fillStyle = p ? "#1E5747" : "rgba(9,36,29,.45)"; c.fill(); c.lineWidth = 4; c.strokeStyle = OL; if (!p) c.setLineDash([12, 10]); c.stroke(); c.restore();
-    if (!p) { text(c, "Scan to join", x + 185, y + 135, 24, "rgba(255,244,220,.5)", "center", 800); continue; }
-    c.fillStyle = TEAMS[p.tm][1]; rr(c, x + 2, y + 2, 366, 14, [22, 22, 0, 0]); c.fill();
-    c.save(); rr(c, x, y, 370, 250, 24); c.clip(); p.r.update(dt); render(c, p.r, x + 110, y + 236, .62); c.restore();
-    word(c, p.n, x + 210, y + 110, 36, "#fff", 7);
-    text(c, p.cpu ? "Computer" : SPECIES[p.m].name, x + 210, y + 142, 20, "rgba(255,244,220,.8)", "left", 800);
-    if (p.rd) pill(c, "✓ Ready", x + 262, y + 196, "#25B85A", "#fff", 22); else pill(c, "Picking…", x + 262, y + 196, "rgba(255,244,220,.15)", "#FFF4DC", 22);
-  }
-  c.fillStyle = RED; rr(c, 1010, 650, 210, 52, 14); c.fill(); c.lineWidth = 4; c.strokeStyle = OL; c.stroke(); c.font = '30px "Lilita One"'; c.fillStyle = "#fff"; c.textAlign = "center"; c.fillText("Start", 1115, 687);
-  text(c, "3 of 4 ready · computer monkeys fill empty spots: 1", 60, 685, 20, "rgba(255,244,220,.8)", "left", 800);
-}
-/* ---------- 3. how to play ---------- */
-const how = [["Move", "Drag the pad. Slide round corners.", "bolt", "run", "side"], ["Bomb", "Tap to drop a bomb. Then get clear!", "gizmo", "toss", "front"], ["Boom!", "Grab the remote. Set bombs off when you choose.", "pixel", "idle", "front"], ["Special", "Smash crates to charge it. Every monkey's is different.", "mango", "victory", "front"]]
-  .map(([h, s, m, a, v], i) => ({h, s, r: rig(m, i, {anim: a, view: v})}));
-function drawHow(c, t, dt) {
-  jungle(c, t, 640, 160);
-  word(c, "How to play", 640, 100, 64, "#fff", 10, "center");
-  const on = Math.floor(t / 2.5) % 4;
-  how.forEach((h, i) => {
-    const x = 50 + i * 300, y = 150, lit = i === on;
-    rr(c, x, y, 280, 460, 26); c.fillStyle = lit ? "#2B7A60" : "rgba(9,36,29,.6)"; c.fill(); c.lineWidth = lit ? 6 : 4; c.strokeStyle = lit ? SUN : OL; c.stroke();
-    h.r.update(lit ? dt : 0); if (h.r.anim === "toss" && h.r.t > .9) h.r.t = 0;
-    c.save(); rr(c, x, y, 280, 300, 26); c.clip(); render(c, h.r, x + 140, y + 290, .7); c.restore();
-    word(c, h.h, x + 140, y + 352, 40, lit ? SUN : "#fff", 8, "center");
-    const words = h.s.split(" "); let line = "", ly = y + 392; c.font = "800 19px Nunito,sans-serif";
-    for (const w of words) { if (c.measureText(line + w).width > 240) { text(c, line.trim(), x + 140, ly, 19, "#FFF4DC", "center"); line = ""; ly += 26; } line += w + " "; }
-    text(c, line.trim(), x + 140, ly, 19, "#FFF4DC", "center");
-  });
-  c.fillStyle = "rgba(255,244,220,.2)"; rr(c, 340, 650, 600, 12, 6); c.fill(); c.fillStyle = SUN; rr(c, 340, 650, 600 * ((t % 10) / 10), 12, 6); c.fill();
-  text(c, "Skip with any button", 640, 696, 18, "rgba(255,244,220,.7)", "center");
-  const ids = ["hpPad", "hpBomb", "hpDet", "hpSp"];
-  ids.forEach((id, i) => document.getElementById(id).classList.toggle("glow", i === on));
-}
-/* ---------- 4. arena spin ---------- */
-function shade(hex, k) { const n = parseInt(hex.slice(1), 16), f = v => Math.max(0, Math.min(255, Math.round(v + 255 * k))); return "#" + [n >> 16, (n >> 8) & 255, n & 255].map(v => f(v).toString(16).padStart(2, "0")).join(""); }
-const ARS = [
-  ["Temple Trouble", "#D9C493", "#8F9A86", "#173F35", "#E0503A", "Dart traps", (x, y) => (x === 0 || x === 12) && y % 2 === 1],
-  ["Frostbite Peaks", "#EAF3F9", "#A9C7DE", "#16304D", "#BFE6F7", "Ice", (x, y) => Math.abs(x - 6) + Math.abs(y - 3) <= 3],
-  ["Scrapyard Showdown", "#CDBB9D", "#7C6E5E", "#3A2F27", "#5B4A3C", "Crane drops", (x, y) => (x * 7 + y * 3) % 11 === 0],
-  ["Boom Beach", "#F3DFA6", "#C9A66B", "#1E5C78", "#63C3D9", "Rising tide", (x, y) => y >= 5],
-  ["Gizmo's Lab", "#D7DCE6", "#6E7889", "#272C3A", "#F7B917", "Conveyor belts", (x, y) => y === 3 && x > 1 && x < 11],
-  ["Circuit Ruins", "#B9C6B0", "#5E7062", "#1B2B2A", "#3FD0E0", "Teleport pads", (x, y) => (x === 1 || x === 11) && (y === 1 || y === 5)],
-  ["Lava Labs", "#5E4C4C", "#3A2C2C", "#24151A", "#FF7B2B", "Lava vents", (x, y) => (x + y * 2) % 7 === 0],
-  ["Sky Docks", "#D9B98A", "#9B7A52", "#3C7FB5", "#FFFFFF", "Wind gusts", (x, y) => y === 2 && x % 3 === 0],
-  ["Jungle Jam", "#B6D98A", "#5C8A3A", "#173F35", "#F2373F", "Drum pads", (x, y) => (x === 3 || x === 9) && (y === 1 || y === 5)],
-  ["Hot Springs", "#E9EEF0", "#9DB0B8", "#2B4650", "#8FD8C8", "Steam", (x, y) => (x - 3) ** 2 + (y - 3) ** 2 <= 2 || (x - 9) ** 2 + (y - 3) ** 2 <= 2]];
-function drawSpin(c, t) {
-  jungle(c, t, 640, 330);
-  word(c, "Next arena…", 640, 100, 56, "#fff", 10, "center");
-  const cyc = 7, u = (t % cyc) / cyc, land = 1, spin = u < .55 ? 1 - Math.pow(1 - u / .55, 3) : 1;
-  const pos = spin * (ARS.length * 3 + land), cw = 360;
-  c.save(); rr(c, 40, 170, 1200, 300, 30); c.fillStyle = "rgba(9,36,29,.7)"; c.fill(); c.lineWidth = 4; c.strokeStyle = OL; c.stroke(); c.clip();
-  for (let k = -3; k <= 3; k++) {
-    const idx = ((Math.floor(pos) + k) % ARS.length + ARS.length) % ARS.length, a = ARS[idx], x = 640 + (k - (pos % 1)) * (cw + 30);
-    c.save(); c.translate(x, 320); const sc = 1 - Math.min(.25, Math.abs(k - (pos % 1)) * .12); c.scale(sc, sc);
-    c.save(); rr(c, -cw / 2, -125, cw, 250, 22); c.fillStyle = a[3]; c.fill(); c.clip();
-    const g = c.createRadialGradient(0, -40, 10, 0, -40, 220); g.addColorStop(0, "rgba(255,255,255,.18)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(-cw / 2, -125, cw, 250);
-    const cs = 22, ox = -cs * 6.5, oy = -112;
-    for (let y = 0; y < 7; y++) for (let x = 0; x < 13; x++) {
-      const wall = x === 0 || y === 0 || x === 12 || y === 6, pil = !wall && x % 2 === 0 && y % 2 === 0, hz = !wall && !pil && a[6](x, y);
-      const px = ox + x * cs, py = oy + y * cs;
-      c.fillStyle = wall ? a[2] : pil ? a[2] : hz ? a[4] : ((x + y) % 2 ? a[1] : shade(a[1], -.05)); c.fillRect(px, py, cs, cs);
-      if (wall || pil) { c.fillStyle = "rgba(0,0,0,.22)"; c.fillRect(px, py + cs - 5, cs, 5); c.fillStyle = "rgba(255,255,255,.18)"; c.fillRect(px, py, cs, 4); }
-    }
-    c.lineWidth = 4; c.strokeStyle = OL; c.strokeRect(ox, oy, cs * 13, cs * 7);
+  world(c, t, {hz: 470, gx: 640, noGround: true}); stage(c, 470);
+  topbar(c);
+  word(c, "Who's playing?", 56, 196, 50, "#fff", 9);
+  text(c, "Pick a monkey on your phone. The host starts when everyone's ready.", 58, 232, 19, "rgba(255,244,220,.72)", "left", 700);
+  seats.forEach((p, i) => {
+    const x = 136 + i * 202, y = 524;
+    if (p) spot(c, x, 240, y, 96, .14 + .03 * Math.sin(t * 2 + i));
+    c.fillStyle = "rgba(0,0,0,.4)"; c.beginPath(); c.ellipse(x, y + 36, 96, 14, 0, 0, 7); c.fill();
+    c.globalAlpha = p ? 1 : .55; c.fillStyle = L.ped[0]; rr(c, x - 84, y, 168, 30, [0, 0, 20, 20]); c.fill(); c.lineWidth = 3.5; c.strokeStyle = OL; c.stroke();
+    c.beginPath(); c.ellipse(x, y, 84, 20, 0, 0, 7); c.fillStyle = L.ped[1]; c.fill(); c.stroke(); c.globalAlpha = 1;
+    c.save(); c.beginPath(); c.ellipse(x, y, 66, 14, 0, 0, 7);
+    if (p) { c.strokeStyle = TEAMS[p.tm][1]; c.lineWidth = 5; c.shadowColor = TEAMS[p.tm][1]; c.shadowBlur = 16; c.stroke(); }
+    else { c.setLineDash([7, 7]); c.strokeStyle = "rgba(255,244,220,.25)"; c.lineWidth = 2; c.stroke(); }
     c.restore();
-    rr(c, -cw / 2, -125, cw, 250, 22); c.lineWidth = 5; c.strokeStyle = OL; c.stroke();
-    c.fillStyle = OL; rr(c, -cw / 2, 50, cw, 75, [0, 0, 20, 20]); c.fill();
-    c.font = '28px "Lilita One"'; c.textAlign = "center"; c.fillStyle = "#fff"; c.fillText(a[0], 0, 84);
-    c.font = "800 16px Nunito,sans-serif"; c.fillStyle = SUN; c.fillText(a[5], 0, 108); c.restore();
-  }
+    if (!p) { ghost(c, x, y); text(c, "Join with KPWX", x, y + 76, 17, "rgba(255,244,220,.45)", "center", 800); return; }
+    p.r.update(dt); render(c, p.r, x, y + 6, .54);
+    word(c, p.n, x, y + 78, 28, "#fff", 6, "center");
+    text(c, p.cpu ? "Computer · Medium" : SPECIES[p.m].name, x, y + 104, 16, "rgba(255,244,220,.7)", "center", 800);
+    if (p.rd) { c.beginPath(); c.arc(x + 64, y - 210, 15, 0, 7); c.fillStyle = "#25B85A"; c.fill(); c.lineWidth = 3; c.strokeStyle = OL; c.stroke();
+      c.strokeStyle = "#fff"; c.lineWidth = 3.5; c.lineCap = "round"; c.beginPath(); c.moveTo(x + 57, y - 210); c.lineTo(x + 62, y - 204); c.lineTo(x + 71, y - 216); c.stroke(); }
+    else { for (let k = 0; k < 3; k++) { c.fillStyle = `rgba(255,244,220,${.35 + .5 * Math.max(0, Math.sin(t * 5 - k))})`; c.beginPath(); c.arc(x + 50 + k * 12, y - 210, 4, 0, 7); c.fill(); } }
+  });
+  // host strip
+  panel(c, 40, 640, 1200, 64, 22);
+  let cx = 62; cx += chip(c, "Computer monkeys", "1", cx, 652) + 10; cx += chip(c, "Level", "Medium", cx, 652) + 10; chip(c, "Arena", "Random", cx, 652);
+  text(c, "3 of 4 ready", 900, 680, 19, "rgba(255,244,220,.8)", "right", 800);
+  button(c, "Start", 930, 648, 290, 46, RED);
+  vignette(c);
+}
+
+/* ---------- 3. how to play: each button shown in Gizmo's Lab ---------- */
+const CX0 = 5, CY0 = 4;           // the cells shown in each card: x 5 to 9, y 4 to 7
+function baseMap() { const m = []; for (let y = 0; y < 11; y++) { const r = []; for (let x = 0; x < 17; x++) r.push(x === 0 || y === 0 || x === 16 || y === 10 || (x % 2 === 0 && y % 2 === 0) ? 1 : 0); m.push(r); } return m; }
+const lerp = (a, b, u) => a + (b - a) * u, clamp = u => Math.max(0, Math.min(1, u));
+function along(path, d) { for (let i = 0; i < path.length - 1; i++) { const [ax, ay] = path[i], [bx, by] = path[i + 1], len = Math.abs(bx - ax) + Math.abs(by - ay); if (d <= len) { const u = d / len; return {x: lerp(ax, bx, u), y: lerp(ay, by, u), dx: Math.sign(bx - ax), dy: Math.sign(by - ay)}; } d -= len; } const [x, y] = path[path.length - 1]; return {x, y, dx: 0, dy: 0}; }
+function face(r, dx, dy) { if (dy > 0) r.view = "front"; else if (dy < 0) r.view = "back"; else if (dx) { r.view = "side"; r.face = dx < 0 ? -1 : 1; } }
+function bombDraw(c, P, x, y, team, ring, remote, t) {
+  const cx = P.OX + (x + .5) * P.T, cy = P.OY + (y + .5) * P.T;
+  if (ring) { c.beginPath(); c.arc(cx, cy, P.T * .62 + 4 * Math.sin(t * 12), 0, 7); c.lineWidth = 4; c.strokeStyle = "rgba(255,70,60,.85)"; c.stroke(); }
+  c.beginPath(); c.ellipse(cx, cy + 15, 17, 5.5, 0, 0, 7); c.fillStyle = "rgba(0,0,0,.3)"; c.fill(); c.beginPath(); c.ellipse(cx, cy + 15, 15, 4.5, 0, 0, 7); c.lineWidth = 2.5; c.strokeStyle = TEAMS[team][1]; c.stroke();
+  MB.drawBomb(c, cx, cy, P.T / 80 * (ring ? 1.15 : 1), !remote);
+  if (remote) { c.strokeStyle = OL; c.lineWidth = 2.5; c.beginPath(); c.moveTo(cx + 8, cy - 12); c.lineTo(cx + 15, cy - 26); c.stroke(); c.beginPath(); c.arc(cx + 15, cy - 27, 4.5, 0, 7); c.fillStyle = Math.sin(t * 10) > 0 ? "#EE4A7B" : "#7A2440"; c.fill(); c.lineWidth = 2; c.stroke(); }
+}
+function rigAt(c, P, r, x, y) { render(c, r, P.OX + (x + .5) * P.T, P.OY + (y + .5) * P.T + P.T * .32, P.T * 1.28 / 310); }
+function chunks(c, P, x, y, u, cols) { if (u <= 0 || u >= 1) return; const cx = P.OX + (x + .5) * P.T, cy = P.OY + (y + .5) * P.T;
+  for (let i = 0; i < 8; i++) { const a = -Math.PI / 2 + (i / 7 - .5) * 2.6, v = 150 + (i * 37) % 120, px = cx + Math.cos(a) * v * u, py = cy + Math.sin(a) * v * u + 700 * u * u * .5, s = 6 + i % 3 * 3;
+    c.save(); c.globalAlpha = 1 - u; c.translate(px, py); c.rotate(u * 8 + i); c.fillStyle = cols[i % 3]; c.fillRect(-s / 2, -s / 2, s, s); c.lineWidth = 2; c.strokeStyle = OL; c.strokeRect(-s / 2, -s / 2, s, s); c.restore(); } }
+const ARROWS = {r: [1, 0], l: [-1, 0], u: [0, -1], d: [0, 1]};
+const cards = [
+  {h: "Move", s: "Drag the pad. You turn corners on your own.", m: "bolt", team: 1, L: 4,
+   path: [[5, 5], [9, 5], [9, 7], [5, 7], [5, 5]],
+   run(c, P, u, t, r) { const d = u * 12, p = along(this.path, d); face(r, p.dx, p.dy); if (r.anim !== "run") r.set("run");
+     const under = () => { c.setLineDash([3, 9]); c.lineCap = "round"; c.strokeStyle = hexA(SUN, .8); c.lineWidth = 4; c.beginPath(); this.path.forEach(([x, y], i) => { const X = P.OX + (x + .5) * P.T, Y = P.OY + (y + .5) * P.T; i ? c.lineTo(X, Y) : c.moveTo(X, Y); }); c.stroke(); c.setLineDash([]); };
+     return {under, ents: [{y: p.y, f: () => rigAt(c, P, r, p.x, p.y)}]}; }},
+  {h: "Bomb", s: "Tap to drop a bomb, then get clear before it blows.", m: "gizmo", team: 0, L: 4,
+   run(c, P, u, t, r) { const T = u * 4, ents = [], m = {crates: []};
+     const bombOn = T > .35 && T < 2.6, boom = T >= 2.6 && T < 3.3, gone = T >= 2.6;
+     if (!gone) m.crates.push([5, 5], [7, 7]);
+     const path = [[7, 5], [9, 5], [9, 6]], d = clamp((T - .45) / 1.1) * 3, p = along(path, d);
+     if (T < .45) { face(r, 0, 1); if (T > .2 && r.anim !== "toss") r.set("toss"); } else if (d < 3) { face(r, p.dx, p.dy); if (r.anim !== "run") r.set("run"); } else { r.view = "side"; r.face = -1; if (r.anim !== "idle") r.set("idle"); }
+     if (bombOn) ents.push({y: 5, f: () => bombDraw(c, P, 7, 5, this.team, false, false, t)});
+     ents.push({y: p.y + .1, f: () => rigAt(c, P, r, p.x, p.y)});
+     return {ents, m, flame: boom ? [7, 5, {l: 2, r: 2, u: 1, d: 2}, Math.min(1, (3.3 - T) * 4) * Math.min(1, (T - 2.6) * 10)] : null,
+       chunks: gone ? [[5, 5, (T - 2.6) / .9], [7, 7, (T - 2.6) / .9]] : []}; }},
+  {h: "Boom!", s: "Pick up the remote, and your bombs wait until you set them off.", m: "pixel", team: 2, L: 4,
+   run(c, P, u, t, r) { const T = u * 4, ents = [], m = {crates: []}, boom = T >= 1.9 && T < 2.6, gone = T >= 1.9;
+     if (!gone) m.crates.push([5, 5], [7, 7]);
+     face(r, -1, 0); if (T > 1.4 && T < 1.9) { if (r.anim !== "wave") r.set("wave"); } else if (r.anim !== "idle") r.set("idle");
+     if (!gone) ents.push({y: 5, f: () => bombDraw(c, P, 7, 5, this.team, false, true, t)});
+     ents.push({y: 6.1, f: () => rigAt(c, P, r, 9, 6)});
+     return {ents, m, signal: T > 1.4 && T < 1.95 ? (T - 1.4) / .55 : -1, flame: boom ? [7, 5, {l: 2, r: 1, u: 1, d: 2}, Math.min(1, (2.6 - T) * 4) * Math.min(1, (T - 1.9) * 10)] : null,
+       chunks: gone ? [[5, 5, (T - 1.9) / .9], [7, 7, (T - 1.9) / .9]] : []}; }},
+  {h: "Special", s: "Smash crates to fill the ring. Every monkey's special is different.", m: "mango", team: 3, L: 4.5,
+   run(c, P, u, t, r) { const T = u * 4.5, ents = [], m = {crates: []}, boom = T >= 3.2 && T < 4, gone = T >= 3.2;
+     if (!gone) m.crates.push([9, 5], [5, 7]);
+     const ch = clamp(T / 1.3), path = [[5, 5], [7, 5], [7, 6]], d = clamp((T - 1.7) / .9) * 3, p = along(path, d);
+     if (T < 1.3) { face(r, 0, 1); if (r.anim !== "idle") r.set("idle"); } else if (T < 1.7) { face(r, 0, 1); if (r.anim !== "victory") r.set("victory"); } else if (d < 3) { face(r, p.dx, p.dy); if (r.anim !== "run") r.set("run"); } else { r.view = "side"; r.face = -1; if (r.anim !== "idle") r.set("idle"); }
+     if (T >= 1.7 && !gone) ents.push({y: 5, f: () => bombDraw(c, P, 5, 5, this.team, true, false, t)});
+     ents.push({y: p.y + .1, f: () => { if (T < 1.7) { const X = P.OX + 5.5 * P.T, Y = P.OY + 5.5 * P.T + 22; c.beginPath(); c.ellipse(X, Y, 30, 10, 0, 0, 7); c.lineWidth = 5; c.strokeStyle = "rgba(0,0,0,.3)"; c.stroke();
+       c.beginPath(); c.ellipse(X, Y, 30, 10, 0, -Math.PI / 2, -Math.PI / 2 + ch * Math.PI * 2); c.strokeStyle = ch >= 1 ? SUN : "#FF7A1C"; c.stroke(); } rigAt(c, P, r, p.x, p.y); }});
+     return {ents, m, flame: boom ? [5, 5, {l: 5, r: 4, u: 1, d: 2}, Math.min(1, (4 - T) * 4) * Math.min(1, (T - 3.2) * 10) * 1.25] : null, shake: boom ? (4 - T) * 10 : 0,
+       chunks: gone ? [[9, 5, (T - 3.2) / .9], [5, 7, (T - 3.2) / .9]] : []}; }},
+].map((k, i) => ({...k, r: rig(k.m, k.team, {view: "front"})}));
+function buttonIcon(c, i, x, y, lit) {
+  const glow = lit ? 1 : 0; c.save(); if (lit) { c.shadowColor = SUN; c.shadowBlur = 18; }
+  if (i === 0) { c.beginPath(); c.arc(x, y, 24, 0, 7); c.fillStyle = "rgba(0,0,0,.35)"; c.fill(); c.lineWidth = 3; c.strokeStyle = OL; c.stroke(); c.shadowBlur = 0; c.beginPath(); c.arc(x + 6 * Math.sin(performance.now() / 300), y, 10, 0, 7); c.fillStyle = RED; c.fill(); c.stroke(); }
+  else { const col = ["", "#323A5C", "#EE4A7B", "#FF7A1C"][i], lab = ["", "Bomb", "Boom!", "Special"][i]; c.beginPath(); c.arc(x, y, 24, 0, 7); c.fillStyle = col; c.fill(); c.lineWidth = 3; c.strokeStyle = OL; c.stroke(); c.shadowBlur = 0;
+    c.font = `${i === 3 ? 10 : 12}px "Lilita One"`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "#fff"; c.fillText(lab, x, y + 1); c.textBaseline = "alphabetic"; }
+  if (lit) { c.beginPath(); c.arc(x, y, 30, 0, 7); c.lineWidth = 3; c.strokeStyle = SUN; c.stroke(); }
   c.restore();
-  c.fillStyle = SUN; c.beginPath(); c.moveTo(640, 182); c.lineTo(624, 158); c.lineTo(656, 158); c.closePath(); c.fill(); c.lineWidth = 3; c.strokeStyle = OL; c.stroke();
-  if (u > .6) {
-    const k = Math.min(1, (u - .6) / .08);
-    c.save(); c.globalAlpha = k; rr(c, 240, 510, 800, 120, 26); c.fillStyle = "#16304D"; c.fill(); c.lineWidth = 4; c.strokeStyle = OL; c.stroke();
-    // a little ice tile picture with a sliding arrow
-    c.fillStyle = "#BFE6F7"; rr(c, 270, 530, 80, 80, 12); c.fill(); c.stroke(); c.strokeStyle = "#fff"; c.lineWidth = 4; c.beginPath(); c.moveTo(285, 595); c.lineTo(305, 575); c.moveTo(300, 600); c.lineTo(330, 570); c.stroke();
-    word(c, "Ice!", 380, 568, 40, "#8FE3FF", 8); text(c, "You slide until something stops you. Bombs slide too.", 380, 606, 24, "#FFF4DC");
+}
+function drawHow(c, t, dt) {
+  world(c, t, {hz: 600, gx: 640});
+  topbar(c);
+  word(c, "How to play", 56, 196, 50, "#fff", 9);
+  text(c, "Watch your phone: the button for each card lights up.", 58, 232, 19, "rgba(255,244,220,.72)", "left", 700);
+  const on = Math.floor(t / 4) % 4;
+  cards.forEach((k, i) => {
+    const x = 48 + i * 300, y = 262, w = 284, vh = 236, lit = i === on;
+    c.save(); if (lit) { c.shadowColor = hexA(SUN, .6); c.shadowBlur = 30; } panel(c, x, y, w, 410, 24); c.restore();
+    if (lit) { rr(c, x, y, w, 410, 24); c.lineWidth = 4; c.strokeStyle = SUN; c.stroke(); }
+    // the vignette, drawn with the real Gizmo's Lab art
+    const lt = (t % k.L) / k.L;
+    c.save(); rr(c, x + 8, y + 8, w - 16, vh, 18); c.clip();
+    BlastGame.paint(c, "lab", t, P => {
+      const sx = (x + 8 + (w - 16 - 5 * P.T) / 2) - (P.OX + CX0 * P.T), sy = (y + 8 + 16) - (P.OY + CY0 * P.T);
+      const out = k.run(c, P, lt, t, k.r); k.r.update(dt);
+      c.translate(sx + (out.shake ? (Math.random() - .5) * out.shake : 0), sy + (out.shake ? (Math.random() - .5) * out.shake : 0));
+      P.floor(); if (out.under) out.under();
+      if (out.flame) P.flame(out.flame[0], out.flame[1], out.flame[2], out.flame[3]);
+      const m = baseMap(); if (out.m) for (const [cx, cy] of out.m.crates) m[cy][cx] = 2;
+      const ents = out.ents || [];
+      P.map(m, row => { for (const e of ents) if (Math.floor(e.y + .5) === row || (row === 10 && false)) e.f(); });
+      for (const ch of out.chunks || []) chunks(c, P, ch[0], ch[1], ch[2], P.chunkCols());
+      if (out.signal >= 0) { const X = P.OX + 9.5 * P.T, Y = P.OY + 6.5 * P.T - 60; for (let s = 0; s < 3; s++) { const u = (out.signal * 1.6 + s * .25) % 1; c.beginPath(); c.arc(X, Y, 10 + u * 40, Math.PI * .9, Math.PI * 1.35); c.lineWidth = 4; c.strokeStyle = `rgba(238,74,123,${1 - u})`; c.stroke(); } }
+    });
     c.restore();
+    rr(c, x + 8, y + 8, w - 16, vh, 18); c.lineWidth = 3; c.strokeStyle = OL; c.stroke();
+    buttonIcon(c, i, x + 44, y + 292, lit);
+    word(c, k.h, x + 80, y + 304, 34, lit ? SUN : "#fff", 7);
+    const words = k.s.split(" "); let line = "", ly = y + 346; c.font = "700 17px Nunito,sans-serif";
+    for (const wd of words) { if (c.measureText(line + wd).width > w - 44) { text(c, line.trim(), x + 22, ly, 17, "rgba(255,244,220,.82)", "left", 700); line = ""; ly += 24; } line += wd + " "; }
+    text(c, line.trim(), x + 22, ly, 17, "rgba(255,244,220,.82)", "left", 700);
+  });
+  for (let i = 0; i < 4; i++) { const u = i < on ? 1 : i > on ? 0 : (t % 4) / 4; rr(c, 500 + i * 72, 694, 64, 6, 3); c.fillStyle = "rgba(255,244,220,.18)"; c.fill(); rr(c, 500 + i * 72, 694, 64 * u, 6, 3); c.fillStyle = SUN; c.fill(); }
+  text(c, "Any button skips", 1232, 702, 15, "rgba(255,244,220,.5)", "right", 800);
+  ["hpPad", "hpBomb", "hpDet", "hpSp"].forEach((id, i) => document.getElementById(id).classList.toggle("glow", i === on));
+  vignette(c);
+}
+
+/* ---------- 4. arena spin and intro ---------- */
+const SHOTS = {};
+function shot(key, seed) {
+  const cv = document.createElement("canvas"); cv.width = 840; cv.height = 520; const c = cv.getContext("2d");
+  const s = cv.width / 1000; c.scale(s, s); c.translate(-140, -96);
+  BlastGame.paint(c, key, 2.2, P => { P.backdrop(); P.floor(); const m = P.demoMap(seed); P.map(m);
+    [[3, 1, "fire"], [11, 5, "speed"], [7, 9, "remote"]].forEach(([x, y, k]) => { if (!m[y][x]) P.badge(k, x, y); }); });
+  return cv;
+}
+const REEL = ["lab", "temple", "frost"], NAMES = {lab: "Gizmo's Lab", temple: "Temple Trouble", frost: "Frostbite Peaks"}, HAZ = {lab: "Belts and lasers", temple: "Dart traps", frost: "Ice"};
+let IMAP = null;
+function drawSpin(c, t, dt) {
+  if (!SHOTS.lab) { SHOTS.lab = shot("lab", 3); SHOTS.temple = shot("temple", 5); SHOTS.frost = shot("frost", 7); IMAP = null; }
+  const cyc = 10, T = t % cyc;
+  if (T < 4.2) {
+    world(c, t, {hz: 620}); topbar(c);
+    word(c, "Next arena…", 640, 214, 54, "#fff", 9, "center");
+    const u = clamp(T / 3.2), e = 1 - Math.pow(1 - u, 4), land = REEL.length * 4, pos = e * land, cw = 440, ch = 272, gap = 36;
+    for (let k = -3; k <= 3; k++) {
+      const idx = Math.floor(pos) + k, key = REEL[((idx % 3) + 3) % 3], off = k - (pos % 1), x = 640 + off * (cw + gap), y = 448, sc = 1 - Math.min(.22, Math.abs(off) * .14), a = 1 - Math.min(.6, Math.abs(off) * .35);
+      c.save(); c.translate(x, y); c.scale(sc, sc); c.globalAlpha = a;
+      c.fillStyle = "rgba(0,0,0,.35)"; rr(c, -cw / 2 + 8, -ch / 2 + 14, cw, ch + 50, 22); c.fill();
+      c.save(); rr(c, -cw / 2, -ch / 2, cw, ch + 50, 22); c.clip(); c.drawImage(SHOTS[key], -cw / 2, -ch / 2, cw, ch); c.fillStyle = OL; c.fillRect(-cw / 2, ch / 2, cw, 50); c.restore();
+      rr(c, -cw / 2, -ch / 2, cw, ch + 50, 22); c.lineWidth = 5; c.strokeStyle = OL; c.stroke();
+      c.font = '26px "Lilita One"'; c.textAlign = "left"; c.fillStyle = "#fff"; c.fillText(NAMES[key], -cw / 2 + 22, ch / 2 + 34); c.font = "900 13px Nunito,sans-serif"; c.fillStyle = SUN; c.textAlign = "right"; c.fillText(HAZ[key].toUpperCase(), cw / 2 - 22, ch / 2 + 32);
+      c.restore();
+    }
+    c.fillStyle = SUN; c.beginPath(); c.moveTo(640, 300); c.lineTo(622, 272); c.lineTo(658, 272); c.closePath(); c.fill(); c.lineWidth = 3; c.strokeStyle = OL; c.stroke();
+    if (T > 3.3) { const f = clamp((T - 3.3) / .9); c.fillStyle = `rgba(255,255,255,${f * .85})`; c.fillRect(0, 0, W, H); }
+    vignette(c); return;
   }
+  // the intro: the arena itself, live, with its hazard explained
+  const u = T - 4.2;
+  c.save(); const z = 1.06 - .06 * clamp(u / 5.8); c.translate(640, 360); c.scale(z, z); c.translate(-640, -360);
+  BlastGame.paint(c, "lab", t, P => { P.backdrop(); P.floor(); if (!IMAP) IMAP = P.demoMap(3); P.map(IMAP); });
+  c.restore();
+  c.fillStyle = "rgba(10,8,20,.2)"; c.fillRect(0, 0, W, H);
+  const g = c.createLinearGradient(0, 0, 640, 0); g.addColorStop(0, "rgba(10,8,20,.85)"); g.addColorStop(1, "rgba(10,8,20,0)"); c.fillStyle = g; c.fillRect(0, 0, 900, H);
+  const a = clamp(u / .4); c.save(); c.globalAlpha = a; c.translate((1 - a) * -30, 0);
+  spaced(c, "HOME OF GIZMO", 80, 228, 16, SUN, 5, "left");
+  word(c, "Gizmo's Lab", 76, 300, 78, "#fff", 12);
+  const row = (y, icon, title, line) => { panel(c, 80, y, 560, 92, 20); icon(130, y + 46); word(c, title, 190, y + 40, 28, "#fff", 6); text(c, line, 190, y + 70, 18, "rgba(255,244,220,.8)", "left", 700); };
+  row(340, (x, y) => { rr(c, x - 34, y - 22, 68, 44, 8); c.fillStyle = "#262B36"; c.fill(); c.lineWidth = 3; c.strokeStyle = OL; c.stroke(); c.strokeStyle = "#3FE0F0"; c.lineWidth = 4; c.lineCap = "round"; c.lineJoin = "round"; for (let k = 0; k < 3; k++) { const ox = -18 + k * 16 + ((t * 30) % 16); c.beginPath(); c.moveTo(x + ox - 4, y - 9); c.lineTo(x + ox + 4, y); c.lineTo(x + ox - 4, y + 9); c.stroke(); } },
+    "Conveyor belts", "They carry monkeys and bombs along a row.");
+  row(448, (x, y) => { c.fillStyle = "#4E5870"; rr(c, x - 30, y - 26, 16, 52, 4); c.fill(); rr(c, x + 14, y - 26, 16, 52, 4); c.fill(); c.lineWidth = 3; c.strokeStyle = OL; rr(c, x - 30, y - 26, 16, 52, 4); c.stroke(); rr(c, x + 14, y - 26, 16, 52, 4); c.stroke();
+    if (Math.sin(t * 4) > -.3) { c.lineCap = "round"; for (const [w2, col] of [[10, "rgba(255,60,90,.35)"], [4, "#FF3B5C"], [1.5, "#FFE3EA"]]) { c.lineWidth = w2; c.strokeStyle = col; c.beginPath(); c.moveTo(x - 14, y); c.lineTo(x + 14, y); c.stroke(); } } },
+    "Laser gates", "They switch on and off. Don't be standing in one.");
+  c.restore();
+  if (u > 2.6) { const n = 3 - Math.floor((u - 2.6) / 1); if (n >= 1) { const k = ((u - 2.6) % 1); c.save(); c.translate(1010, 420); const s = 1 + .3 * Math.max(0, 1 - k * 4); c.scale(s, s);
+    c.beginPath(); c.arc(0, 0, 110, 0, 7); c.fillStyle = "rgba(10,8,20,.6)"; c.fill(); c.beginPath(); c.arc(0, 0, 110, -Math.PI / 2, -Math.PI / 2 + (1 - k) * Math.PI * 2); c.lineWidth = 10; c.strokeStyle = SUN; c.stroke();
+    word(c, String(n), 0, 44, 130, "#fff", 16, "center"); c.restore(); } else { c.save(); c.translate(1010, 420); word(c, "Go!", 0, 40, 120, SUN, 16, "center"); c.restore(); } }
+  vignette(c);
 }
-/* ---------- 6. podium ---------- */
-const pod = [["Ava", "pixel", 1], ["Sam", "bolt", 0], ["Leo", "mango", 2]].map(([n, m, tm], i) => ({n, m, tm, r: rig(m, tm, {anim: i === 0 ? "victory" : "idle"})}));
-const podHero = rig("bolt", 0, {fid: true, turn: .12});
+
+/* ---------- 6. round result ---------- */
+const pod = [["Ava", "pixel", 1], ["Sam", "bolt", 0], ["Leo", "mango", 2]].map(([n, m, tm], i) => ({n, m, tm, r: rig(m, tm, {anim: i === 0 ? "victory" : "idle", view: "front"})}));
+const tally = [["Ava", "pixel", 1, 4], ["Sam", "bolt", 0, 3], ["Leo", "mango", 2, 1], ["Yuki", "yuki", 3, 0]].map(([n, m, tm, w]) => ({n, tm, w, r: rig(m, tm, {turn: .15})}));
+const confetti = Array.from({length: 70}, (_, i) => ({x: hsh(i, 1) % W, s: 30 + hsh(i, 2) % 60, c: [RED, "#2F7BF5", SUN, "#25B85A", "#FFF4DC"][i % 5], o: hsh(i, 3) % 100 / 100, w: 6 + i % 4 * 2}));
+function ribbon(c, txt, x, y, col) {
+  c.font = '64px "Lilita One"'; const w = c.measureText(txt).width + 120, h = 86;
+  for (const s of [-1, 1]) { const ex = x + s * (w / 2 - 10); c.fillStyle = "rgba(0,0,0,.35)"; c.beginPath(); c.moveTo(ex, y + 18); c.lineTo(ex + s * 70, y + 18); c.lineTo(ex + s * 50, y + h / 2 + 18); c.lineTo(ex + s * 70, y + h + 18); c.lineTo(ex, y + h + 18); c.closePath(); c.fill();
+    c.fillStyle = col; c.beginPath(); c.moveTo(ex, y + 18); c.lineTo(ex + s * 70, y + 18); c.lineTo(ex + s * 50, y + h / 2 + 18); c.lineTo(ex + s * 70, y + h + 18); c.lineTo(ex, y + h + 18); c.closePath(); c.fill(); c.lineWidth = 3.5; c.strokeStyle = OL; c.stroke(); }
+  rr(c, x - w / 2, y, w, h, 10); c.fillStyle = col; c.fill(); c.lineWidth = 4; c.strokeStyle = OL; c.stroke(); c.fillStyle = "rgba(255,255,255,.2)"; rr(c, x - w / 2 + 8, y + 7, w - 16, 10, 5); c.fill();
+  word(c, txt, x, y + 66, 64, "#fff", 10, "center");
+}
+function medal(c, x, y, kind) {
+  c.beginPath(); c.arc(x, y, 30, 0, 7); c.fillStyle = SUN; c.fill(); c.lineWidth = 3; c.strokeStyle = OL; c.stroke(); c.beginPath(); c.arc(x, y, 22, 0, 7); c.lineWidth = 2; c.strokeStyle = "rgba(42,24,16,.35)"; c.stroke();
+  c.save(); c.translate(x, y); c.fillStyle = OL; c.strokeStyle = OL; c.lineWidth = 3; c.lineCap = "round";
+  if (kind === 0) { c.beginPath(); c.arc(-1, 3, 10, 0, 7); c.fill(); c.beginPath(); c.moveTo(4, -6); c.quadraticCurveTo(8, -13, 13, -11); c.stroke(); }
+  if (kind === 1) { c.strokeRect(-10, -10, 20, 20); c.beginPath(); c.moveTo(-10, -10); c.lineTo(10, 10); c.moveTo(10, -10); c.lineTo(-10, 10); c.stroke(); }
+  if (kind === 2) { c.beginPath(); c.arc(0, 2, 11, 0, 7); c.stroke(); c.beginPath(); c.moveTo(0, 2); c.lineTo(0, -5); c.moveTo(0, 2); c.lineTo(5, 4); c.stroke(); c.fillRect(-3, -14, 6, 4); }
+  c.restore();
+}
 function drawPod(c, t, dt) {
-  jungle(c, t, 640, 260);
-  word(c, "Ava wins!", 640, 92, 70, TEAMS[1][1], 12, "center");
-  const steps = [[640, 430, 1], [400, 480, 2], [880, 510, 3]];
-  pod.forEach((p, i) => {
-    const [x, y, place] = steps[i]; p.r.update(dt);
-    rr(c, x - 110, y, 220, H - y - 120, [16, 16, 0, 0]); c.fillStyle = i === 0 ? SUN : "#E9DCC0"; c.fill(); c.lineWidth = 4; c.strokeStyle = OL; c.stroke();
-    word(c, String(place), x, y + 62, 54, i === 0 ? RED : "#8B7A5C", 8, "center");
-    render(c, p.r, x, y + 4, .62);
-    pill(c, p.n, x, y + 96, TEAMS[p.tm][1], "#fff", 20);
-  });
+  world(c, t, {hz: 470, gx: 640, noGround: true}); stage(c, 520);
+  topbar(c, "Round 8");
+  spot(c, 640, 0, 440, 170, .2);
+  // podium: second, first, third
+  const steps = [{i: 1, x: 420, top: 470, col: "#C9D1DE", n: "2"}, {i: 0, x: 640, top: 420, col: SUN, n: "1"}, {i: 2, x: 860, top: 500, col: "#D99A62", n: "3"}];
+  for (const s of steps) {
+    const p = pod[s.i], w = 200, bottom = 660;
+    c.fillStyle = "rgba(0,0,0,.4)"; c.beginPath(); c.ellipse(s.x, bottom + 4, w * .6, 12, 0, 0, 7); c.fill();
+    rr(c, s.x - w / 2, s.top + 18, w, bottom - s.top - 18, [0, 0, 10, 10]); c.fillStyle = L.ped[0]; c.fill(); c.lineWidth = 4; c.strokeStyle = OL; c.stroke();
+    rr(c, s.x - w / 2, s.top, w, 26, 8); c.fillStyle = s.col; c.fill(); c.stroke(); c.fillStyle = "rgba(255,255,255,.35)"; c.fillRect(s.x - w / 2 + 8, s.top + 5, w - 16, 5);
+    word(c, s.n, s.x, s.top + 104, 60, s.col, 9, "center");
+    text(c, p.n, s.x, bottom - 22, 20, "#fff", "center", 900);
+    p.r.update(dt); render(c, p.r, s.x, s.top + 8, s.i === 0 ? .62 : .54);
+  }
+  ribbon(c, "Ava wins!", 640, 120, TEAMS[1][1]);
+  // confetti
+  if (!reduce) for (const q of confetti) { const y = ((t * q.s + q.o * H) % (H + 40)) - 20, x = q.x + Math.sin(t * 2 + q.o * 9) * 20; c.save(); c.translate(x, y); c.rotate(t * 3 + q.o * 6); c.fillStyle = q.c; c.fillRect(-q.w / 2, -3, q.w, 6); c.restore(); }
   // awards
-  [["Most knockouts", "Ava · 3"], ["Crate smasher", "Leo · 21"], ["Survivor", "Sam · 1:42"]].forEach(([a, b], i) => {
-    const x = 60, y = 180 + i * 96; rr(c, x, y, 230, 76, 16); c.fillStyle = "rgba(9,36,29,.75)"; c.fill(); c.lineWidth = 3; c.strokeStyle = OL; c.stroke();
-    text(c, a, x + 18, y + 32, 18, SUN, "left", 900); text(c, b, x + 18, y + 60, 22, "#FFF4DC", "left", 800);
+  [["Most knockouts", "Ava", "3"], ["Crate smasher", "Leo", "21"], ["Survivor", "Sam", "1:42"]].forEach(([a, who, v], i) => {
+    const x = 40, y = 244 + i * 112; panel(c, x, y, 250, 96, 20); medal(c, x + 52, y + 48, i);
+    spaced(c, a.toUpperCase(), x + 96, y + 36, 12, SUN, 2, "left"); word(c, who, x + 96, y + 72, 28, "#fff", 6); text(c, v, x + 232, y + 72, 22, "rgba(255,244,220,.8)", "right", 900);
   });
-  // tonight's tally
-  rr(c, 990, 180, 230, 270, 16); c.fillStyle = "rgba(9,36,29,.75)"; c.fill(); c.lineWidth = 3; c.strokeStyle = OL; c.stroke();
-  text(c, "Wins tonight", 1008, 214, 18, SUN, "left", 900);
-  [["Ava", 1, 4], ["Sam", 0, 3], ["Leo", 2, 1], ["Yuki", 3, 0]].forEach(([n, tm, w], i) => {
-    const y = 252 + i * 50; c.fillStyle = TEAMS[tm][1]; c.beginPath(); c.arc(1018, y - 6, 9, 0, 7); c.fill(); c.lineWidth = 2; c.strokeStyle = OL; c.stroke();
-    text(c, n, 1036, y, 20, "#FFF4DC", "left", 800); for (let k = 0; k < w; k++) { c.fillStyle = SUN; c.beginPath(); c.arc(1150 + k * 16 - (w > 3 ? 8 : 0), y - 6, 6, 0, 7); c.fill(); c.stroke(); }
-  });
+  // tonight
+  panel(c, 990, 244, 250, 320, 20); spaced(c, "WINS TONIGHT", 1012, 280, 12, SUN, 2, "left");
+  tally.forEach((p, i) => { const y = 324 + i * 62; p.r.update(dt); portrait(c, p.r, 1034, y, 22, TEAMS[p.tm][1]); text(c, p.n, 1068, y + 7, 20, "#fff", "left", 900);
+    for (let k = 0; k < 5; k++) { rr(c, 1140 + k * 17, y - 6, 12, 12, 3); c.fillStyle = k < p.w ? SUN : "rgba(255,244,220,.15)"; c.fill(); } });
   const left = 8 - (t % 8);
-  c.fillStyle = "rgba(255,244,220,.2)"; rr(c, 340, 668, 600, 14, 7); c.fill(); c.fillStyle = RED; rr(c, 340, 668, 600 * (left / 8), 14, 7); c.fill();
-  text(c, `Next round in ${Math.ceil(left)} · new random arena`, 640, 655, 20, "#FFF4DC", "center");
+  panel(c, 340, 670, 600, 40, 20); rr(c, 348, 678, 584 * (left / 8), 24, 12); c.fillStyle = hexA(RED, .85); c.fill();
+  text(c, `Next round in ${Math.ceil(left)}  ·  new random arena`, 640, 696, 17, "#fff", "center", 900);
+  vignette(c);
 }
 
-/* ---------- phone bits ---------- */
-document.getElementById("pickGrid").innerHTML = ORDER.map((m, i) => `<div class="${m === "mango" ? "on" : ""}" style="${["pixel", "bolt", "yuki"].includes(m) ? "opacity:.35;" : ""}${i === 8 ? "grid-column:2" : ""}"><canvas width="120" height="120" data-m="${m}"></canvas>${SPECIES[m].name}</div>`).join("");
-document.querySelectorAll("#pickGrid canvas").forEach(cv => { const r = new Rig(make(cv.dataset.m, TEAMS[2][1]), {turn: .15}); r.t = 0; r.update(0); render(cv.getContext("2d"), r, 60, 128, .35); });
+/* ---------- phones ---------- */
+const pickHero = rig("mango", 2, {fid: true, turn: .12});
+document.getElementById("pickRole").textContent = SPECIES.mango.role;
+const strip = document.getElementById("pickStrip"), taken = {bolt: 0, pixel: 1, yuki: 3};
+strip.innerHTML = ORDER.map(m => `<div class="${m === "mango" ? "on" : m in taken ? "taken" : ""}"><canvas width="120" height="120" data-m="${m}"></canvas></div>`).join("");
+strip.querySelectorAll("canvas").forEach(cv => { const m = cv.dataset.m, r = new Rig(make(m, TEAMS[m in taken ? taken[m] : 2][1]), {turn: .12}); r.update(0); const c = cv.getContext("2d"); c.fillStyle = m in taken ? TEAMS[taken[m]][1] : m === "mango" ? TEAMS[2][1] : "rgba(255,255,255,.08)"; c.fillRect(0, 0, 120, 120); render(c, r, 60, 60 + 150 * .78, .78); });
+function phoneArena(t) { const cv = document.getElementById("phArena"), c = cv.getContext("2d"); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 480, 300); const s = 480 / 1000; c.scale(s, s); c.translate(-140, -96);
+  BlastGame.paint(c, "lab", t, P => { P.backdrop(); P.floor(); if (!IMAP) IMAP = P.demoMap(3); P.map(IMAP); }); }
 
-/* ---------- the match preview: computer monkeys in Frostbite Peaks ---------- */
+/* ---------- the live round ---------- */
 const roster = ["gizmo", "bolt", "coco", "yuki", "nova", "echo"].map((m, i) => ({name: SPECIES[m].name, monkey: m, team: i, human: false}));
-const startMatch = () => BlastGame.start(roster, {level: "medium", arena: "frost", time: 90, onOver: () => setTimeout(startMatch, 800)});
+let arena = "lab";
+const startMatch = () => BlastGame.start(roster, {level: "medium", arena, time: 90, onOver: () => setTimeout(startMatch, 900)});
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { arena = b.dataset.arena; document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-pressed", x === b)); startMatch(); });
 startMatch();
 
 /* ---------- one loop for every canvas ---------- */
-const views = [["cTitle", drawTitle], ["cLobby", drawLobby], ["cHow", drawHow], ["cSpin", drawSpin], ["cPod", drawPod]].map(([id, f]) => ({c: ctx(id), f, el: document.getElementById(id), vis: true}));
-const io = new IntersectionObserver(es => es.forEach(e => { const v = views.find(v => v.el === e.target); if (v) v.vis = e.isIntersecting; }));
-views.forEach(v => io.observe(v.el));
-let last = performance.now(), T = 0;
-const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const views = [["cTitle", drawTitle], ["cLobby", drawLobby], ["cHow", drawHow], ["cSpin", drawSpin], ["cPod", drawPod]].map(([id, f]) => {
+  const el = document.getElementById(id); el.width = W * Q; el.height = H * Q; return {c: el.getContext("2d"), f, el, vis: true}; });
+const io = new IntersectionObserver(es => es.forEach(e => { const v = views.find(v => v.el === e.target); if (v) v.vis = e.isIntersecting; if (e.target.id === "phArena") phVis = e.isIntersecting; }));
+views.forEach(v => io.observe(v.el)); let phVis = true; io.observe(document.getElementById("phArena"));
+let last = performance.now(), TT = 0;
 function loop(n) {
-  const dt = Math.min(.05, (n - last) / 1000); last = n; T += dt;
-  for (const v of views) if (v.vis) v.f(v.c, T, dt);
-  podHero.update(dt); const hc = document.getElementById("podHero").getContext("2d"); hc.clearRect(0, 0, 300, 300); render(hc, podHero, 150, 290, .78);
+  const dt = Math.min(.05, (n - last) / 1000); last = n; TT += dt;
+  for (const v of views) if (v.vis) { v.c.setTransform(Q, 0, 0, Q, 0, 0); v.f(v.c, TT, dt); }
+  if (views[1].vis) { pickHero.update(dt); const hc = document.getElementById("pickHero").getContext("2d"); hc.clearRect(0, 0, 400, 320); hc.fillStyle = "rgba(0,0,0,.25)"; hc.beginPath(); hc.ellipse(200, 300, 110, 16, 0, 0, 7); hc.fill(); render(hc, pickHero, 200, 300, .82); }
+  if (phVis) { phoneArena(TT); const T = TT % 10, k = T < 6.8 ? 0 : (T - 6.8) % 1, n2 = T < 6.8 ? 3 : 3 - Math.floor(T - 6.8);
+    document.getElementById("phCount").textContent = n2 > 0 ? n2 : "Go!"; document.getElementById("phRing").style.setProperty("--a", (n2 > 0 ? (1 - k) * 100 : 100) + "%"); }
   requestAnimationFrame(loop);
 }
 document.fonts.load('40px "Lilita One"').finally(() => requestAnimationFrame(loop));
