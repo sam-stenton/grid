@@ -29,6 +29,7 @@
 <script src="vendor/katex/katex.min.js" defer></script>
 <script src="js/auction-lots.js?v=2026-12-16a"></script>
 <script src="js/auction.js?v=2026-12-16a"></script>
+<script src="js/blast.js?v=2026-12-20a"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect x=%272%27 y=%272%27 width=%2760%27 height=%2760%27 rx=%2718%27 fill=%27%234547C2%27/%3E%3Ccircle cx=%2722%27 cy=%2722%27 r=%276.5%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2742%27 cy=%2742%27 r=%276.5%27 fill=%27%23F5A524%27/%3E%3C/svg%3E">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
@@ -3441,16 +3442,22 @@ const GAMES = {
   hotseat:   {title: "Hot Seat", render: root => window.HotSeat ? HotSeat.render(root) : (root.innerHTML = '<p class="hint">Hot Seat didn\'t load. Refresh the page.</p>'), glyph: "★", levels: ["g", "a", "f"], doors: ["party", "christmas"], kind: "show", blurb: "One player sits with their back to the screen while their team describes the words. Christmas and general word banks, passes, a rule-break warning and as many rounds as you like.", time: "5 min a round"},
   tenlights: {title: "Ten Lights", render: root => window.TenLights ? TenLights.render(root) : (root.innerHTML = '<p class="hint">Ten Lights didn\'t load. Refresh the page.</p>'), glyph: "✦", levels: ["g", "a", "f"], doors: ["party", "christmas"], kind: "show", blurb: "Name all ten answers before the clock runs out. Each light moves your pin along a string of fairy lights, with Surge, Power cut and Call it spaces on the way. Answers are ticked on a phone.", time: "30–45 min"},
   onepct:    {title: "100:1", render: root => window.OnePct ? OnePct.render(root) : (root.innerHTML = '<p class="hint">100:1 didn\'t load. Refresh the page.</p>'), glyph: "%", levels: ["g", "a", "f"], doors: ["party", "christmas"], kind: "show", blurb: "Fifteen puzzles, from the one 90% of people get right down to the one only 1% can. Get one wrong and you're out of the club, with one pass each. It all comes down to one. Fresh Christmas or classic questions every game, played on phones or on paper.", time: "20 min a set"},
+  blast:     {title: "Monkey Blast", render: root => window.BlastPip ? BlastPip.render(root) : (root.innerHTML = '<p class="hint">Monkey Blast didn\'t load. Refresh the page.</p>'), glyph: "✸", levels: ["g", "a", "f"], doors: ["party"], kind: "show", blurb: "An arena battle on the board. Pick a monkey, use your phone as the controller, drop bombs and be the last one standing.", time: "5–30 min"},
   clues:     {title: "Clue Countdown", render: renderClues, glyph: "5", levels: ["g", "a", "f"], doors: ["classroom"], kind: "show", blurb: "A mystery number, shape or idea with five clues, from hardest to easiest. Buzz in early for five points, but a wrong guess puts you out.", time: "3 min a mystery"},
 };
 const SOON = [
-  {title: "Monkey Blast", glyph: "✸", doors: ["party"], art: "img/monkey-blast/banner.webp", blurb: "An arena battle on the board. Pick a monkey, use your phone as the controller, drop bombs and be the last one standing."},
   {title: "Sketch It", glyph: "✎", doors: ["party", "christmas"], blurb: "One player draws on their phone and the drawing appears on the board while everyone else guesses."},
   {title: "Picture Phrase", glyph: "❝", doors: ["party", "christmas"], blurb: "Tiles peel away from a picture of a hidden saying. Guess it early for more points."},
   {title: "Quiz", glyph: "◆", doors: ["party", "christmas"], blurb: "Multiple choice on every phone, with a racing leaderboard. Party and Christmas questions are still being written."},
   {title: "Christmas quiz night", glyph: "★", doors: ["christmas"], blurb: "Line up rounds from any game and keep one scoreboard running all night, with a leaderboard at the interval."},
   {title: "The Great Elf Game", glyph: "£", doors: ["christmas", "classroom"], kind: "maths", blurb: "Money, percentages and probability, with event cards like the Tax Man and the Strike."},
 ];
+/* js/blast.js runs Monkey Blast (the game itself loads from blast/ when it opens); it reaches the rest of Pip only through this. */
+if (window.BlastPip) BlastPip.init({
+  esc, setKey: fn => { keyHandler = fn; }, rerender: () => rerender(),
+  players: () => liveSess.players || {}, liveCode: () => liveSess.code, joinURL: c => joinURL(c),
+  goLive: () => liveBegin(store.get("liveCode", null) || undefined), hostSetState: obj => hostSetState(obj), awardPlayer: (id, n) => awardPlayer(id, n),
+});
 /* js/hotseat.js runs Hot Seat (projector only); it reaches the rest of Pip only through this. */
 if (window.HotSeat) HotSeat.init({
   $, esc, store, award: (i, pts) => award(i, pts),
@@ -3531,6 +3538,7 @@ const HOWTO = `
 
 /* Each game's look on the shelves: an icon and a colour, plus a one-line description. */
 const GLOOK = {
+  blast: ["blast", "#F2373F", "Bombs, crates and the last monkey standing."],
   bingo: ["die", "#4547C2", "Roll, call and cross off."], skunk: ["pig", "#E2734F", "Push your luck before a 1."],
   rigged: ["die2", "#3A93A6", "Fair or loaded? Test it."], auction: ["coin", "#D9A441", "Bid on the odds."],
   rule: ["graph", "#3E9A6C", "Probe the hidden function."], argand: ["target", "#8A67C0", "Sink ships with loci."],
@@ -3570,12 +3578,13 @@ const BOXART = {
   auction: () => `<div class="boxart ah-boxart"><svg class="g" viewBox="0 0 120 120" aria-hidden="true"><g transform="rotate(-32 60 54)"><rect x="22" y="14" width="56" height="34" rx="9" fill="#D9AA52"/><rect x="16" y="20" width="10" height="22" rx="4" fill="#A57A2C"/><rect x="74" y="20" width="10" height="22" rx="4" fill="#A57A2C"/><rect x="46" y="46" width="9" height="62" rx="4.5" fill="#D9AA52"/></g><rect x="62" y="100" width="52" height="12" rx="6" fill="#A57A2C"/></svg><span class="l">AUCTION HOUSE</span><span class="t">What\u2019s it really worth?</span></div>`,
   tenlights: () => `<div class="boxart tl-boxart"><div class="s">${window.TLString ? TLString.svg({w: 300, h: 54, n: 10, swags: 2, size: 18, top: 3, sag: 8, pad: 16, cls: "twinkle", id: "tlBox", rope: 1.6}) : ""}</div><span class="l">TEN LIGHTS</span></div>`,
   onepct: () => `<div class="boxart op-boxart"><svg class="r" viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${[3, 2, 1, 0].map(i => `<ellipse cx="200" cy="112" rx="${70 + i * 52}" ry="${35 + i * 26}" class="${i % 2 ? "d" : "s"}"/>`).join("")}<g>${Array.from({length: 40}, (_, i) => { const a = -Math.PI / 2 + i / 40 * Math.PI * 2; return `<circle cx="${(200 + Math.cos(a) * 170).toFixed(1)}" cy="${(112 + Math.sin(a) * 86).toFixed(1)}" r="2.6" style="--i:${i}"/>`; }).join("")}</g></svg><span class="l"><b>100</b><i><u></u><u></u></i><em>1</em></span><span class="t">It all comes down to one</span></div>`,
+  blast: () => `<img class="soon-art" src="img/monkey-blast/banner.webp" alt="" loading="lazy" decoding="async">`,
   hotseat: () => `<div class="boxart hs-boxart"><div class="c" aria-hidden="true"></div><svg viewBox="0 0 160 200" aria-hidden="true"><rect x="30" y="8" width="100" height="92" rx="14" fill="#FFC450"/><rect x="18" y="104" width="124" height="26" rx="10" fill="#E8452C"/><rect x="30" y="130" width="14" height="64" rx="5" fill="#E8452C"/><rect x="116" y="130" width="14" height="64" rx="5" fill="#E8452C"/></svg><span class="l">HOT SEAT</span></div>`,
 };
 function gameCard(k, g) {
   const [icon, col, line] = GLOOK[k] || ["quiz", "#4547C2", ""];
   if (BOXART[k]) return `<a class="gcard" href="#${k}" style="--gc:${col}"><div class="art boxed">${BOXART[k]()}</div>
-    <div class="bd"><h3>${g.title}</h3><p>${line}</p><span class="meta">${g.time} · Teams${k === "tenlights" || k === "onepct" ? " · Phones" : ""}</span></div></a>`;
+    <div class="bd"><h3>${g.title}</h3><p>${line}</p><span class="meta">${k === "blast" ? `${g.time} · Phones · 2 to 6 players` : `${g.time} · Teams${k === "tenlights" || k === "onepct" ? " · Phones" : ""}`}</span></div></a>`;
   const phones = ["bingo", "skunk", "quiz"].includes(k) ? " · Phones" : "";
   const lv = g.levels.length === 3 ? "Every level" : g.levels.map(l => LEVEL_NAME[l]).join(", ");
   return `<a class="gcard" href="#${k}" style="--gc:${col}"><div class="art">${gicon(icon)}</div>
@@ -3790,7 +3799,7 @@ async function liveBegin(prefer) {
     Object.assign(liveSess, {code, status: "on", players: {}, points: {}});
     store.set("liveCode", code);
     onlineOn = true; applyMode();
-    Live.host.onPlayers(p => { liveNoteJoins(p); liveSess.players = p; placeNewPlayers(); liveRenderPlayers(); liveRenderBtn(); renderScoreboard(); teamDlgRender(); pbRefresh(); pkRefresh(); if (window.GridQuiz) GridQuiz.onPlayers(); if (window.OnePct) OnePct.onPlayers(); if (window.TenLights) TenLights.onPlayers(); });
+    Live.host.onPlayers(p => { liveNoteJoins(p); liveSess.players = p; placeNewPlayers(); liveRenderPlayers(); liveRenderBtn(); renderScoreboard(); teamDlgRender(); pbRefresh(); pkRefresh(); if (window.GridQuiz) GridQuiz.onPlayers(); if (window.OnePct) OnePct.onPlayers(); if (window.TenLights) TenLights.onPlayers(); if (window.BlastPip) BlastPip.onPlayers(p); });
     pushTeams(); renderScoreboard(); rerender();
   } catch (e) { liveSess.status = "idle"; liveSess.err = liveErrText(e); store.set("liveCode", null); }
   if (!$("#liveDlg").hidden) liveRenderDlg(); else liveRenderBtn();

@@ -22,7 +22,8 @@ E.reset=function(cfg){
  E.map=[];E.items={};E.bombs=[];E.flames=[];E.falling=[];E.warn=new Set();E.events=[];
  E.time=cfg.time||120;E.phase='intro';E.introT=cfg.intro===undefined?3.4:cfg.intro;E.clock=0;E.result=null;E.koOrder=[];E._lc=null;
  E.sd={on:false,ring:0,stage:'wait',t:0};
- const near=(x,y)=>sp.some(s=>Math.abs(x-s[0])+Math.abs(y-s[1])<=2);
+ const hz=E.hz=cfg.hz||{},clr=new Set((hz.lasers||[]).map(([x,y])=>x+','+y)),near=(x,y)=>clr.has(x+','+y)||sp.some(s=>Math.abs(x-s[0])+Math.abs(y-s[1])<=2);
+ E.darts=[];E.traps=(hz.darts||[]).map((d,i)=>({row:d[0],dir:d[1],t:6+i*5.5,stage:'wait'}));
  for(let y=0;y<h;y++){const row=[];for(let x=0;x<w;x++){let v=0;
   if(x===0||y===0||x===w-1||y===h-1||pillarAt(x,y))v=1;
   else if(!near(x,y))v=Math.random()<(cfg.soft===undefined?.7:cfg.soft)?2:0;
@@ -102,7 +103,7 @@ function explode(b){E.bombs.splice(E.bombs.indexOf(b),1);const o=E.players[b.o];
 function kill(p,by){p.alive=false;const killer=by>=0&&by!==p.id?E.players[by]:null;if(killer)killer.kos++;E.koOrder.push(p.id);E.events.push({type:'ko',id:p.id,by,x:p.x,y:p.y})}
 /* ---------- bots ---------- */
 let dzc=null;
-function danger(){if(dzc&&dzc.f===E.frame)return dzc.s;const s=new Set();for(const f of E.flames)s.add(f.x+','+f.y);for(const f of E.falling)s.add(f.x+','+f.y);for(const k of E.warn)s.add(k);for(const b of E.bombs)blastCells(b.x,b.y,b.range,s);dzc={f:E.frame,s};return s}
+function danger(){if(dzc&&dzc.f===E.frame)return dzc.s;const s=new Set();for(const f of E.flames)s.add(f.x+','+f.y);for(const f of E.falling)s.add(f.x+','+f.y);for(const k of E.warn)s.add(k);for(const b of E.bombs)blastCells(b.x,b.y,b.range,s);if(E.hz)hazardCells(s);dzc={f:E.frame,s};return s}
 E.danger=danger;
 function enemyDist(p,x,y){let best=99;for(const o of E.players)if(o!==p&&o.alive){const[ox,oy]=tile(o);best=Math.min(best,Math.abs(ox-x)+Math.abs(oy-y))}return best}
 function bombValue(p,x,y){let v=0;const s=new Set();blastCells(x,y,p.range,s);for(const k of s){const[X,Y]=k.split(',').map(Number);if(E.map[Y][X]===2)v+=2}
@@ -139,6 +140,33 @@ function suddenDeath(dt){const S=E.sd;if(!S.on){S.on=true;S.stage='warn';S.t=2.4
  else if(S.stage==='gap'){setWarn(S.ring);S.stage='warn';S.t=2.4;E.events.push({type:'warnring',ring:S.ring})}
  else if(S.stage==='end'){E.phase='over';E.result={winner:-1};E.events.push({type:'over'})}}
 function setWarn(r){E.warn=new Set();for(const[x,y]of E.rings[r])if(E.map[y][x]!==1)E.warn.add(x+','+y)}
+/* ---------- arena hazards ----------
+   belts: [row, dir, x0, x1] carry monkeys and bombs along the row; lasers: [x, y] a beam across that cell, on and off;
+   ice: (x, y) => bool, a frozen lake; darts: [row, dir] a trap in the wall that fires along the row every few seconds */
+const BELT_SPD=1.5;
+E.laser=(i,tt)=>{const u=(tt+i*2.5)%5;return u<2.2?1:u>4.2?-1:0};   // 1 on, -1 warming up, 0 off
+function onBelt(x,y){for(const b of E.hz.belts||[])if(b[0]===y&&x>=b[2]&&x<=b[3])return b;return null}
+E.onBelt=onBelt;
+function belt(p,dt){const[x,y]=tile(p),b=onBelt(x,y);if(b&&Math.abs(p.y-y)<.3)moveAxis(p,0,b[1]*BELT_SPD*dt,false,false)}
+function zap(p,why){if(p.inv>0)return;if(p.shield){p.shield=0;p.inv=1.3;E.events.push({type:'shield',id:p.id});return}kill(p,-1);E.events.push({type:why,x:p.x,y:p.y,id:p.id})}
+function hazards(dt){const hz=E.hz;
+ for(const b of E.bombs){if(b.sl)continue;const bl=onBelt(b.x,b.y);if(!bl){b.bp=0;continue}
+  const X=b.x+bl[1],free=E.map[b.y][X]===0&&!bombAt(X,b.y)&&!E.players.some(q=>q.alive&&!b.pass.has(q.id)&&boxOver(q,X,b.y));
+  if(!free){b.bp=0;continue}b.bp=(b.bp||0)+dt*BELT_SPD;if(b.bp>=1){b.x=X;b.bp=0;for(const q of E.players)if(q.alive&&boxOver(q,b.x,b.y))b.pass.add(q.id)}
+  b.fx=b.x+bl[1]*b.bp;b.fy=b.y}
+ (hz.lasers||[]).forEach(([lx,ly],i)=>{if(E.laser(i,E.clock)!==1)return;for(const p of E.players)if(p.alive){const[x,y]=tile(p);if(x===lx&&y===ly)zap(p,'zap')}});
+ for(const tr of E.traps){tr.t-=dt;
+  if(tr.stage==='wait'&&tr.t<=0){tr.stage='warn';tr.t=1.6;E.events.push({type:'trapwarn',row:tr.row,dir:tr.dir})}
+  else if(tr.stage==='warn'&&tr.t<=0){tr.stage='wait';tr.t=9+Math.random()*3;E.darts.push({row:tr.row,dir:tr.dir,x:tr.dir>0?0:E.W-1,stuck:-1});E.events.push({type:'dart',row:tr.row,dir:tr.dir})}}
+ for(const d of E.darts){if(d.stuck>=0){d.stuck+=dt;continue}const nx=d.x+d.dir*7*dt,cx=Math.round(nx);
+  if(cx<0||cx>=E.W||(E.map[d.row][cx]!==0&&cx!==(d.dir>0?0:E.W-1))){d.stuck=0;d.x=cx-d.dir*.5;continue}
+  const bb=bombAt(cx,d.row);if(bb){bb.t=Math.min(bb.t,.05);bb.remote=false;d.stuck=0;d.x=cx-d.dir*.5;continue}
+  d.x=nx;for(const p of E.players)if(p.alive&&Math.abs(p.y-d.row)<.45&&Math.abs(p.x-d.x)<.45){zap(p,'darthit');d.stuck=0}}
+ E.darts=E.darts.filter(d=>d.stuck<.8)}
+/* cells a bot should keep out of because of the arena itself */
+function hazardCells(s){const hz=E.hz;(hz.lasers||[]).forEach(([lx,ly],i)=>{if(E.laser(i,E.clock)!==0||E.laser(i,E.clock+.6)!==0)s.add(lx+','+ly)});
+ for(const tr of E.traps)if(tr.stage==='warn')for(let x=1;x<E.W-1;x++)s.add(x+','+tr.row);
+ for(const d of E.darts)if(d.stuck<0)for(let x=1;x<E.W-1;x++)if((x-d.x)*d.dir>=0)s.add(x+','+d.row)}
 /* ---------- update ---------- */
 E.input=()=>[0,0];
 E.update=function(dt){E.frame++;
@@ -147,14 +175,22 @@ E.update=function(dt){E.frame++;
  for(const f of E.flames)f.t-=dt;E.flames=E.flames.filter(f=>f.t>0);
  if(E.phase==='play'){E.time=Math.max(0,E.time-dt);if(E.time<=0)suddenDeath(dt)}
  for(const b of E.bombs.slice()){b.t-=dt;
-  if(b.sl){const s=b.sl;b.prog+=dt*s.sp;while(b.prog>=1&&b.sl){b.x+=s.dx;b.y+=s.dy;b.prog-=1;const X=b.x+s.dx,Y=b.y+s.dy;if(E.map[Y][X]!==0||E.bombs.some(q=>q!==b&&q.x===X&&q.y===Y)||E.players.some(q=>q.alive&&boxOver(q,X,Y))){b.sl=null;b.prog=0}}
+  if(b.sl){const s=b.sl;b.prog+=dt*s.sp;const blocked=(X,Y)=>!E.map[Y]||E.map[Y][X]!==0||E.bombs.some(q=>q!==b&&q.x===X&&q.y===Y)||E.players.some(q=>q.alive&&boxOver(q,X,Y));
+   if(blocked(b.x+s.dx,b.y+s.dy)){b.sl=null;b.prog=0}
+   while(b.prog>=1&&b.sl){b.x+=s.dx;b.y+=s.dy;b.prog-=1;if(blocked(b.x+s.dx,b.y+s.dy)){b.sl=null;b.prog=0}}
    if(b.sl){b.fx=b.x+b.sl.dx*b.prog;b.fy=b.y+b.sl.dy*b.prog}else{b.fx=b.x;b.fy=b.y}}else{b.fx=b.x;b.fy=b.y}
   if(b.t<=0&&E.bombs.includes(b))explode(b)}
+ if(E.phase==='play')hazards(dt);
  for(const f of E.falling.slice()){f.t-=dt;if(f.t<=0){E.falling.splice(E.falling.indexOf(f),1);E.map[f.y][f.x]=1;delete E.items[f.x+','+f.y];const ob=bombAt(f.x,f.y);if(ob){E.bombs.splice(E.bombs.indexOf(ob),1);const o=E.players[ob.o];if(o)o.placed=Math.max(0,o.placed-1)}
   E.events.push({type:'slam',x:f.x,y:f.y});for(const p of E.players)if(p.alive&&Math.round(p.x)===f.x&&Math.round(p.y)===f.y)kill(p,-1)}}
  for(const p of E.players){if(!p.alive)continue;
   if(p.inv>0)p.inv-=dt;p.squash=Math.max(0,p.squash-dt*5);
-  if(E.phase==='play'){const inp=p.bot?botIn(p,dt):E.input(p);updatePlayer(p,dt,inp)}else p.moving=false;
+  if(E.phase==='play'){let inp=p.bot?botIn(p,dt):E.input(p);const[ix0,iy0]=tile(p),ice=E.hz.ice&&E.hz.ice(ix0,iy0);
+   // ice: a little faster, and a phone player who lets go keeps sliding until something stops them
+   if(ice&&!p.bot&&!inp[0]&&!inp[1]&&p.slide)inp=p.slide;
+   const sp=p.spd;if(ice)p.spd=sp*1.25;updatePlayer(p,dt,inp);p.spd=sp;
+   p.slide=ice&&p.moving?DIRS[p.face]:null;
+   belt(p,dt)}else p.moving=false;
   const[tx,ty]=tile(p);if(p.inv<=0){const f=E.flames.find(f=>f.x===tx&&f.y===ty);if(f){if(p.shield){p.shield=0;p.inv=1.3;E.events.push({type:'shield',id:p.id})}else kill(p,f.o)}}}
  if(E.phase==='play'){const al=E.players.filter(p=>p.alive);if(al.length<=1){E.phase='over';E.result={winner:al[0]?al[0].id:-1};E.events.push({type:'over'})}}
 };

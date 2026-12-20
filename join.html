@@ -161,6 +161,7 @@ h2{font-family:var(--display);font-weight:300;font-size:30px;line-height:1.05;ma
 <script src="js/quiz-phone.js?v=2026-12-01a" defer></script>
 <script src="js/onepct-phone.js?v=2026-12-09a" defer></script>
 <script src="js/tenlights-phone.js?v=2026-12-08a" defer></script>
+<script src="js/blast-phone.js?v=2026-12-20a" defer></script>
 <script>
 document.addEventListener("DOMContentLoaded", () => {
   "use strict";
@@ -191,12 +192,15 @@ document.addEventListener("DOMContentLoaded", () => {
   };
   const errText = e => ERR[e && e.message] || "Something went wrong. Try again.";
 
+  /* Monkey Blast (js/blast-phone.js): the controller writes to this phone's own player entry */
+  const blastCtx = () => ({state: S.state, me: S.me, uid: window.Live ? Live.uid : null, name: S.name, base: "blast/", send: s => Live.player.setAvatar(s)});
   function render() {
     const app = $("#app");
     document.body.classList.toggle("fit", S.view === "in" && !!S.state && (S.state.game === "bingo" || S.state.game === "skunk" || S.state.game === "quiz" || S.state.game === "onepct"));
     if (!(S.view === "in" && S.state && S.state.game === "quiz")) document.body.classList.remove("qp-ok", "qp-no");
     if (!(S.view === "in" && S.state && S.state.game === "onepct")) { document.body.classList.remove("op-good", "op-bad"); if (window.OnePctPhone) OnePctPhone.off(); }
     if (!(S.view === "in" && S.state && S.state.game === "tenlights") && window.TenLightsPhone) TenLightsPhone.off();
+    if (!(S.view === "in" && S.state && S.state.game === "blast") && window.BlastPhone && BlastPhone.active) BlastPhone.off(blastCtx());
     if (S.view === "form") {
       const ch = S.code.padEnd(4).split("");
       app.innerHTML = `${brand}<h1>Jump in</h1>
@@ -227,6 +231,8 @@ document.addEventListener("DOMContentLoaded", () => {
       renderSkunk(app);
     } else if (S.view === "in" && S.state && S.state.game === "onepct" && window.OnePctPhone) {
       OnePctPhone.render(app, {S, Live, esc, render, top: quizTop});
+    } else if (S.view === "in" && S.state && S.state.game === "blast" && window.BlastPhone) {
+      BlastPhone.render(app, blastCtx());
     } else if (S.view === "in" && S.state && S.state.game === "tenlights" && window.TenLightsPhone) {
       TenLightsPhone.render(app, {S, Live, esc, render});
     } else if (S.view === "in" && S.state && S.state.game === "quiz" && window.QuizPhone) {

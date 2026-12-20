@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Monkey Blast · game-night screens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2A1810;--sun:#FFC83D;--red:#F2373F;--cream:#FFF4DC;--page:#120D1C;--p1:#4A2A5E;--p2:#1B1E45;--line:rgba(255,244,220,.14)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--cream);font:700 16px/1.5 Nunito,system-ui,sans-serif;transition:background .4s}
+.wrap{max-width:1560px;margin:0 auto;padding:34px 28px 90px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:18px 30px}
+h1{font-family:'Lilita One',sans-serif;font-weight:400;font-size:clamp(34px,4.4vw,54px);margin:0;color:#fff;line-height:1}
+h1 b{color:var(--red);font-weight:400}
+h1 small{display:block;font:800 16px Nunito,sans-serif;color:var(--sun);margin-bottom:8px}
+.looks{display:flex;gap:6px;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:999px;padding:5px}
+.looks button{all:unset;cursor:pointer;padding:8px 16px;border-radius:999px;font:800 14px Nunito,sans-serif;color:rgba(255,244,220,.75);display:flex;gap:8px;align-items:center}
+.looks button i{width:14px;height:14px;border-radius:50%;display:block;border:2px solid rgba(255,255,255,.5)}
+.looks button[aria-pressed=true]{background:var(--cream);color:var(--ink)}
+.looks button:focus-visible,.chapters button:focus-visible,.tabs button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.lede{max-width:62em;opacity:.85;margin:16px 0 36px}
+.shot{margin:0 0 70px}
+.shot h2{font-family:'Lilita One',sans-serif;font-weight:400;font-size:30px;color:#fff;margin:0 0 4px;display:flex;gap:14px;align-items:baseline}
+.shot h2 em{font-style:normal;color:var(--sun);font-size:20px}
+.shot h2 span{font:800 15px Nunito,sans-serif;color:var(--cream);opacity:.6}
+.shot p.why{margin:0 0 16px;max-width:64em;opacity:.85}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:26px;align-items:start}
+.board{border-radius:20px;overflow:hidden;background:#000;aspect-ratio:16/9;box-shadow:0 0 0 4px var(--ink),0 24px 60px rgba(0,0,0,.45)}
+.board canvas{display:block;width:100%;height:100%}
+.chapters{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.chapters button{all:unset;cursor:pointer;padding:6px 13px;border-radius:999px;border:1px solid var(--line);font:800 13px Nunito,sans-serif;color:rgba(255,244,220,.7)}
+.chapters button[aria-current=true]{background:var(--sun);border-color:var(--sun);color:var(--ink)}
+.tabs{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{all:unset;cursor:pointer;padding:8px 16px;border-radius:12px;border:2px solid var(--line);font:800 14px Nunito,sans-serif}
+.tabs button[aria-pressed=true]{background:var(--sun);color:var(--ink);border-color:var(--sun)}
+.phone{width:270px;margin:0 auto;aspect-ratio:9/19.5;border:9px solid #0D0A08;border-radius:40px;position:relative;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.08);
+  background:radial-gradient(120% 70% at 50% 0%,var(--p1),var(--p2) 70%)}
+.phone::before{content:"";position:absolute;top:7px;left:50%;width:76px;height:20px;margin-left:-38px;border-radius:12px;background:#0D0A08;z-index:3}
+.phone.land{width:300px;aspect-ratio:19.5/9;border-radius:30px}
+.phone.land::before{top:50%;left:6px;width:18px;height:60px;margin:-30px 0 0}
+.phone .in,.phone .ctrl{position:absolute;inset:0}
+.phone .in{padding:38px 16px 18px;flex-direction:column;gap:10px;font-size:13px}
+.phone [data-s]{display:none}.phone .in[data-s].on{display:flex}.phone .ctrl[data-s].on{display:grid}
+.cap{font-size:13px;opacity:.65;margin-top:10px;text-align:center}
+.ph-top{display:flex;justify-content:space-between;align-items:center}
+.mark{font-family:'Lilita One',sans-serif;font-size:15px;line-height:.9;color:#fff}.mark b{color:var(--red);font-weight:400;display:block}
+.h{font-family:'Lilita One',sans-serif;font-size:24px;line-height:1.05;color:#fff}
+.sub{opacity:.7;font-size:12px}
+.btn{border:3px solid var(--ink);background:var(--red);color:#fff;border-radius:14px;padding:9px;text-align:center;font-family:'Lilita One',sans-serif;font-size:20px;box-shadow:0 5px 0 var(--ink);margin-bottom:5px}
+.btn.y{background:var(--sun);color:var(--ink)}
+.btn.q{background:transparent;color:var(--cream);border:2px solid var(--line);box-shadow:none;font:800 14px Nunito,sans-serif;margin:0}
+.hero{display:block;width:100%;aspect-ratio:1.25;border-radius:18px;background:radial-gradient(60% 60% at 50% 60%,rgba(255,255,255,.12),rgba(255,255,255,0))}
+.strip{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.strip div{aspect-ratio:1;border-radius:50%;background:rgba(0,0,0,.28);box-shadow:0 0 0 2px var(--line);overflow:hidden}
+.strip div.on{box-shadow:0 0 0 3px var(--sun)}.strip div.taken{opacity:.32}
+.strip canvas{width:100%;height:100%;display:block}
+.chips{display:flex;gap:8px;justify-content:center}
+.chips i{width:24px;height:24px;border-radius:50%;border:3px solid var(--ink);display:block}
+.chips i.on{box-shadow:0 0 0 3px #fff}.chips i.taken{opacity:.22}
+.ctrl{grid-template-columns:1fr 1fr;align-items:center;padding:12px 18px 12px 30px}
+.pad{justify-self:center;width:98px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(0,0,0,.15),rgba(0,0,0,.4));box-shadow:0 0 0 3px var(--ink),inset 0 0 0 10px rgba(255,255,255,.04);position:relative}
+.pad::after{content:"";position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px var(--ink),inset 0 -4px 0 rgba(0,0,0,.2)}
+.bt{justify-self:center;display:grid;grid-template-columns:auto auto;gap:8px;justify-items:center;align-items:end}
+.bt i{display:grid;place-items:center;border-radius:50%;font:400 10px 'Lilita One',sans-serif;color:#fff;font-style:normal;box-shadow:0 0 0 3px var(--ink),inset 0 -4px 0 rgba(0,0,0,.25)}
+.bt .b{grid-column:1/3;width:70px;height:70px;background:#323A5C;font-size:15px}
+.bt .d{width:38px;height:38px;background:#3B3F4C;color:rgba(255,255,255,.45)}.bt .d.live{background:#EE4A7B;color:#fff}
+.bt .s{width:38px;height:38px;background:#3B3F4C;color:rgba(255,255,255,.45)}.bt .s.full{background:#FF7A1C;color:#fff;box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--sun)}
+.glow{animation:glow 1.1s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:0 0 0 3px var(--ink),0 0 0 7px var(--sun),0 0 22px var(--sun)}}
+.big{font-family:'Lilita One',sans-serif;font-size:32px;line-height:1.05;text-align:center;color:var(--sun)}
+.stat{display:flex;justify-content:space-between;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:7px 12px}
+.stat b{font-family:'Lilita One',sans-serif;font-weight:400;font-size:16px}
+.ring{width:104px;height:104px;margin:4px auto;border-radius:50%;display:grid;place-items:center;font:400 50px 'Lilita One',sans-serif;color:#fff;background:conic-gradient(var(--sun) var(--a,70%),rgba(255,255,255,.1) 0);position:relative}
+.ring::after{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--p2)}
+.ring span{position:relative;z-index:1}
+.medal{width:88px;height:88px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font:400 42px 'Lilita One',sans-serif;color:var(--ink);background:radial-gradient(circle at 35% 30%,#F4F6FA,#AEB7C6);box-shadow:0 0 0 4px var(--ink),inset 0 -6px 0 rgba(0,0,0,.15)}
+.youin{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
+@media(max-width:960px){.pair{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.glow{animation:none;box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--sun)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><small>Game-night screens, version 3</small>MONKEY <b>BLAST</b></h1>
+    <div class="looks" role="group" aria-label="Colour look">
+      <button data-look="dusk" aria-pressed="true"><i style="background:linear-gradient(#4A2A5E,#D9785A)"></i>Dusk</button>
+      <button data-look="midnight" aria-pressed="false"><i style="background:linear-gradient(#152A55,#3B6CA8)"></i>Midnight</button>
+      <button data-look="jungle" aria-pressed="false"><i style="background:linear-gradient(#11483A,#3E9A77)"></i>Jungle</button>
+    </div>
+  </header>
+  <p class="lede">The whole game now lives in one place: a clearing in the jungle with Gizmo's treehouse workshop, a stage where the monkeys line up, and the Arena-o-Matic, the machine Gizmo built to pick the arena. The camera moves between them as the night goes on. Watch the whole night first, then each screen on its own below.</p>
+
+  <section class="shot"><h2><em>▶</em>The whole night <span>about a minute, start to finish</span></h2>
+    <p class="why">Every screen in order, as the room would see it, with Sam's phone alongside. Click a step to jump to it.</p>
+    <div class="pair"><div><div class="board"><canvas id="cFlow"></canvas></div><div class="chapters" id="chapters"></div></div>
+      <div><div class="phone" id="flowPhone">
+        <div class="in" data-s="in"><div class="ph-top"><div class="mark">MONKEY<b>BLAST</b></div></div><div class="youin"><canvas class="hero" data-hero="bolt" width="400" height="320"></canvas><div class="h">You're in, Sam</div><div class="sub">Watch the big screen</div></div></div>
+        <div class="in" data-s="pick"><div class="ph-top"><div class="mark">MONKEY<b>BLAST</b></div></div><canvas class="hero" data-hero="bolt" width="400" height="320"></canvas><div style="text-align:center"><div class="h">Bolt</div><div class="sub">The speedster</div></div><div class="strip" data-strip="bolt"></div><div class="btn y" style="margin-top:auto">I'm ready</div></div>
+        <div class="ctrl" data-s="pad"><div class="pad" data-k="0"></div><div class="bt"><i class="d" data-k="2">Boom!</i><i class="s" data-k="3">Special</i><i class="b" data-k="1">Bomb</i></div></div>
+        <div class="in" data-s="next"><div class="ph-top"><div class="mark">MONKEY<b>BLAST</b></div></div><div class="youin"><div class="sub">Next arena</div><div class="big" style="color:#fff" data-arena-name>Spinning…</div><div class="ring" data-ring><span data-count>3</span></div><div class="sub">Buzzes on 3, 2, 1 and Go</div></div></div>
+        <div class="ctrl" data-s="play"><div class="pad"></div><div class="bt"><i class="d live">Boom!</i><i class="s full glow">Special</i><i class="b">Bomb</i></div></div>
+        <div class="in" data-s="result"><div class="ph-top"><div class="mark">MONKEY<b>BLAST</b></div></div><div class="medal" style="margin-top:14px">2</div><div class="big">Second place!</div><div class="stat"><span>Knockouts</span><b>2</b></div><div class="stat"><span>Crates smashed</span><b>14</b></div><div class="btn" style="margin-top:auto">Play again</div><div class="btn q">Change monkey</div></div>
+      </div><div class="cap" id="flowCap">Sam's phone</div></div></div></section>
+
+  <section class="shot"><h2><em>1</em>Title <span>Gizmo's workshop</span></h2>
+    <p class="why">No join code here: people join through Pip as usual. Gizmo is out front of the workshop with a bomb on the bench, and the chalkboard by the crates fills in with tonight's players as they arrive.</p>
+    <div class="pair"><div class="board"><canvas id="cTitle"></canvas></div>
+      <div><div class="phone"><div class="in on" data-s="in"><div class="ph-top"><div class="mark">MONKEY<b>BLAST</b></div></div><div class="youin"><canvas class="hero" data-hero="bolt" width="400" height="320"></canvas><div class="h">You're in, Sam</div><div class="sub">Watch the big screen</div></div></div></div><div class="cap">Phone: joined through Pip</div></div></div></section>
+
+  <section class="shot"><h2><em>2</em>Lobby <span>the stage</span></h2>
+    <p class="why">The sign over the stage asks who's playing. A spotlight comes on as each person picks a monkey, and their name goes on a brass plate on the front of the stage. The host's controls sit on a plank along the bottom. The join code is tucked behind the small tab on the right edge for anyone late: click it to open it.</p>
+    <div class="pair"><div class="board"><canvas id="cLobby" style="cursor:pointer"></canvas></div>
+      <div><div class="phone"><div class="in on" data-s="pick"><div class="ph-top"><div class="mark">MONKEY<b>BLAST</b></div></div><canvas class="hero" data-hero="mango" width="400" height="320"></canvas><div style="text-align:center"><div class="h">Mango</div><div class="sub">Demolition</div></div><div class="strip" data-strip="mango"></div><div class="chips"><i style="background:#F2373F" class="taken"></i><i style="background:#2F7BF5" class="taken"></i><i style="background:#25B85A" class="on"></i><i style="background:#F7B917" class="taken"></i><i style="background:#9145EA"></i><i style="background:#FF7A1C"></i></div><div class="btn y" style="margin-top:auto">I'm ready</div></div></div><div class="cap">Leo's phone: pick and ready up</div></div></div></section>
+
+  <section class="shot"><h2><em>3</em>How to play <span>Gizmo's blueprint</span></h2>
+    <p class="why">Gizmo talks everyone through the four buttons on a blueprint pinned up in the yard. Each card plays the move out in a real arena, and the matching button glows on every phone. It's shown once a night, and any button skips it.</p>
+    <div class="pair"><div class="board"><canvas id="cHow"></canvas></div>
+      <div><div class="phone land" id="howPhone"><div class="ctrl on" data-s="pad"><div class="pad" data-k="0"></div><div class="bt"><i class="d" data-k="2">Boom!</i><i class="s" data-k="3">Special</i><i class="b" data-k="1">Bomb</i></div></div></div><div class="cap">Phone: the matching button glows</div></div></div></section>
+
+  <section class="shot"><h2><em>4</em>Arena spin and intro <span>the Arena-o-Matic</span></h2>
+    <p class="why">Gizmo pulls the lever, the reel spins behind the glass and lands, and the name flips up underneath. The camera dives into the window and we're in the arena, with its hazards explained in two lines before the countdown. The reel has the three arenas drawn so far.</p>
+    <div class="pair"><div class="board"><canvas id="cSpin"></canvas></div>
+      <div><div class="phone" id="spinPhone"><div class="in on" data-s="next"><div class="ph-top"><div class="mark">MONKEY<b>BLAST</b></div></div><div class="youin"><div class="sub">Next arena</div><div class="big" style="color:#fff" data-arena-name>Spinning…</div><div class="ring" data-ring><span data-count>3</span></div><div class="sub">Buzzes on 3, 2, 1 and Go</div></div></div></div><div class="cap">Phone: get ready</div></div></div></section>
+
+  <section class="shot"><h2><em>5</em>The round <span>live, computer monkeys only</span></h2>
+    <p class="why">The real game running. There are more crates now, so it takes longer to reach anyone. In this mock-up the belts, lasers and ice are looks only; making them work is the next build.</p>
+    <div class="tabs" role="group" aria-label="Arena"><button data-arena="lab" aria-pressed="true">Gizmo's Lab</button><button data-arena="frost" aria-pressed="false">Frostbite Peaks</button><button data-arena="temple" aria-pressed="false">Temple Trouble</button></div>
+    <div class="pair"><div class="board"><canvas id="game"></canvas></div>
+      <div><div class="phone land"><div class="ctrl on" data-s="play"><div class="pad"></div><div class="bt"><i class="d live">Boom!</i><i class="s full glow">Special</i><i class="b">Bomb</i></div></div></div><div class="cap">Phone: remote picked up, special charged</div></div></div></section>
+
+  <section class="shot"><h2><em>6</em>Round result <span>back on the stage</span></h2>
+    <p class="why">The sign names the winner, who does their victory move on the top step. The awards hang down the left of the stage and the night's wins are chalked up on the right. A fuse burns along the bottom, and when it reaches the bomb the next round starts in a new random arena.</p>
+    <div class="pair"><div class="board"><canvas id="cPod"></canvas></div>
+      <div><div class="phone"><div class="in on" data-s="result"><div class="ph-top"><div class="mark">MONKEY<b>BLAST</b></div></div><div class="medal" style="margin-top:14px">2</div><div class="big">Second place!</div><div class="stat"><span>Knockouts</span><b>2</b></div><div class="stat"><span>Crates smashed</span><b>14</b></div><div class="stat"><span>Wins tonight</span><b>3</b></div><div class="btn" style="margin-top:auto">Play again</div><div class="btn q">Change monkey</div></div></div><div class="cap">Sam's phone: the result</div></div></div></section>
+</div>
+<script src="monkey.js?v=1"></script>
+<script src="engine.js?v=3"></script>
+<script src="game.js?v=5"></script>
+<script src="world.js?v=1"></script>
+<script>
+(() => {
+"use strict";
+const {make, Rig, render, TEAMS, ORDER, SPECIES} = MB, OL = "#2A1810", SUN = "#FFC83D", RED = "#F2373F";
+const W = 1280, H = 720, Q = 1.5, GY = World.GY;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const PAGE = {dusk: ["#120D1C", "#4A2A5E", "#1B1E45"], midnight: ["#070C18", "#1D3A6B", "#0A1226"], jungle: ["#0B2A22", "#24624F", "#0B2A22"]};
+function setLook(k) {
+  World.setLook(k); const s = document.documentElement.style; s.setProperty("--page", PAGE[k][0]); s.setProperty("--p1", PAGE[k][1]); s.setProperty("--p2", PAGE[k][2]);
+  document.querySelectorAll(".looks button").forEach(b => b.setAttribute("aria-pressed", b.dataset.look === k));
+}
+document.querySelectorAll(".looks button").forEach(b => b.onclick = () => setLook(b.dataset.look));
+
+/* ---------- helpers ---------- */
+const rr = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect(x, y, w, h, r); };
+const clamp = u => Math.max(0, Math.min(1, u)), lerp = (a, b, u) => a + (b - a) * u, ease = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+const hsh = (i, j) => { let h = (i * 374761393 + j * 668265263) ^ 0x5bd1e995; h = (h ^ (h >>> 13)) * 1274126177; return (h ^ (h >>> 16)) >>> 0; };
+function word(c, txt, x, y, size, fill, ow, align = "left") {
+  c.font = `${size}px "Lilita One"`; c.textAlign = align; c.textBaseline = "alphabetic"; c.lineJoin = "round"; c.miterLimit = 2;
+  c.lineWidth = ow; c.strokeStyle = OL; c.fillStyle = OL; c.strokeText(txt, x, y + size * .08); c.fillText(txt, x, y + size * .08); c.strokeText(txt, x, y); c.fillStyle = fill; c.fillText(txt, x, y);
+}
+function text(c, s, x, y, size, col, align = "left", weight = 800) { c.font = `${weight} ${size}px Nunito,sans-serif`; c.textAlign = align; c.textBaseline = "alphabetic"; c.fillStyle = col; c.fillText(s, x, y); }
+function logo(c, x, y, k) { word(c, "MONKEY", x, y, 96 * k, "#fff", 18 * k); word(c, "BLAST", x - 3 * k, y + 112 * k, 140 * k, RED, 22 * k); }
+/* a wooden board: the house style for anything that hangs in the world */
+function board(c, x, y, w, h, r = 10) {
+  rr(c, x, y + 5, w, h, r); c.fillStyle = "rgba(0,0,0,.35)"; c.fill();
+  rr(c, x, y, w, h, r); c.fillStyle = World.tone("#8A5A33"); c.fill();
+  c.save(); c.clip(); c.strokeStyle = World.tone("#5E3B20"); c.lineWidth = 2.5; for (let py = y + 26; py < y + h; py += 26) { c.beginPath(); c.moveTo(x, py); c.lineTo(x + w, py); c.stroke(); }
+  c.fillStyle = "rgba(255,255,255,.07)"; c.fillRect(x, y, w, 5); c.restore();
+  rr(c, x, y, w, h, r); c.lineWidth = 3.5; c.strokeStyle = OL; c.stroke();
+  c.fillStyle = World.tone("#3A2416"); for (const [a, b] of [[x + 10, y + 10], [x + w - 10, y + 10], [x + 10, y + h - 10], [x + w - 10, y + h - 10]]) { c.beginPath(); c.arc(a, b, 2.8, 0, 7); c.fill(); }
+}
+/* a brass plate, for names and labels fixed to things */
+function plate(c, x, y, w, h) {
+  const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, "#F0C46A"); g.addColorStop(1, "#B98632");
+  rr(c, x, y, w, h, 8); c.fillStyle = g; c.fill(); c.lineWidth = 3; c.strokeStyle = OL; c.stroke();
+  rr(c, x + 4, y + 4, w - 8, h - 8, 5); c.lineWidth = 1.5; c.strokeStyle = "rgba(42,24,16,.35)"; c.stroke();
+  c.fillStyle = "rgba(42,24,16,.55)"; for (const a of [x + 9, x + w - 9]) { c.beginPath(); c.arc(a, y + h / 2, 2.4, 0, 7); c.fill(); }
+}
+function chalk(c, s, x, y, size, align = "left", a = .92) { c.font = `800 ${size}px Nunito,sans-serif`; c.textAlign = align; c.fillStyle = `rgba(244,241,232,${a})`; c.fillText(s, x, y); }
+function chalkboard(c, x, y, w, h) { rr(c, x, y, w, h, 8); c.fillStyle = World.tone("#7E5330"); c.fill(); c.lineWidth = 3.5; c.strokeStyle = OL; c.stroke(); rr(c, x + 9, y + 9, w - 18, h - 18, 4); c.fillStyle = "#2D3A33"; c.fill(); c.lineWidth = 2; c.stroke();
+  c.fillStyle = "rgba(255,255,255,.04)"; for (let i = 0; i < 5; i++) { c.beginPath(); c.ellipse(x + w * (.2 + i * .15), y + h * (.3 + (i % 2) * .35), 40, 14, -.3, 0, 7); c.fill(); } }
+function fakeQR(c, x, y, s) {
+  c.fillStyle = "#FFF8EA"; rr(c, x - s * .07, y - s * .07, s * 1.14, s * 1.14, s * .08); c.fill(); const n = 25, u = s / n;
+  c.fillStyle = OL; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const fin = (a, b) => i >= a && i < a + 7 && j >= b && j < b + 7; let on;
+    if (fin(0, 0) || fin(n - 7, 0) || fin(0, n - 7)) { const li = i < 7 ? i : i - (n - 7), lj = j < 7 ? j : j - (n - 7); on = li === 0 || li === 6 || lj === 0 || lj === 6 || (li >= 2 && li <= 4 && lj >= 2 && lj <= 4); }
+    else on = ((i * 7919 + j * 104729 + i * j * 31) % 7) < 3;
+    if (on) c.fillRect(x + i * u, y + j * u, u + .5, u + .5); }
+}
+const rig = (id, team, o = {}) => { const r = new Rig(make(id, TEAMS[team][1]), o); r.t = Math.random() * 3; return r; };
+function portrait(c, r, x, y, R, col) { c.save(); c.beginPath(); c.arc(x, y, R, 0, 7); c.fillStyle = col; c.fill(); c.clip(); const s = R / 24 * .33; render(c, r, x, y + 150 * s, s); c.restore(); c.beginPath(); c.arc(x, y, R, 0, 7); c.lineWidth = 3; c.strokeStyle = OL; c.stroke(); }
+function spotCone(c, x, top, y, w, a) {
+  c.save(); c.globalCompositeOperation = "lighter";
+  const g = c.createLinearGradient(0, top, 0, y); g.addColorStop(0, `rgba(255,236,200,${a})`); g.addColorStop(1, `rgba(255,236,200,${a * .3})`); c.fillStyle = g;
+  c.beginPath(); c.moveTo(x - 18, top); c.lineTo(x + 18, top); c.lineTo(x + w, y); c.lineTo(x - w, y); c.closePath(); c.fill();
+  const p = c.createRadialGradient(x, y, 4, x, y, w * 1.2); p.addColorStop(0, `rgba(255,236,200,${a * 1.4})`); p.addColorStop(1, "rgba(255,236,200,0)"); c.fillStyle = p; c.beginPath(); c.ellipse(x, y, w * 1.2, w * .28, 0, 0, 7); c.fill(); c.restore();
+}
+
+/* ================= SCREENS =================
+   Each has a camera, world(k) for what the sets show, and draw(c, t, dt, k, a) for what sits on top:
+   k is the time since the screen began, a how far its overlay has faded in. */
+
+/* ---------- 1. title: the workshop ---------- */
+const hero = rig("gizmo", 0, {fid: true, turn: .1}); hero.view = "front";
+const TONIGHT = [["Sam", 1.2], ["Ava", 2.4], ["Leo", 3.6], ["Yuki, computer", 4.8]];
+const sTitle = {cam: {x: 640, y: 360, z: 1},
+  world: k => ({front: c => {
+    const bx = 1110, by = 456; c.fillStyle = "rgba(0,0,0,.35)"; c.beginPath(); c.ellipse(bx + 86, GY + 4, 116, 9, 0, 0, 7); c.fill();
+    c.strokeStyle = OL; c.lineWidth = 9; c.lineCap = "round"; c.beginPath(); c.moveTo(bx + 14, by); c.lineTo(bx - 4, GY); c.moveTo(bx + 158, by); c.lineTo(bx + 176, GY); c.stroke(); c.strokeStyle = World.tone("#7E5330"); c.lineWidth = 5; c.stroke();
+    chalkboard(c, bx, by - 134, 172, 152);
+    chalk(c, "Tonight", bx + 86, by - 96, 22, "center"); c.strokeStyle = "rgba(244,241,232,.6)"; c.lineWidth = 2; c.beginPath(); c.moveTo(bx + 40, by - 88); c.lineTo(bx + 132, by - 90); c.stroke();
+    TONIGHT.forEach(([n, at], i) => { if (k % 9 < at) return; chalk(c, n, bx + 24, by - 62 + i * 22, 15); });
+    hero.update(1 / 60); render(c, hero, 520, GY + 4, .96);
+  }}),
+  draw(c, t, dt, k, a) { c.save(); c.globalAlpha = a; logo(c, 64, 118, .95); c.restore(); }};
+
+/* ---------- 2. lobby: the stage ---------- */
+const SEAT = [["Sam", "bolt", 0, 1], ["Ava", "pixel", 1, 1], ["Leo", "mango", 2, 0], ["Yuki", "yuki", 3, 1, 1], null, null].map(s => s && ({n: s[0], m: s[1], tm: s[2], rd: s[3], cpu: s[4], r: rig(s[1], s[2], {fid: true, turn: .12})}));
+const seatOn = (i, k, flow) => !!SEAT[i] && (!flow || k > .6 + i);
+let joinOpen = 0, joinTarget = 0;
+function lobbyFront(c, k, flow) {
+  SEAT.forEach((p, i) => { if (seatOn(i, k, flow)) spotCone(c, World.SEATX(i), 236, 512, 92, .13 + .02 * Math.sin(k * 2 + i)); });
+  SEAT.forEach((p, i) => {
+    const x = World.SEATX(i), on = seatOn(i, k, flow);
+    c.fillStyle = "rgba(0,0,0,.35)"; c.beginPath(); c.ellipse(x, 538, 80, 9, 0, 0, 7); c.fill();
+    rr(c, x - 74, 512, 148, 22, [0, 0, 16, 16]); c.fillStyle = World.tone("#4A4256"); c.fill(); c.lineWidth = 3; c.strokeStyle = OL; c.stroke();
+    c.beginPath(); c.ellipse(x, 512, 74, 15, 0, 0, 7); c.fillStyle = World.tone("#6A6078"); c.fill(); c.stroke();
+    c.save(); c.beginPath(); c.ellipse(x, 512, 58, 10, 0, 0, 7); if (on) { c.strokeStyle = TEAMS[p.tm][1]; c.lineWidth = 5; c.shadowColor = TEAMS[p.tm][1]; c.shadowBlur = 14; } else { c.setLineDash([6, 6]); c.strokeStyle = "rgba(255,244,220,.22)"; c.lineWidth = 2; } c.stroke(); c.restore();
+    plate(c, x - 78, 560, 156, 36);
+    if (on) { c.font = '19px "Lilita One"'; c.textAlign = "center"; c.fillStyle = "#3A2416"; c.fillText(p.cpu ? p.n + " (CPU)" : p.n, x - 6, 584);
+      const ready = p.rd && (!flow || k > 1.4 + i); c.beginPath(); c.arc(x + 58, 578, 7, 0, 7); c.fillStyle = ready ? "#3BE07A" : "#5A3A2A"; c.fill(); c.lineWidth = 2; c.strokeStyle = OL; c.stroke();
+      if (ready) { c.save(); c.globalCompositeOperation = "lighter"; const g = c.createRadialGradient(x + 58, 578, 1, x + 58, 578, 18); g.addColorStop(0, "rgba(80,255,140,.6)"); g.addColorStop(1, "rgba(80,255,140,0)"); c.fillStyle = g; c.fillRect(x + 40, 560, 36, 36); c.restore(); } }
+    else { c.font = "800 14px Nunito,sans-serif"; c.textAlign = "center"; c.fillStyle = "rgba(58,36,22,.6)"; c.fillText("Free spot", x, 583); }
+    if (on) { const drop = flow ? clamp((k - .6 - i) / .35) : 1; p.r.update(1 / 60); c.save(); c.globalAlpha = drop; render(c, p.r, x, 516 - (1 - drop) * 60, .5); c.restore(); }
+  });
+}
+const sLobby = {cam: {x: 1920, y: 360, z: 1},
+  world: (k, flow) => ({sign: "WHO'S PLAYING?", lit: SEAT.map((p, i) => seatOn(i, k, flow)), beat: true, front: c => lobbyFront(c, k, flow)}),
+  draw(c, t, dt, k, a, flow) {
+    c.save(); c.globalAlpha = a;
+    board(c, 40, 632, 1200, 70, 12);
+    let x = 66; c.font = '22px "Lilita One"';
+    for (const [s, v] of [["Computer monkeys", "1"], ["Level", "Medium"], ["Arena", "Random"]]) { text(c, s, x, 675, 16, "rgba(255,244,220,.75)", "left", 800); const w = c.measureText(s).width; word(c, v, x + w + 9, 677, 22, "#FFF4DC", 5); c.font = '22px "Lilita One"'; x += w + 9 + c.measureText(v).width + 40; c.font = "800 16px Nunito,sans-serif"; }
+    const ready = flow ? SEAT.filter((p, i) => p && p.rd && k > 1.4 + i).length : 3;
+    text(c, `${ready} of 4 ready`, 970, 675, 17, "rgba(255,244,220,.85)", "right", 800);
+    const press = flow && k > 6.6 && k < 7 ? 4 : 0;
+    c.fillStyle = OL; rr(c, 996, 646, 208, 36, 18); c.fill(); rr(c, 996, 640 + press, 208, 32, 16); c.fillStyle = "#A51F25"; c.fill(); c.lineWidth = 3; c.strokeStyle = OL; c.stroke();
+    rr(c, 996, 636 + press, 208, 30, 15); c.fillStyle = RED; c.fill(); c.stroke(); c.fillStyle = "rgba(255,255,255,.25)"; rr(c, 1010, 640 + press, 180, 7, 4); c.fill();
+    c.font = '24px "Lilita One"'; c.textAlign = "center"; c.fillStyle = "#fff"; c.fillText("Start", 1100, 660 + press);
+    if (!flow) { joinOpen += (joinTarget - joinOpen) * .18; const o = joinOpen, px = 1280 - 34 - o * 300;
+      if (o > .02) { board(c, px + 34, 214, 300, 230, 12); fakeQR(c, px + 60, 242, 112); text(c, "Late?", px + 190, 266, 21, "#FFF4DC", "left", 900); text(c, "Open Pip and", px + 190, 292, 15, "rgba(255,244,220,.85)", "left", 700); text(c, "type the code", px + 190, 312, 15, "rgba(255,244,220,.85)", "left", 700); word(c, "KPWX", px + 58, 414, 50, SUN, 8); }
+      c.save(); rr(c, px, 280, 40, 92, [12, 0, 0, 12]); c.fillStyle = "#C8963E"; c.fill(); c.lineWidth = 3; c.strokeStyle = OL; c.stroke();
+      c.translate(px + 20, 326); c.fillStyle = OL; c.beginPath(); if (o < .5) { c.moveTo(4, -32); c.lineTo(-5, -26); c.lineTo(4, -20); } else { c.moveTo(-4, -32); c.lineTo(5, -26); c.lineTo(-4, -20); } c.fill();
+      c.rotate(-Math.PI / 2); c.font = "900 13px Nunito,sans-serif"; c.textAlign = "center"; c.fillText("JOIN", -6, 5); c.restore(); }
+    c.restore();
+  }};
+
+/* ---------- 3. how to play: Gizmo's blueprint ---------- */
+const CX0 = 5, CY0 = 4;
+function baseMap() { const m = []; for (let y = 0; y < 11; y++) { const r = []; for (let x = 0; x < 17; x++) r.push(x === 0 || y === 0 || x === 16 || y === 10 || (x % 2 === 0 && y % 2 === 0) ? 1 : 0); m.push(r); } return m; }
+function along(path, d) { for (let i = 0; i < path.length - 1; i++) { const [ax, ay] = path[i], [bx, by] = path[i + 1], len = Math.abs(bx - ax) + Math.abs(by - ay); if (d <= len) { const u = d / len; return {x: lerp(ax, bx, u), y: lerp(ay, by, u), dx: Math.sign(bx - ax), dy: Math.sign(by - ay)}; } d -= len; } const [x, y] = path[path.length - 1]; return {x, y, dx: 0, dy: 0}; }
+function face(r, dx, dy) { if (dy > 0) r.view = "front"; else if (dy < 0) r.view = "back"; else if (dx) { r.view = "side"; r.face = dx < 0 ? -1 : 1; } }
+function bombDraw(c, P, x, y, team, ring, remote, t) {
+  const cx = P.OX + (x + .5) * P.T, cy = P.OY + (y + .5) * P.T;
+  if (ring) { c.beginPath(); c.arc(cx, cy, P.T * .62 + 4 * Math.sin(t * 12), 0, 7); c.lineWidth = 4; c.strokeStyle = "rgba(255,70,60,.85)"; c.stroke(); }
+  c.beginPath(); c.ellipse(cx, cy + 15, 17, 5.5, 0, 0, 7); c.fillStyle = "rgba(0,0,0,.3)"; c.fill(); c.beginPath(); c.ellipse(cx, cy + 15, 15, 4.5, 0, 0, 7); c.lineWidth = 2.5; c.strokeStyle = TEAMS[team][1]; c.stroke();
+  MB.drawBomb(c, cx, cy, P.T / 80 * (ring ? 1.15 : 1), !remote);
+  if (remote) { c.strokeStyle = OL; c.lineWidth = 2.5; c.beginPath(); c.moveTo(cx + 8, cy - 12); c.lineTo(cx + 15, cy - 26); c.stroke(); c.beginPath(); c.arc(cx + 15, cy - 27, 4.5, 0, 7); c.fillStyle = Math.sin(t * 10) > 0 ? "#EE4A7B" : "#7A2440"; c.fill(); c.lineWidth = 2; c.stroke(); }
+}
+function rigAt(c, P, r, x, y) { render(c, r, P.OX + (x + .5) * P.T, P.OY + (y + .5) * P.T + P.T * .32, P.T * 1.28 / 310); }
+function chunks(c, P, x, y, u, cols) { if (u <= 0 || u >= 1) return; const cx = P.OX + (x + .5) * P.T, cy = P.OY + (y + .5) * P.T;
+  for (let i = 0; i < 8; i++) { const a = -Math.PI / 2 + (i / 7 - .5) * 2.6, v = 150 + (i * 37) % 120, px = cx + Math.cos(a) * v * u, py = cy + Math.sin(a) * v * u + 350 * u * u, s = 6 + i % 3 * 3;
+    c.save(); c.globalAlpha = 1 - u; c.translate(px, py); c.rotate(u * 8 + i); c.fillStyle = cols[i % 3]; c.fillRect(-s / 2, -s / 2, s, s); c.lineWidth = 2; c.strokeStyle = OL; c.strokeRect(-s / 2, -s / 2, s, s); c.restore(); } }
+const CARDS = [
+  {h: "Move", s: "Drag the pad. Corners take care of themselves.", m: "bolt", team: 1, L: 4, path: [[5, 5], [9, 5], [9, 7], [5, 7], [5, 5]],
+   run(c, P, u, t, r) { const p = along(this.path, u * 12); face(r, p.dx, p.dy); if (r.anim !== "run") r.set("run");
+     return {under: () => { c.setLineDash([3, 9]); c.lineCap = "round"; c.strokeStyle = hexA(SUN, .85); c.lineWidth = 4; c.beginPath(); this.path.forEach(([x, y], i) => { const X = P.OX + (x + .5) * P.T, Y = P.OY + (y + .5) * P.T; i ? c.lineTo(X, Y) : c.moveTo(X, Y); }); c.stroke(); c.setLineDash([]); },
+       ents: [{y: p.y, f: () => rigAt(c, P, r, p.x, p.y)}]}; }},
+  {h: "Bomb", s: "Tap to drop one, then get clear before it goes.", m: "gizmo", team: 0, L: 4,
+   run(c, P, u, t, r) { const T = u * 4, ents = [], m = {crates: []}, boom = T >= 2.6 && T < 3.3, gone = T >= 2.6;
+     if (!gone) m.crates.push([5, 5], [7, 7]);
+     const path = [[7, 5], [9, 5], [9, 6]], d = clamp((T - .45) / 1.1) * 3, p = along(path, d);
+     if (T < .45) { face(r, 0, 1); if (T > .2 && r.anim !== "toss") r.set("toss"); } else if (d < 3) { face(r, p.dx, p.dy); if (r.anim !== "run") r.set("run"); } else { r.view = "side"; r.face = -1; if (r.anim !== "idle") r.set("idle"); }
+     if (T > .35 && T < 2.6) ents.push({y: 5, f: () => bombDraw(c, P, 7, 5, this.team, false, false, t)});
+     ents.push({y: p.y + .1, f: () => rigAt(c, P, r, p.x, p.y)});
+     return {ents, m, flame: boom ? [7, 5, {l: 2, r: 2, u: 1, d: 2}, Math.min(1, (3.3 - T) * 4) * Math.min(1, (T - 2.6) * 10)] : null, chunks: gone ? [[5, 5, (T - 2.6) / .9], [7, 7, (T - 2.6) / .9]] : []}; }},
+  {h: "Boom!", s: "Got the remote? Your bombs wait until you say.", m: "pixel", team: 2, L: 4,
+   run(c, P, u, t, r) { const T = u * 4, ents = [], m = {crates: []}, boom = T >= 1.9 && T < 2.6, gone = T >= 1.9;
+     if (!gone) m.crates.push([5, 5], [7, 7]);
+     face(r, -1, 0); if (T > 1.4 && T < 1.9) { if (r.anim !== "wave") r.set("wave"); } else if (r.anim !== "idle") r.set("idle");
+     if (!gone) ents.push({y: 5, f: () => bombDraw(c, P, 7, 5, this.team, false, true, t)});
+     ents.push({y: 6.1, f: () => rigAt(c, P, r, 9, 6)});
+     return {ents, m, signal: T > 1.4 && T < 1.95 ? (T - 1.4) / .55 : -1, flame: boom ? [7, 5, {l: 2, r: 1, u: 1, d: 2}, Math.min(1, (2.6 - T) * 4) * Math.min(1, (T - 1.9) * 10)] : null, chunks: gone ? [[5, 5, (T - 1.9) / .9], [7, 7, (T - 1.9) / .9]] : []}; }},
+  {h: "Special", s: "Smash crates to fill the ring. Every monkey's is different.", m: "mango", team: 3, L: 4.5,
+   run(c, P, u, t, r) { const T = u * 4.5, ents = [], m = {crates: []}, boom = T >= 3.2 && T < 4, gone = T >= 3.2;
+     if (!gone) m.crates.push([9, 5], [5, 7]);
+     const ch = clamp(T / 1.3), path = [[5, 5], [7, 5], [7, 6]], d = clamp((T - 1.7) / .9) * 3, p = along(path, d);
+     if (T < 1.3) { face(r, 0, 1); if (r.anim !== "idle") r.set("idle"); } else if (T < 1.7) { face(r, 0, 1); if (r.anim !== "victory") r.set("victory"); } else if (d < 3) { face(r, p.dx, p.dy); if (r.anim !== "run") r.set("run"); } else { r.view = "side"; r.face = -1; if (r.anim !== "idle") r.set("idle"); }
+     if (T >= 1.7 && !gone) ents.push({y: 5, f: () => bombDraw(c, P, 5, 5, this.team, true, false, t)});
+     ents.push({y: p.y + .1, f: () => { if (T < 1.7) { const X = P.OX + 5.5 * P.T, Y = P.OY + 5.5 * P.T + 22; c.beginPath(); c.ellipse(X, Y, 30, 10, 0, 0, 7); c.lineWidth = 5; c.strokeStyle = "rgba(0,0,0,.3)"; c.stroke();
+       c.beginPath(); c.ellipse(X, Y, 30, 10, 0, -Math.PI / 2, -Math.PI / 2 + ch * Math.PI * 2); c.strokeStyle = ch >= 1 ? SUN : "#FF7A1C"; c.stroke(); } rigAt(c, P, r, p.x, p.y); }});
+     return {ents, m, flame: boom ? [5, 5, {l: 5, r: 4, u: 1, d: 2}, Math.min(1, (4 - T) * 4) * Math.min(1, (T - 3.2) * 10) * 1.25] : null, shake: boom ? (4 - T) * 8 : 0, chunks: gone ? [[9, 5, (T - 3.2) / .9], [5, 7, (T - 3.2) / .9]] : []}; }},
+].map(k => ({...k, r: rig(k.m, k.team, {view: "front"})}));
+function vignette(c, cd, x, y, w, h, t, dt, sc) {
+  c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
+  BlastGame.paint(c, "lab", t, P => {
+    const out = cd.run(c, P, (t % cd.L) / cd.L, t, cd.r); cd.r.update(dt);
+    c.translate(x + w / 2, y); c.scale(sc, sc); c.translate(-(P.OX + (CX0 + 2.5) * P.T), -(P.OY + CY0 * P.T - 14));
+    if (out.shake) c.translate((Math.random() - .5) * out.shake, (Math.random() - .5) * out.shake);
+    P.floor(); if (out.under) out.under(); if (out.flame) P.flame(out.flame[0], out.flame[1], out.flame[2], out.flame[3]);
+    const m = baseMap(); if (out.m) for (const [cx, cy] of out.m.crates) m[cy][cx] = 2;
+    P.map(m, row => { for (const e of out.ents || []) if (Math.floor(e.y + .5) === row) e.f(); });
+    for (const chn of out.chunks || []) chunks(c, P, chn[0], chn[1], chn[2], P.chunkCols());
+    if (out.signal >= 0) { const X = P.OX + 9.5 * P.T, Y = P.OY + 6.5 * P.T - 60; for (let s = 0; s < 3; s++) { const u = (out.signal * 1.6 + s * .25) % 1; c.beginPath(); c.arc(X, Y, 10 + u * 40, Math.PI * .9, Math.PI * 1.35); c.lineWidth = 4; c.strokeStyle = `rgba(238,74,123,${1 - u})`; c.stroke(); } }
+  });
+  c.restore();
+}
+const teacher = rig("gizmo", 0, {view: "side"}); teacher.face = -1;
+const howCard = k => Math.floor(Math.max(0, k) / 2.5) % 4;
+const sHow = {cam: {x: 640, y: 360, z: 1},
+  world: k => ({front: c => {
+    const x = 96, y = 96, w = 1000, h = 470;
+    c.fillStyle = "rgba(0,0,0,.35)"; c.beginPath(); c.ellipse(x + w / 2, GY + 6, w * .5, 14, 0, 0, 7); c.fill();
+    c.strokeStyle = OL; c.lineWidth = 14; c.lineCap = "round"; c.beginPath(); c.moveTo(x + 120, y + h - 20); c.lineTo(x + 90, GY + 2); c.moveTo(x + w - 120, y + h - 20); c.lineTo(x + w - 90, GY + 2); c.stroke(); c.strokeStyle = World.tone("#7E5330"); c.lineWidth = 9; c.stroke();
+    rr(c, x - 12, y - 12, w + 24, h + 24, 10); c.fillStyle = World.tone("#7E5330"); c.fill(); c.lineWidth = 4; c.strokeStyle = OL; c.stroke();
+    c.fillStyle = "#2B5C9E"; c.fillRect(x, y, w, h); c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
+    c.strokeStyle = "rgba(255,255,255,.08)"; c.lineWidth = 1; c.beginPath(); for (let gx = x; gx < x + w; gx += 20) { c.moveTo(gx + .5, y); c.lineTo(gx + .5, y + h); } for (let gy = y; gy < y + h; gy += 20) { c.moveTo(x, gy + .5); c.lineTo(x + w, gy + .5); } c.stroke();
+    c.strokeStyle = "rgba(255,255,255,.2)"; c.lineWidth = 2; c.beginPath(); c.arc(x + w - 70, y + 56, 30, 0, 7); c.moveTo(x + w - 116, y + 56); c.lineTo(x + w - 24, y + 56); c.moveTo(x + w - 70, y + 12); c.lineTo(x + w - 70, y + 100); c.stroke(); c.restore();
+    c.lineWidth = 3; c.strokeStyle = OL; c.strokeRect(x, y, w, h);
+    c.font = '38px "Lilita One"'; c.textAlign = "left"; c.fillStyle = "#EAF2FF"; c.fillText("How to play", x + 30, y + 52);
+    c.font = "800 16px Nunito,sans-serif"; c.fillStyle = "rgba(234,242,255,.72)"; c.fillText("Drawn up by Gizmo. Watch your phone: the same button lights up.", x + 244, y + 50);
+    teacher.update(1 / 60); if ((k % 2.5) < .05 && teacher.anim !== "wave") teacher.set("wave"); render(c, teacher, 1182, GY + 4, .8);
+  }}),
+  draw(c, t, dt, k, a) {
+    const on = howCard(k);
+    CARDS.forEach((cd, i) => {
+      const cx = 126 + i * 244, cy = 178, cw = 224, lit = i === on, tilt = [-.02, .015, -.01, .02][i];
+      c.save(); c.globalAlpha = a; c.translate(cx + cw / 2, cy); c.rotate(tilt); c.translate(-cw / 2, 0);
+      c.fillStyle = "rgba(0,0,0,.35)"; c.fillRect(6, 8, cw, 296);
+      if (lit) { c.lineWidth = 5; c.strokeStyle = SUN; c.strokeRect(-7, -7, cw + 14, 310); }
+      c.fillStyle = lit ? "#FFF8E6" : "#E9DFCA"; c.fillRect(0, 0, cw, 296); c.lineWidth = 3; c.strokeStyle = OL; c.strokeRect(0, 0, cw, 296);
+      vignette(c, cd, 10, 10, cw - 20, 156, k, dt, .78); c.lineWidth = 2.5; c.strokeRect(10, 10, cw - 20, 156);
+      c.font = '30px "Lilita One"'; c.textAlign = "left"; c.fillStyle = lit ? "#D9302F" : "#3A2416"; c.fillText(cd.h, 14, 204);
+      const words = cd.s.split(" "); let line = "", ly = 232; c.font = "700 15px Nunito,sans-serif"; c.fillStyle = "#4A3426";
+      for (const wd of words) { if (c.measureText(line + wd).width > cw - 28) { c.fillText(line.trim(), 14, ly); line = ""; ly += 20; } line += wd + " "; } c.fillText(line.trim(), 14, ly);
+      c.beginPath(); c.arc(cw / 2, 0, 8, 0, 7); c.fillStyle = "#D9463E"; c.fill(); c.lineWidth = 2.5; c.strokeStyle = OL; c.stroke(); c.beginPath(); c.arc(cw / 2 - 2.5, -2.5, 2.5, 0, 7); c.fillStyle = "rgba(255,255,255,.6)"; c.fill();
+      c.restore();
+    });
+    c.save(); c.globalAlpha = a;
+    for (let i = 0; i < 4; i++) { const u = i < on ? 1 : i > on ? 0 : (k % 2.5) / 2.5; rr(c, 476 + i * 64, 540, 56, 6, 3); c.fillStyle = "rgba(234,242,255,.2)"; c.fill(); rr(c, 476 + i * 64, 540, 56 * u, 6, 3); c.fillStyle = "#EAF2FF"; c.fill(); }
+    c.restore();
+  }};
+
+/* ---------- 4. the Arena-o-Matic, then the intro ---------- */
+const SHOTS = {};
+function shot(key, seed) {
+  const cv = document.createElement("canvas"); cv.width = 840; cv.height = 524; const c = cv.getContext("2d"); const s = cv.width / 1000; c.scale(s, s); c.translate(-140, -96);
+  BlastGame.paint(c, key, 2.2, P => { P.backdrop(); P.floor(); const m = P.demoMap(seed); P.map(m); [[3, 1, "fire"], [11, 5, "speed"], [7, 9, "remote"]].forEach(([x, y, k]) => { if (!m[y][x]) P.badge(k, x, y); }); });
+  return cv;
+}
+const REEL = ["lab", "temple", "frost"];
+const operator = rig("gizmo", 0, {view: "side"}); operator.face = -1;
+let IMAP = null, cur = null;
+const SPIN = {spin: [.5, 3.4], zoom: [4.3, 5.3], end: 5.3};
+function spinState(k) {
+  const pull = k < .3 ? k / .3 : k < .9 ? 1 - (k - .3) / .6 : 0, u = clamp((k - SPIN.spin[0]) / (SPIN.spin[1] - SPIN.spin[0])), e = 1 - Math.pow(1 - u, 3.4);
+  return {pull, u, pos: e * (REEL.length * 5), landed: k > SPIN.spin[1] + .15, zoom: ease(clamp((k - SPIN.zoom[0]) / (SPIN.zoom[1] - SPIN.zoom[0])))};
+}
+function crateStack(c) { for (const [x, y] of [[3652, GY], [3722, GY], [3687, GY - 70]]) { rr(c, x, y - 70, 70, 70, 4); c.fillStyle = World.tone("#C9945A"); c.fill(); c.lineWidth = 3; c.strokeStyle = OL; c.stroke(); c.beginPath(); c.moveTo(x + 6, y - 64); c.lineTo(x + 64, y - 6); c.strokeStyle = World.tone("#7E5330"); c.stroke(); } }
+const sSpin = {cam: {x: 3200, y: 360, z: 1},
+  camAt(k) { const z = spinState(k).zoom, WN = World.WIN; return {x: lerp(3200, WN.x + WN.w / 2, z), y: lerp(360, WN.y + WN.h / 2, z), z: lerp(1, 1280 / WN.w * 1.02, z)}; },
+  world(k) { const st = spinState(k);
+    if (!SHOTS.lab) { SHOTS.lab = shot("lab", 3); SHOTS.temple = shot("temple", 5); SHOTS.frost = shot("frost", 7); }
+    return {spin: st.u > 0 && st.u < 1, pull: st.pull, label: st.landed ? "GIZMO'S LAB" : null,
+      window: WN => { const c = cur, ch = WN.h; for (let j = -1; j <= 1; j++) { const idx = Math.floor(st.pos) + j, key = REEL[((idx % 3) + 3) % 3], y = WN.y + (j - (st.pos % 1)) * ch; c.drawImage(SHOTS[key], WN.x, y, WN.w, ch); c.fillStyle = "#0E1220"; c.fillRect(WN.x, y + ch - 3, WN.w, 6); }
+        if (st.u > 0 && st.u < 1) { const g = c.createLinearGradient(0, WN.y, 0, WN.y + WN.h); g.addColorStop(0, "rgba(14,18,32,.85)"); g.addColorStop(.25, "rgba(14,18,32,0)"); g.addColorStop(.75, "rgba(14,18,32,0)"); g.addColorStop(1, "rgba(14,18,32,.85)"); c.fillStyle = g; c.fillRect(WN.x, WN.y, WN.w, WN.h); } },
+      front: c => { crateStack(c); operator.update(1 / 60);
+        if (k < .45) { operator.view = "side"; operator.face = -1; if (k > .02 && operator.anim !== "toss") operator.set("toss"); }
+        else if (st.landed && operator.anim !== "victory") { operator.view = "front"; operator.set("victory"); }
+        else if (!st.landed && operator.anim !== "idle") { operator.view = "side"; operator.set("idle"); }
+        render(c, operator, 3722, GY - 138, .62); }};
+  },
+  draw() {}};
+function drawIntro(c, t, dt, k) {
+  c.save(); const z = 1.08 - .08 * clamp(k / 5); c.translate(640, 360); c.scale(z, z); c.translate(-640, -360);
+  BlastGame.paint(c, "lab", t, P => { P.backdrop(); P.floor(); if (!IMAP) IMAP = P.demoMap(3); P.map(IMAP); }); c.restore();
+  const g = c.createLinearGradient(0, 0, 720, 0); g.addColorStop(0, "rgba(10,8,20,.88)"); g.addColorStop(1, "rgba(10,8,20,0)"); c.fillStyle = g; c.fillRect(0, 0, 900, H);
+  const a = clamp(k / .4); c.save(); c.globalAlpha = a; c.translate((1 - a) * -30, 0);
+  plate(c, 80, 190, 176, 36); c.font = '18px "Lilita One"'; c.textAlign = "center"; c.fillStyle = "#3A2416"; c.fillText("Home of Gizmo", 168, 214);
+  word(c, "Gizmo's Lab", 76, 306, 78, "#fff", 12);
+  const row = (y, icon, title, line) => { board(c, 80, y, 560, 92, 14); icon(132, y + 46); word(c, title, 190, y + 40, 28, "#fff", 6); text(c, line, 190, y + 70, 18, "rgba(255,244,220,.88)", "left", 700); };
+  row(340, (x, y) => { rr(c, x - 34, y - 22, 68, 44, 8); c.fillStyle = "#262B36"; c.fill(); c.lineWidth = 3; c.strokeStyle = OL; c.stroke(); c.strokeStyle = "#3FE0F0"; c.lineWidth = 4; c.lineCap = "round"; c.lineJoin = "round"; for (let i = 0; i < 3; i++) { const ox = -18 + i * 16 + ((t * 30) % 16); c.beginPath(); c.moveTo(x + ox - 4, y - 9); c.lineTo(x + ox + 4, y); c.lineTo(x + ox - 4, y + 9); c.stroke(); } },
+    "Conveyor belts", "They carry monkeys and bombs along a row.");
+  row(448, (x, y) => { c.fillStyle = "#4E5870"; rr(c, x - 30, y - 26, 16, 52, 4); c.fill(); rr(c, x + 14, y - 26, 16, 52, 4); c.fill(); c.lineWidth = 3; c.strokeStyle = OL; rr(c, x - 30, y - 26, 16, 52, 4); c.stroke(); rr(c, x + 14, y - 26, 16, 52, 4); c.stroke();
+    if (Math.sin(t * 4) > -.3) { c.lineCap = "round"; for (const [w2, col] of [[10, "rgba(255,60,90,.35)"], [4, "#FF3B5C"], [1.5, "#FFE3EA"]]) { c.lineWidth = w2; c.strokeStyle = col; c.beginPath(); c.moveTo(x - 14, y); c.lineTo(x + 14, y); c.stroke(); } } },
+    "Laser gates", "They switch on and off. Don't be standing in one.");
+  c.restore();
+  if (k > 1) { const n = 3 - Math.floor(k - 1); c.save(); c.translate(1010, 420);
+    if (n >= 1) { const f = (k - 1) % 1, s = 1 + .3 * Math.max(0, 1 - f * 4); c.scale(s, s); c.beginPath(); c.arc(0, 0, 110, 0, 7); c.fillStyle = "rgba(10,8,20,.6)"; c.fill(); c.beginPath(); c.arc(0, 0, 110, -Math.PI / 2, -Math.PI / 2 + (1 - f) * Math.PI * 2); c.lineWidth = 10; c.strokeStyle = SUN; c.stroke(); word(c, String(n), 0, 44, 130, "#fff", 16, "center"); }
+    else word(c, "Go!", 0, 40, 120, SUN, 16, "center");
+    c.restore(); }
+}
+
+/* ---------- 6. round result: back on the stage ---------- */
+const POD = [["Ava", "pixel", 1], ["Sam", "bolt", 0], ["Leo", "mango", 2]].map(([n, m, tm], i) => ({n, m, tm, r: rig(m, tm, {anim: i === 0 ? "victory" : "idle", view: "front"})}));
+const TALLY = [["Ava", "pixel", 1, 4], ["Sam", "bolt", 0, 3], ["Leo", "mango", 2, 1], ["Yuki", "yuki", 3, 0]].map(([n, m, tm, w]) => ({n, tm, w, r: rig(m, tm, {turn: .15})}));
+const CONF = Array.from({length: 70}, (_, i) => ({x: hsh(i, 1) % W, s: 30 + hsh(i, 2) % 60, c: [RED, "#2F7BF5", SUN, "#25B85A", "#FFF4DC"][i % 5], o: hsh(i, 3) % 100 / 100, w: 6 + i % 4 * 2}));
+const STEPS = [{i: 1, x: 1700, top: 452, col: "#C9D1DE", n: "2"}, {i: 0, x: 1920, top: 412, col: "#F2C14E", n: "1"}, {i: 2, x: 2140, top: 476, col: "#D99A62", n: "3"}];
+function medalIcon(c, x, y, kind) {
+  c.beginPath(); c.arc(x, y, 24, 0, 7); c.fillStyle = "#F0C46A"; c.fill(); c.lineWidth = 3; c.strokeStyle = OL; c.stroke();
+  c.save(); c.translate(x, y); c.fillStyle = OL; c.strokeStyle = OL; c.lineWidth = 3; c.lineCap = "round";
+  if (kind === 0) { c.beginPath(); c.arc(-1, 3, 9, 0, 7); c.fill(); c.beginPath(); c.moveTo(4, -5); c.quadraticCurveTo(8, -12, 12, -10); c.stroke(); }
+  if (kind === 1) { c.strokeRect(-9, -9, 18, 18); c.beginPath(); c.moveTo(-9, -9); c.lineTo(9, 9); c.stroke(); }
+  if (kind === 2) { c.beginPath(); c.arc(0, 2, 10, 0, 7); c.stroke(); c.beginPath(); c.moveTo(0, 2); c.lineTo(0, -4); c.moveTo(0, 2); c.lineTo(5, 4); c.stroke(); c.fillRect(-3, -13, 6, 4); }
+  c.restore();
+}
+const sPod = {cam: {x: 1920, y: 360, z: 1},
+  world: k => ({sign: "AVA WINS!", cans: STEPS.map(s => s.x), lit: [1, 1, 1], noSpeakers: true, front: c => {
+    for (const s of STEPS) spotCone(c, s.x, 236, s.top, 96, .17);
+    for (const s of STEPS) { const p = POD[s.i], w = 170;
+      rr(c, s.x - w / 2, s.top + 18, w, 540 - s.top - 18, [0, 0, 6, 6]); c.fillStyle = World.tone("#4A4256"); c.fill(); c.lineWidth = 3.5; c.strokeStyle = OL; c.stroke();
+      rr(c, s.x - w / 2 - 6, s.top, w + 12, 22, 6); c.fillStyle = s.col; c.fill(); c.stroke(); c.fillStyle = "rgba(255,255,255,.35)"; c.fillRect(s.x - w / 2 + 2, s.top + 4, w - 4, 4);
+      { const fh = 540 - s.top - 18, fs = Math.min(54, fh * .8); word(c, s.n, s.x, s.top + 18 + fh / 2 + fs * .36, fs, s.col, 8, "center"); }
+      plate(c, s.x - 60, 560, 120, 36); c.font = '19px "Lilita One"'; c.textAlign = "center"; c.fillStyle = "#3A2416"; c.fillText(p.n, s.x, 584);
+      p.r.update(1 / 60); render(c, p.r, s.x, s.top + 6, s.i === 0 ? .56 : .5); }
+  }}),
+  draw(c, t, dt, k, a) {
+    c.save(); c.globalAlpha = a;
+    if (!reduce) for (const q of CONF) { const y = ((k * q.s + q.o * H) % (H + 40)) - 20, x = q.x + Math.sin(k * 2 + q.o * 9) * 20; c.save(); c.translate(x, y); c.rotate(k * 3 + q.o * 6); c.fillStyle = q.c; c.fillRect(-q.w / 2, -3, q.w, 6); c.restore(); }
+    [["Most knockouts", "Ava", "3"], ["Crate smasher", "Leo", "21"], ["Survivor", "Sam", "1:42"]].forEach(([aw, who, v], i) => { const x = 40, y = 250 + i * 104;
+      c.strokeStyle = World.tone("#C9A774"); c.lineWidth = 3; c.beginPath(); c.moveTo(x + 30, y - 22); c.lineTo(x + 30, y); c.moveTo(x + 210, y - 22); c.lineTo(x + 210, y); c.stroke();
+      board(c, x, y, 240, 84, 10); medalIcon(c, x + 44, y + 42, i); text(c, aw, x + 80, y + 34, 15, "rgba(255,231,168,.95)", "left", 900); word(c, who, x + 80, y + 66, 26, "#fff", 6); text(c, v, x + 222, y + 66, 20, "rgba(255,244,220,.85)", "right", 900); });
+    const bx = 994, by = 236; chalkboard(c, bx, by, 250, 300);
+    chalk(c, "Wins tonight", bx + 125, by + 44, 21, "center");
+    TALLY.forEach((p, i) => { const y = by + 92 + i * 52; p.r.update(dt); portrait(c, p.r, bx + 40, y - 6, 18, TEAMS[p.tm][1]); chalk(c, p.n, bx + 68, y + 1, 18);
+      c.strokeStyle = "rgba(244,241,232,.9)"; c.lineWidth = 2.5; c.lineCap = "round"; for (let m = 0; m < p.w; m++) { c.beginPath(); if (m === 4) { c.moveTo(bx + 146, y - 2); c.lineTo(bx + 196, y - 14); } else { const mx = bx + 150 + m * 12; c.moveTo(mx, y - 16); c.lineTo(mx + 2, y + 2); } c.stroke(); } });
+    // the fuse to the next round
+    const L8 = 8, left = L8 - (k % L8), u = 1 - left / L8, fx0 = 300, fx1 = 960, fy = 678, sx = lerp(fx0, fx1, u);
+    c.lineCap = "round"; c.strokeStyle = OL; c.lineWidth = 9; c.beginPath(); c.moveTo(fx0, fy); c.lineTo(fx1, fy); c.stroke();
+    c.strokeStyle = "#5A4636"; c.lineWidth = 5; c.beginPath(); c.moveTo(fx0, fy); c.lineTo(sx, fy); c.stroke(); c.strokeStyle = "#E8D2A6"; c.beginPath(); c.moveTo(sx, fy); c.lineTo(fx1, fy); c.stroke();
+    c.setLineDash([4, 8]); c.strokeStyle = "rgba(42,24,16,.45)"; c.lineWidth = 2; c.beginPath(); c.moveTo(sx, fy); c.lineTo(fx1, fy); c.stroke(); c.setLineDash([]);
+    MB.drawBomb(c, fx1 + 30, fy - 2, .6, false);
+    c.save(); c.globalCompositeOperation = "lighter"; const g = c.createRadialGradient(sx, fy, 1, sx, fy, 30); g.addColorStop(0, "rgba(255,200,90,.85)"); g.addColorStop(1, "rgba(255,200,90,0)"); c.fillStyle = g; c.fillRect(sx - 30, fy - 30, 60, 60); c.restore();
+    for (let i = 0; i < 6; i++) { const aa = k * 20 + i, r = 6 + (i % 3) * 5; c.strokeStyle = i % 2 ? "#FFD43B" : "#FF7B2B"; c.lineWidth = 2.5; c.beginPath(); c.moveTo(sx, fy); c.lineTo(sx + Math.cos(aa) * r, fy + Math.sin(aa) * r - 3); c.stroke(); }
+    text(c, `Next round in ${Math.ceil(left)}, in a new random arena`, 630, fy - 16, 16, "#FFF4DC", "center", 900);
+    c.restore();
+  }};
+
+/* ================= drawing a screen, and the night as one flow ================= */
+function drawScreen(c, s, t, dt, k, a = 1, flow = false, camOver) {
+  const cam = camOver || (s.camAt ? s.camAt(k) : s.cam), o = s.world ? s.world(k, flow) : {}; cur = c;
+  World.draw(c, t, cam.x, cam.y, cam.z, o);
+  s.draw(c, t, dt, k, a, flow);
+}
+const FLOW = [
+  {id: "title", name: "Title", s: sTitle, d: 6, phone: "in"},
+  {id: "lobby", name: "Lobby", s: sLobby, d: 7.6, pan: 1.4, phone: "pick"},
+  {id: "how", name: "How to play", s: sHow, d: 10.4, pan: 1.4, phone: "pad"},
+  {id: "spin", name: "Arena spin", s: sSpin, d: SPIN.end, pan: 1.8, phone: "next"},
+  {id: "intro", name: "Arena intro", intro: true, d: 4.6, phone: "next"},
+  {id: "round", name: "Round", round: true, d: 12, phone: "play"},
+  {id: "result", name: "Result", s: sPod, d: 8, phone: "result", flash: true},
+];
+let acc = 0; for (const f of FLOW) { f.t0 = acc; acc += (f.pan || 0) + f.d; } const FLOW_LEN = acc;
+let flowT = 0, lastPhase = null;
+const chapters = document.getElementById("chapters");
+chapters.innerHTML = FLOW.map((f, i) => `<button data-i="${i}">${f.name}</button>`).join("");
+chapters.querySelectorAll("button").forEach(b => b.onclick = () => { const f = FLOW[+b.dataset.i]; flowT = f.t0 + (f.pan || 0) * .5; });
+const roster = ["gizmo", "bolt", "coco", "yuki", "nova", "echo"].map((m, i) => ({name: SPECIES[m].name, monkey: m, team: i, human: false}));
+const lobbyRoster = SEAT.filter(Boolean).map(q => ({name: q.n, monkey: q.m, team: q.tm, human: false}));
+let arena = "lab", cast = roster;
+const startMatch = () => BlastGame.start(cast, {level: "medium", arena, time: 90, ...(cast === lobbyRoster ? {intro: 0, noGo: true} : {}), onOver: () => setTimeout(startMatch, 900)});
+function setArena(a) { arena = a; document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-pressed", x.dataset.arena === a)); startMatch(); }
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { cast = roster; setArena(b.dataset.arena); });
+startMatch();
+const gameCv = document.getElementById("game");
+function dim(c, a) { if (a > 0) { c.fillStyle = `rgba(10,8,20,${a})`; c.fillRect(0, 0, W, H); } }
+function drawFlow(c, t, dt) {
+  const ft = flowT % FLOW_LEN; let i = FLOW.length - 1; while (i > 0 && ft < FLOW[i].t0) i--;
+  const f = FLOW[i], local = ft - f.t0, pan = f.pan || 0, k = local - pan;
+  if (lastPhase !== f.id) { if (f.round) { cast = lobbyRoster; setArena("lab"); } else if (lastPhase === "round") { cast = roster; setArena(arena); } lastPhase = f.id; flowPhone(f); chapters.querySelectorAll("button").forEach((b, j) => b.setAttribute("aria-current", j === i)); }
+  if (f.intro) { drawIntro(c, t, dt, local); dim(c, 1 - local / .3); }
+  else if (f.round) { c.drawImage(gameCv, 0, 0, W, H); if (local > f.d - .5) { c.fillStyle = `rgba(255,255,255,${clamp((local - (f.d - .5)) / .5)})`; c.fillRect(0, 0, W, H); } }
+  else if (k < 0) { const prev = FLOW[i - 1].s, from = prev.camAt ? prev.camAt(0) : prev.cam, u = ease(local / pan); drawScreen(c, f.s, t, dt, 0, 0, true, {x: lerp(from.x, f.s.cam.x, u), y: 360, z: 1}); }
+  else { drawScreen(c, f.s, t, dt, k, clamp(k / .5), true); if (f.flash && k < .6) { c.fillStyle = `rgba(255,255,255,${1 - k / .6})`; c.fillRect(0, 0, W, H); } }
+  if (f.id === "spin" && k > 0) dim(c, clamp((k - (SPIN.zoom[1] - .25)) / .25));
+  if (i === FLOW.length - 1 && local > pan + f.d - .6) dim(c, (local - (pan + f.d - .6)) / .6);
+  if (i === 0 && local < .6) dim(c, 1 - local / .6);
+  phoneTick(document.getElementById("flowPhone"), f, k, local);
+}
+
+/* ---------- phones ---------- */
+document.querySelectorAll("canvas[data-hero]").forEach(cv => { cv._r = rig(cv.dataset.hero, cv.dataset.hero === "mango" ? 2 : 0, {fid: true, turn: .12}); });
+document.querySelectorAll("[data-strip]").forEach(st => { const mine = st.dataset.strip, taken = mine === "mango" ? {bolt: 0, pixel: 1, yuki: 3} : {}, myTeam = mine === "mango" ? 2 : 0;
+  st.innerHTML = ORDER.map(m => `<div class="${m === mine ? "on" : m in taken ? "taken" : ""}"><canvas width="120" height="120" data-m="${m}"></canvas></div>`).join("");
+  st.querySelectorAll("canvas").forEach(cv => { const m = cv.dataset.m, r = new Rig(make(m, TEAMS[m in taken ? taken[m] : myTeam][1]), {turn: .12}); r.update(0); const c = cv.getContext("2d"); c.fillStyle = m in taken ? TEAMS[taken[m]][1] : m === mine ? TEAMS[myTeam][1] : "rgba(255,255,255,.08)"; c.fillRect(0, 0, 120, 120); render(c, r, 60, 60 + 150 * .78, .78); }); });
+function flowPhone(f) { const ph = document.getElementById("flowPhone"); ph.classList.toggle("land", f.phone === "pad" || f.phone === "play"); ph.querySelectorAll("[data-s]").forEach(el => el.classList.toggle("on", el.dataset.s === f.phone));
+  document.getElementById("flowCap").textContent = {in: "Sam's phone: joined through Pip", pick: "Sam's phone: pick a monkey", pad: "Sam's phone: the matching button glows", next: "Sam's phone: get ready", play: "Sam's phone: playing", result: "Sam's phone: the result"}[f.phone]; }
+function phoneTick(ph, f, k, local) {
+  if (f.phone === "pad") { const on = howCard(k); ph.querySelectorAll("[data-k]").forEach(el => el.classList.toggle("glow", +el.dataset.k === on)); }
+  if (f.phone === "next") { const nm = ph.querySelector("[data-arena-name]"), ring = ph.querySelector("[data-ring]"), cnt = ph.querySelector("[data-count]");
+    if (f.id === "spin") { const st = spinState(Math.max(0, k)); nm.textContent = st.landed ? "Gizmo's Lab" : "Spinning…"; cnt.textContent = "3"; ring.style.setProperty("--a", "100%"); ring.style.visibility = st.landed ? "" : "hidden"; }
+    else { nm.textContent = "Gizmo's Lab"; ring.style.visibility = ""; const n = local < 1 ? 3 : 3 - Math.floor(local - 1), fr = local < 1 ? 0 : (local - 1) % 1; cnt.textContent = n > 0 ? n : "Go!"; ring.style.setProperty("--a", (n > 0 ? (1 - fr) * 100 : 100) + "%"); } }
+}
+function heroTick(dt) { document.querySelectorAll("canvas[data-hero]").forEach(cv => { if (!cv.offsetParent) return; const r = cv._r, c = cv.getContext("2d"); r.update(dt); c.clearRect(0, 0, 400, 320); c.fillStyle = "rgba(0,0,0,.25)"; c.beginPath(); c.ellipse(200, 300, 110, 16, 0, 0, 7); c.fill(); render(c, r, 200, 300, .82); }); }
+
+/* ---------- the screens one by one ---------- */
+let spinK = 0;
+const views = [
+  ["cFlow", (c, t, dt) => { flowT += dt; drawFlow(c, t, dt); }],
+  ["cTitle", (c, t, dt) => drawScreen(c, sTitle, t, dt, t)],
+  ["cLobby", (c, t, dt) => drawScreen(c, sLobby, t, dt, t)],
+  ["cHow", (c, t, dt) => { drawScreen(c, sHow, t, dt, t); const on = howCard(t); document.querySelectorAll("#howPhone [data-k]").forEach(el => el.classList.toggle("glow", +el.dataset.k === on)); }],
+  ["cSpin", (c, t, dt) => { spinK = (spinK + dt) % (SPIN.end + 5); const sp = document.getElementById("spinPhone");
+    if (spinK < SPIN.end) { drawScreen(c, sSpin, t, dt, spinK); dim(c, clamp((spinK - (SPIN.zoom[1] - .25)) / .25)); phoneTick(sp, {phone: "next", id: "spin"}, spinK, spinK); }
+    else { const l = spinK - SPIN.end; drawIntro(c, t, dt, l); dim(c, 1 - l / .3); phoneTick(sp, {phone: "next", id: "intro"}, l, l); } }],
+  ["cPod", (c, t, dt) => drawScreen(c, sPod, t, dt, t)],
+].map(([id, f]) => { const el = document.getElementById(id); el.width = W * Q; el.height = H * Q; return {c: el.getContext("2d"), f, el, vis: true}; });
+const io = new IntersectionObserver(es => es.forEach(e => { const v = views.find(v => v.el === e.target); if (v) v.vis = e.isIntersecting; }));
+views.forEach(v => io.observe(v.el));
+document.getElementById("cLobby").addEventListener("click", e => { const r = e.currentTarget.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H; const px = 1280 - 34 - joinOpen * 300; if (x > px - 4 && x < px + 44 && y > 270 && y < 380) joinTarget = joinTarget ? 0 : 1; });
+let last = performance.now(), TT = 0;
+function loop(n) {
+  const dt = Math.min(.05, (n - last) / 1000); last = n; TT += dt;
+  for (const v of views) if (v.vis) { v.c.setTransform(Q, 0, 0, Q, 0, 0); v.f(v.c, TT, dt); }
+  heroTick(dt);
+  requestAnimationFrame(loop);
+}
+flowPhone(FLOW[0]);
+document.fonts.load('40px "Lilita One"').finally(() => requestAnimationFrame(loop));
+window.__flow = {seek: s => { flowT = s; }, len: FLOW_LEN, FLOW, openJoin: () => { joinTarget = 1; }};
+window.__ready = true;
+})();
+</script>
+</body>
+</html>

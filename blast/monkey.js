@@ -1429,5 +1429,5 @@ function render(ctx,r,x,y,s){
   r.fx.draw(false);X.restore();PIT=0;
 }
 function drawBomb(ctx,x,y,s,spark=true){X=ctx;W=Math.max(6,1.8/s);Wi=3.4;LOD=s>.32?2:0;T=performance.now()/1000;X.save();X.translate(x,y);X.scale(s,s);bomb(0,0,22,T,spark);X.restore()}
-return{SPECIES,ORDER,TEAMS,OPT,make,Rig,render,drawBomb,dk,lt,mix,FID};
+return{SPECIES,ORDER,TEAMS,OPT,make,Rig,render,drawBomb,dk,lt,mix,FID,ANIM,H:{A,KF,ease,lerp,steps,eob,bump,spinView,TAU}};
 })();
