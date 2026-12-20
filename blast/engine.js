@@ -147,7 +147,7 @@ E.update=function(dt){E.frame++;
  for(const f of E.flames)f.t-=dt;E.flames=E.flames.filter(f=>f.t>0);
  if(E.phase==='play'){E.time=Math.max(0,E.time-dt);if(E.time<=0)suddenDeath(dt)}
  for(const b of E.bombs.slice()){b.t-=dt;
-  if(b.sl){const s=b.sl;b.prog+=dt*s.sp;while(b.prog>=1&&b.sl){b.x+=s.dx;b.y+=s.dy;b.prog-=1;const X=b.x+s.dx,Y=b.y+s.dy;if(E.map[Y][X]!==0||E.bombs.some(q=>q!==b&&q.x===X&&q.y===Y)||E.players.some(q=>q.alive&&boxOver(q,X,Y))){b.sl=null;b.prog=0}}
+  if(b.sl){const s=b.sl;b.prog+=dt*s.sp;while(b.prog>=1&&b.sl){b.x+=s.dx;b.y+=s.dy;b.prog-=1;const X=b.x+s.dx,Y=b.y+s.dy;if(!E.map[Y]||E.map[Y][X]!==0||E.bombs.some(q=>q!==b&&q.x===X&&q.y===Y)||E.players.some(q=>q.alive&&boxOver(q,X,Y))){b.sl=null;b.prog=0}}
    if(b.sl){b.fx=b.x+b.sl.dx*b.prog;b.fy=b.y+b.sl.dy*b.prog}else{b.fx=b.x;b.fy=b.y}}else{b.fx=b.x;b.fy=b.y}
   if(b.t<=0&&E.bombs.includes(b))explode(b)}
  for(const f of E.falling.slice()){f.t-=dt;if(f.t<=0){E.falling.splice(E.falling.indexOf(f),1);E.map[f.y][f.x]=1;delete E.items[f.x+','+f.y];const ob=bombAt(f.x,f.y);if(ob){E.bombs.splice(E.bombs.indexOf(ob),1);const o=E.players[ob.o];if(o)o.placed=Math.max(0,o.placed-1)}

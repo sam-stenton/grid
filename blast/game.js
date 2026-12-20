@@ -12,7 +12,7 @@ let W=1280,K=1,vis=true,dpr=1;
 
 function newMatch(roster,opts){
   ROSTER=roster;OPTS=opts;ARENA=ARENAS[opts.arena]||ARENAS.temple;
-  E.reset({roster:roster.map((r,i)=>({name:r.name,team:r.team,col:TEAMS[r.team][1],bot:!r.human})),spawns:SPAWNS.slice(0,roster.length),time:opts.time||120,fuse:2.6,intro:3.4,soft:.62,botLevel:opts.level||'easy',sdGap:5,speed:opts.speed||3.1});
+  E.reset({roster:roster.map((r,i)=>({name:r.name,team:r.team,col:TEAMS[r.team][1],bot:!r.human})),spawns:SPAWNS.slice(0,roster.length),time:opts.time||120,fuse:2.6,intro:opts.intro===undefined?3.4:opts.intro,soft:.85,botLevel:opts.level||'easy',sdGap:5,speed:opts.speed||3.1});
   rigs=roster.map(r=>new Rig(make(r.monkey,TEAMS[r.team][1]),{minPx:2.1}));rigs.forEach(g=>g.pitch=1);
   faces=roster.map(r=>new Rig(make(r.monkey,TEAMS[r.team][1]),{turn:.15}));
   parts=[];deaths=[];over=0;banner=null;count=null;t=0;ended=false;running=true;
@@ -307,7 +307,7 @@ function events(){for(const ev of E.events){
   if(ev.type==='ko'&&ev.by>=0&&ev.by!==ev.id)charge(ev.by,.45);
   if(ev.type==='boom'){const b=ev.mega;if(b){shake=Math.min(16,shake+10);banner={text:'MEGA BLAST!',sub:null,t:1.4}}}
   if(ev.type==='count'){if(ev.n>=1&&ev.n<=3)count={n:String(ev.n),t:0}}
-  else if(ev.type==='go'){count={n:'Go!',t:0}}
+  else if(ev.type==='go'&&!OPTS.noGo){count={n:'Go!',t:0}}
   else if(ev.type==='place'){const r=rigs[ev.o];if(r){r.set('toss');r.tossT=.3}}
   else if(ev.type==='boom'){shake=Math.min(7,shake+3.5);const cx=OX+(ev.x+.5)*T,cy=OY+(ev.y+.5)*T;for(let i=0;i<5;i++)parts.push({k:'smoke',x:cx+(Math.random()-.5)*34,y:cy+(Math.random()-.5)*34,vx:(Math.random()-.5)*30,vy:-30,s:12+Math.random()*8,l:0,m:.7})}
   else if(ev.type==='crate'){const cx=OX+(ev.x+.5)*T,cy=OY+(ev.y+.5)*T;for(let i=0;i<8;i++){const a=-Math.PI/2+(Math.random()-.5)*2.6,v=120+Math.random()*170;parts.push({k:'chunk',x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:Math.random()*6,vr:(Math.random()-.5)*14,s:6+Math.random()*6,col:ARENA.chunk[i%3],l:0,m:.6})}}
