@@ -34,7 +34,7 @@
     setTimeout(() => { try { b.disconnect(); w.disconnect(); } catch (e) {} }, 400);
     newBus();
   }
-  ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => { if (document.body.classList.contains("tl-on") || location.hash === "#saywhat" || location.hash === "#tenlights") ready(); }, true));
+  ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => { if (document.body.classList.contains("tl-on") || location.hash === "#tenlights") ready(); }, true));
   const rnd = (a, b) => a + Math.random() * (b - a);
   function dest(node, wet) { node.connect(bus); if (wet) { const s = ac.createGain(); s.gain.value = wet; node.connect(s); s.connect(wbus); } }
   function env(g, t, v, a, len) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + len); }
