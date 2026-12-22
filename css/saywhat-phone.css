@@ -1,0 +1,45 @@
+/* Pip · Say What? answer screen: a phone, a laptop or a second TV. Same lips, teeth and tongue as the TV (css/saywhat.css). */
+body.swp-on #app{max-width:none;padding:0}
+.swp{--lip:#E5233F;--ink:#3A0716;--tongue:#FF8F96;--tooth:#FFF6EA;--gold:#FFC02E;--mu:#8A4A55;--disp:'Caprasimo','Cooper Black',Georgia,serif;--u:min(1vw,.56vh);position:fixed;inset:0;display:flex;flex-direction:column;padding:max(22px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink)}
+.swp *{box-sizing:border-box}
+.swp.pale{background:#FFD2CC}.swp.red{background:var(--lip);color:#fff}.swp.dark{background:#33050F;color:var(--tooth)}
+.swp h1{margin:0;font:400 clamp(40px,calc(13*var(--u)),110px)/1.04 var(--disp);letter-spacing:-.01em;text-wrap:balance;overflow-wrap:anywhere;color:inherit}
+.swp h1.big{font-size:clamp(72px,calc(23*var(--u)),200px)}
+.swp p{margin:0;font-size:clamp(18px,calc(6*var(--u)),44px);font-weight:700;line-height:1.4}
+.swp.pale p{color:var(--mu)}
+.swp-box{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(16px,4.4vh,44px);text-align:center}
+.swp-box>h1,.swp-box>p{position:relative;z-index:1}
+.swp-box .swp-b.go{width:100%;max-width:640px;height:clamp(64px,11vh,120px);margin-top:auto;background:var(--lip);color:#fff}
+.swp-box:has(.go){justify-content:flex-start;padding-top:8vh}
+.swp-face{position:relative;width:min(100%,calc(88*var(--u)));flex:none}
+.swp-face.shut{margin:-3vh 0}
+.swp-face svg{display:block;width:100%;overflow:visible}
+.swp-face b{position:absolute;inset:0;display:grid;place-content:center;font:400 calc(10.2*var(--u))/1.05 var(--disp);color:var(--tooth)}
+.swp-face.wide,.swp-face.time{width:min(100%,calc(96*var(--u)))}
+.swp.red{overflow:hidden}
+.swp-face.wide b{font-size:calc(10.6*var(--u))}
+.swp-b{border:0;border-radius:26px;font:800 clamp(20px,calc(6.6*var(--u)),44px)/1.15 'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.swp-b:disabled{cursor:default;opacity:.38}
+.swp-b:focus-visible{outline:4px solid #fff;outline-offset:3px}
+.swp-head{display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:clamp(20px,calc(6*var(--u)),40px);font-weight:800}
+.swp-head span{overflow:hidden;padding:4px;white-space:nowrap;text-overflow:ellipsis}
+.swp-head i{display:inline-block;width:.62em;height:.62em;margin-right:.4em;border-radius:50%;box-shadow:0 0 0 .11em var(--tooth)}
+.swp-head b{padding:.02em .28em .08em;border-radius:.3em;font:400 clamp(34px,calc(9.6*var(--u)),72px)/1.1 var(--disp)}
+.swp-head b.low{background:var(--tooth);color:#C4152F}
+.swp-main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2vh,24px);text-align:center}
+.swp-main p{font-weight:600;color:#E8A9AF}
+.swp-main h1{font-size:clamp(48px,calc(18*var(--u)),190px)}.swp-main h1.m{font-size:clamp(42px,calc(15*var(--u)),160px)}.swp-main h1.s{font-size:clamp(36px,calc(12.4*var(--u)),130px)}
+.swp-main.got h1{color:var(--gold)}
+.swp-keys{display:grid;grid-template:"hint hint" clamp(110px,17vh,160px) "pass got" clamp(130px,22vh,200px)/1fr 2.1fr;gap:16px}
+.swp-b.hint{grid-area:hint;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:0 26px;border-radius:30px 30px 71px 71px;background:var(--tongue)}
+.swp-b.hint span{font-size:.8em;font-weight:600;text-wrap:balance}
+.swp-b.hint.sent{opacity:1}
+.swp-b.pass{grid-area:pass;background:rgba(255,246,234,.18);color:var(--tooth)}
+.swp-keys .swp-b.got{grid-area:got;background:var(--gold);font-size:clamp(30px,calc(9.4*var(--u)),64px)}
+@media (min-aspect-ratio:1/1){
+  .swp{--u:min(.7vw,1vh);padding-left:max(3vw,env(safe-area-inset-left));padding-right:max(3vw,env(safe-area-inset-right))}
+  .swp-keys{grid-template:"hint pass got" clamp(76px,27vh,240px)/1.25fr .6fr 1.1fr}
+  .swp-face{width:min(100%,calc(80*var(--u)))}
+  .swp-box{gap:clamp(8px,3vh,32px)}.swp-box:has(.go){padding-top:2vh}
+}
+@media (max-height:480px){.swp{padding-top:10px;padding-bottom:10px}.swp-main h1{font-size:44px!important}.swp-main p{font-size:16px}.swp-b.hint{border-radius:22px 22px 40px 40px}.swp-face{width:min(100%,calc(50*var(--u)))}}
