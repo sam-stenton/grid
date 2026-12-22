@@ -10,8 +10,8 @@
    category. Special spaces act on that team's next turn:
      Surge      the lights count double.
      Power cut  the turn is played in the dark: no clock, no answers on screen, then the lights come on.
-     Call it    the team sees the category, then has 10 seconds to call how many they'll get. Hit it: +2 spaces.
-                Miss it: back by the shortfall.
+     Call it    the team sees the category, then has 15 seconds to call how many they'll get. The turn stops the moment they reach
+                the call (they can't score past it) and they move that many. Fall short: no forward move, back by the shortfall.
    Ticking: the host (or the checking team) ticks answers on a phone. The phone sends a few ticks at a time to
    answers/<uid>/<askKey>; askKey changes after each batch, so the database's one-answer-per-key rule still holds.
    Ticks: "3+" (answer 4 on), "3-" (off), "c7" (call 7), "end" (end the turn). The projector can also tick: click a
@@ -27,6 +27,7 @@
   const LEVELS = [["family", "Family"], ["brainbox", "Brainbox"]];
   const DIFF = {1: "Easy", 2: "Medium", 3: "Hard"};
   const SHOW_MS = 4500;   // the category shows big this long before the lights come up (a little thinking time)
+  const CALL_MS = 15000;  // time to make the call
   const PASS_MS = 3500;   // a little longer while the team can still pass
   const SPECIAL = {surge: "Surge", power: "Power cut", call: "Call it"};
   const T = {
@@ -248,7 +249,7 @@
   }
   function afterShow(id) {
     if (T.phase !== "show" || !T.turn || (id && id !== T.turn.showId)) return;
-    if (T.turn.special === "call") { T.phase = "call"; T.turn.callEnds = Date.now() + 10000; startTick(); sfx("roll", 1.6); }
+    if (T.turn.special === "call") { T.phase = "call"; T.turn.callEnds = Date.now() + CALL_MS; startTick(); sfx("roll", 1.6); }
     else startClock();
     G.rerender(); push();
   }
@@ -274,7 +275,7 @@
     const t = T.turn; if (!t) return stopTick();
     if (T.phase === "call") {
       const left = Math.max(0, t.callEnds - Date.now()), bar = $("#tlCallBar");
-      if (bar) bar.style.width = (left / 100).toFixed(1) + "%";
+      if (bar) bar.style.width = (left / (CALL_MS / 100)).toFixed(1) + "%";
       const m = $("#tlCallMsg"); if (m && !left && !t.call) m.textContent = "Time to call";
       return;
     }
@@ -295,7 +296,7 @@
   function endTurn(why) {
     if (T.phase !== "play") return;
     stopTick(); T.turn.ended = why; T.turn.paused = false; T.phase = "done"; T.endArm = 0;
-    sfx(why === "full" ? "full" : "timeup");
+    sfx(why === "full" || why === "hit" ? "full" : "timeup");
     G.rerender(); push();
   }
   function setTick(i, on) {
@@ -307,19 +308,19 @@
     if (on) sfx(t.special === "power" ? "dull" : "light", t.order.length - 1);
     updCards(on ? i : -1);
     if (T.phase === "play" && got() === 10) { fullString(); return; }
+    if (T.phase === "play" && t.special === "call" && t.call && got() >= t.call) { endTurn("hit"); return; }   // called it: the round stops, no scoring past the call
     push();
   }
   function fullString() {
     stopTick(); T.turn.ended = "full"; T.phase = "done"; sfx("full");
     G.rerender(); push();
   }
-  /* What the turn is worth: the lights, doubled by a Surge; Call it adds 2 or takes away the shortfall. */
+  /* What the turn is worth: the lights, doubled by a Surge. Call it: hit the call and move that many; fall short and
+     move nothing, going back by the shortfall instead. */
   function worth() {
-    const t = T.turn, n = got();
-    const base = t.special === "surge" ? n * 2 : n;
-    let bonus = 0;
-    if (t.special === "call" && t.call) bonus = n >= t.call ? 2 : -(t.call - n);
-    return {n, base, bonus};
+    const t = T.turn, c = t.special === "call" && t.call ? t.call : 0, n = c ? Math.min(got(), c) : got();
+    if (c) return {n, base: n >= c ? n : 0, bonus: n >= c ? 0 : -(c - n)};
+    return {n, base: t.special === "surge" ? n * 2 : n, bonus: 0};
   }
   async function move() {
     if (T.phase !== "done" || T.moving) return;
@@ -334,8 +335,8 @@
     for (let k = 0; k < w.base && tm.pos < B.N - 1; k++) { if (T.phase !== "move") return; await hop(1); t.moved++; const m = $("#tlMv"); if (m) m.textContent = "+" + t.moved; }
     if (w.bonus && tm.pos < B.N - 1) {
       await sleep(500);
-      const b = $("#tlBonus"); if (b) { b.innerHTML = w.bonus > 0 ? `Target hit · <b>+2 bonus</b>` : `Missed the call by ${-w.bonus} · <b>back ${-w.bonus}</b>`; b.classList.add("on"); }
-      sfx(w.bonus > 0 ? "hit" : "miss");
+      const b = $("#tlBonus"); if (b) { b.innerHTML = `Missed the call by ${-w.bonus} · <b>back ${-w.bonus}</b>`; b.classList.add("on"); }
+      sfx("miss");
       await sleep(700);
       for (let k = 0; k < Math.abs(w.bonus) && tm.pos < B.N - 1; k++) { if (T.phase !== "move") return; await hop(Math.sign(w.bonus)); t.bonus += Math.sign(w.bonus); }
     }
@@ -611,7 +612,7 @@
   }
   function vReady() {
     const t = T.turn, name = teams()[t.ti].name, B = layout(T.cfg.size), tm = T.teams[t.ti];
-    const sp = t.special ? `<div class="tl-spec">${discSVG(t.special, 64)}<div><b>${SPECIAL[t.special]}</b><span>${t.special === "surge" ? "Every light counts double this turn." : t.special === "power" ? "Played in the dark: no clock and no answers on screen until the end." : "See the category, then call how many you'll get. Hit it for +2. Miss and go back."}</span></div></div>` : "";
+    const sp = t.special ? `<div class="tl-spec">${discSVG(t.special, 64)}<div><b>${SPECIAL[t.special]}</b><span>${t.special === "surge" ? "Every light counts double this turn." : t.special === "power" ? "Played in the dark: no clock and no answers on screen until the end." : "See the category, then call how many you'll get. Stop at your call. Fall short and go back."}</span></div></div>` : "";
     const where = isRace() ? "" : `Round ${Math.floor((T.turnNo - 1) / nPlay()) + 1}`;
     return stage(`<div class="tl-top">${logo()}</div>
       <div class="tl-ready" style="--tc:${tc(t.ti)}">
@@ -640,32 +641,33 @@
     return stage(`<div class="tl-callhead">${discSVG("call", 96)}<div><h1>Call it</h1><b style="color:${tc(t.ti)}">${esc(name)}</b></div></div>
       <h2 class="tl-cat">${esc(t.cat.t)} ${chip(t.lv)}</h2>${t.cat.s ? `<p class="tl-src">${esc(t.cat.s)}</p>` : ""}
       <p class="tl-callmsg" id="tlCallMsg">${t.call ? `${esc(name)} call <b>${t.call}</b>` : left ? "How many can you name?" : "Time to call"}</p>
-      <div class="tl-track"><div class="tl-fill gold" id="tlCallBar" style="width:${(left / 100).toFixed(1)}%"></div></div>
+      <div class="tl-track"><div class="tl-fill gold" id="tlCallBar" style="width:${(left / (CALL_MS / 100)).toFixed(1)}%"></div></div>
       <div class="tl-nums">${Array.from({length: 10}, (_, i) => `<button type="button" data-call="${i + 1}" class="${t.call === i + 1 ? "on" : ""}">${i + 1}</button>`).join("")}</div>`, "call");
   }
   function cardsHTML() {
     const t = T.turn, dark = t.special === "power" && T.phase === "play", rest = T.phase === "done";
     return t.cat.a.map((a, i) => {
       const on = t.mask[i], show = on && !dark;
-      return `<button type="button" class="tl-card10 ${show ? "on" : ""} ${rest && !on ? "rest" : ""} ${T.turn.call && i === T.turn.call - 1 ? "target" : ""}" data-tick="${i}" style="--c:${RAIN[i]}" aria-label="Answer ${i + 1}">
-        <i class="tl-bulb"></i><span class="w">${show || rest ? esc(a) : ""}</span>${T.turn.call && i === T.turn.call - 1 ? `<span class="tg">TARGET</span>` : ""}<span class="k">${(i + 1) % 10}</span></button>`;
+      return `<button type="button" class="tl-card10 ${show ? "on" : ""} ${rest && !on ? "rest" : ""}" data-tick="${i}" style="--c:${RAIN[i]}" aria-label="Answer ${i + 1}">
+        <i class="tl-bulb"></i><span class="w">${show || rest ? esc(a) : ""}</span><span class="k">${(i + 1) % 10}</span></button>`;
     }).join("");
   }
   function targetBox() {
     const t = T.turn; if (!t.call) return "";
     const n = got(), dark = t.special === "power" && T.phase === "play";
-    return `<div class="tl-target ${n >= t.call && !dark ? "hit" : ""}" id="tlTarget"><span>Target</span><div class="pips">${Array.from({length: t.call}, (_, k) => `<i class="${k < n && !dark ? "on" : ""}"></i>`).join("")}</div><b>${dark ? "?" : n}/${t.call}</b></div>`;
+    return `<div class="tl-target ${n >= t.call && !dark ? "hit" : ""}" id="tlTarget"><span>Call</span><div class="pips">${Array.from({length: t.call}, (_, k) => `<i class="${k < n && !dark ? "on" : ""}"></i>`).join("")}</div><b>${dark ? "?" : n}/${t.call}</b></div>`;
   }
+  const moveLabel = w => !isRace() ? (w.n ? `Add ${plural(w.n, "point")}` : "Next team") : w.bonus < 0 ? `Go back ${plural(-w.bonus, "space")}` : `Move ${plural(w.base, "space")}`;
   function vPlay() {
     const t = T.turn, name = teams()[t.ti].name, dark = t.special === "power" && T.phase === "play", done = T.phase === "done";
     const ms = done ? 0 : t.paused ? t.pausedLeft : Math.max(0, t.endsAt - Date.now()), w = worth();
-    const right = dark ? `<span class="tl-dark">${discSVG("power", 54)}<b>Power cut</b></span>` : done ? `<span class="tl-clock">${t.ended === "full" ? "" : "0:00"}</span>` : `<span class="tl-clock ${ms <= 10000 ? "low" : ""} ${t.paused ? "paused" : ""}" id="tlClock">${fmt(ms)}</span>`;
+    const right = dark ? `<span class="tl-dark">${discSVG("power", 54)}<b>Power cut</b></span>` : done ? `<span class="tl-clock">${t.ended === "full" || t.ended === "hit" ? "" : "0:00"}</span>` : `<span class="tl-clock ${ms <= 10000 ? "low" : ""} ${t.paused ? "paused" : ""}" id="tlClock">${fmt(ms)}</span>`;
     let foot;
     if (!done) foot = `<div class="tl-track"><div class="tl-fill ${ms <= 10000 ? "low" : ""}" id="tlBar" style="width:${dark ? 100 : (100 * ms / (T.cfg.time * 1000)).toFixed(2)}%"></div></div><button type="button" class="tl-btn ghost sm ${t.paused ? "on" : ""}" id="tlPause">${t.paused ? "Carry on" : "Pause"}${keycap("P")}</button><button type="button" class="tl-btn ghost sm" id="tlEnd">End turn${keycap("E")}</button>`;
     else {
-      const head = t.ended === "full" ? `<b class="tl-full">FULL STRING</b>` : `<b>${t.ended === "time" ? "Time's up" : "Turn over"}</b>`;
+      const head = t.ended === "full" ? `<b class="tl-full">FULL STRING</b>` : t.ended === "hit" ? `<b class="tl-full">CALLED IT</b>` : `<b>${t.ended === "time" ? "Time's up" : "Turn over"}</b>`;
       const sum = isRace() ? `${plural(w.n, "light")}${t.special === "surge" && w.n ? ` · Surge doubles it` : ""}` : `${plural(w.n, "light")}`;
-      const btn = isRace() ? `Move ${plural(w.base, "space")}` : w.n ? `Add ${plural(w.n, "point")}` : "Next team";
+      const btn = moveLabel(w);
       foot = `<div class="tl-sum">${head}<span>${sum}</span></div><button type="button" class="tl-btn" id="tlMove">${btn}${keycap("Space")}</button>`;
     }
     return stage(`<div class="tl-phead"><span class="tl-pteam" style="color:${tc(t.ti)}">${esc(name)}</span>${targetBox()}${right}</div>
@@ -683,7 +685,7 @@
       <div class="tl-bside">
         ${logo("md")}
         <div class="tl-who" style="--tc:${tc(t.ti)}">${esc(name)}</div>
-        <div class="tl-mv"><span id="tlMv">+${t.moved}</span></div>
+        <div class="tl-mv"><span id="tlMv">${worth().bonus < 0 ? "" : "+" + t.moved}</span></div>
         <div class="tl-bonus" id="tlBonus"></div>
         <div class="tl-land" id="tlLand"></div>
         ${standings()}
@@ -732,8 +734,9 @@
     {t: "Power cut", art: () => discSVG("power", 120), body: () => `<p>Land on a Power cut and your next turn is played <b>in the dark</b>: no clock on screen and no answers showing.</p>
       <p>The marker still ticks as you go. When the time's up, the lights come back on one by one.</p>`},
     {t: "Call it", art: () => discSVG("call", 120), body: () => `<p>Land on Call it and, on your next turn, you see the category first, then <b>call how many you'll get</b>, from 1 to 10.</p>
-      <ul class="tl-gkey plain"><li><span><b class="g">Hit it or beat it:</b> 2 bonus spaces.</span></li><li><span><b class="lv-h">Fall short:</b> go back by the shortfall.</span></li></ul>
-      <p class="tl-gex">Call 6, get 4: move 4, then back 2.</p>`},
+      <p>You get <b>15 seconds</b> to call. The turn <b>stops the moment you reach your call</b>, so you can never score past it.</p>
+      <ul class="tl-gkey plain"><li><span><b class="g">Reach it:</b> move that many spaces.</span></li><li><span><b class="lv-h">Fall short:</b> no move forward, and go back by the shortfall.</span></li></ul>
+      <p class="tl-gex">Call 6, get 4: back 2. Call 4, name 4: stop and move 4.</p>`},
     {t: "Your pass", art: () => `<span class="tl-pass on big"><i></i>Pass</span>`, body: () => `<p>Every team gets <b>one pass</b> a game.</p>
       <p>When your category comes up, your marker's phone shows the pass. Flick it to swap for a new category of the same kind.</p>
       <p>The leaderboard shows whose pass is still on.</p>`},
@@ -797,7 +800,7 @@
     });
     if (dark && lit >= 0) { box.classList.remove("blip"); void box.offsetWidth; box.classList.add("blip"); }
     const tg = $("#tlTarget"); if (tg) tg.outerHTML = targetBox();
-    if (T.phase === "done") { const s = $(".tl-sum span"), b = $("#tlMove"), w = worth(); if (s) s.textContent = `${plural(w.n, "light")}${t.special === "surge" && w.n ? " · Surge doubles it" : ""}`; if (b) b.firstChild.textContent = isRace() ? `Move ${plural(w.base, "space")}` : w.n ? `Add ${plural(w.n, "point")}` : "Next team"; }
+    if (T.phase === "done") { const s = $(".tl-sum span"), b = $("#tlMove"), w = worth(); if (s) s.textContent = `${plural(w.n, "light")}${t.special === "surge" && w.n ? " · Surge doubles it" : ""}`; if (b) b.firstChild.textContent = moveLabel(w); }
   }
   /* After the clock: in a power cut the lights come on one by one; the answers nobody got show faintly. */
   function revealDone(root) {

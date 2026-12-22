@@ -15,10 +15,10 @@
 <script src="js/hotseat-words.js?v=2026-12-05f"></script>
 <script src="js/hotseat-pics.js?v=2026-12-05a"></script>
 <script src="js/hotseat.js?v=2026-12-08b"></script>
-<script src="js/tenlights-cats.js?v=2026-12-08a"></script>
+<script src="js/tenlights-cats.js?v=2026-12-22b"></script>
 <script src="js/tl-string.js?v=2026-12-08a"></script>
-<script src="js/tenlights-sound.js?v=2026-12-08a"></script>
-<script src="js/tenlights.js?v=2026-12-08a"></script>
+<script src="js/tenlights-sound.js?v=2026-12-22b"></script>
+<script src="js/tenlights.js?v=2026-12-22b"></script>
 <script src="js/saywhat-phrases.js?v=2026-12-22d"></script>
 <script src="js/saywhat-mouth.js?v=2026-12-22a"></script>
 <script src="js/saywhat.js?v=2026-12-22a"></script>
@@ -949,7 +949,7 @@ svg.argand .preview{stroke-dasharray:8 6;fill-opacity:.45}
 <link rel="stylesheet" href="css/quiz.css?v=2026-12-01a">
 <link rel="stylesheet" href="css/pip.css?v=2026-12-08b">
 <link rel="stylesheet" href="css/hotseat.css?v=2026-12-08b">
-<link rel="stylesheet" href="css/tenlights.css?v=2026-12-08a">
+<link rel="stylesheet" href="css/tenlights.css?v=2026-12-22b">
 <link rel="stylesheet" href="css/saywhat.css?v=2026-12-22a">
 <link rel="stylesheet" href="css/onepct.css?v=2026-12-15b">
 <link rel="stylesheet" href="vendor/katex/katex.min.css">
@@ -3874,7 +3874,7 @@ function pbNewGame() {
   pb.winners = {}; pb.gameId = uid(); pb.cards = {}; pb.marks = {}; pb.stopArmed = false;
   if (window.Live && liveSess.code) Live.host.clearGame().then(pbWriteState);
 }
-const GRID_VERSION = "2026-12-22a";   // phones on an older copy of join.html reload when this changes
+const GRID_VERSION = "2026-12-22b";   // phones on an older copy of join.html reload when this changes
 function pbWriteState() {
   if (!pb.on || !window.Live || !liveSess.code) return;
   const D = bingoDist(), n = bingo.rolls.length;
