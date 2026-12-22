@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ten Lights · category review</title>
+<!-- Every Ten Lights category by difficulty, plus unpublished ideas.
+     Cards: pick the level a category should be (or add a note). Ideas: Keep or skip each one.
+     Your choices save in this browser and collect under "My changes", ready to copy into the chat. Nothing here changes the game. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--nv:#0C1030;--pn:#161B4A;--ink:#FFF3D6;--gold:#FFE08A;--amber:#FFB86B;--mu:#A9AED6;--e:#5BB8FF;--m:#B5E655;--h:#FF4D6D}
+html,body{margin:0;background:var(--nv);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:rgba(12,16,48,.95);backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,224,138,.25);padding:12px 22px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+h1{margin:0;font-size:24px;color:var(--gold)}
+.seg{display:flex;background:#0A0D2A;border-radius:10px;padding:3px}
+button,select,input{font:inherit;font-family:inherit}
+.seg button,.btn{border:0;background:none;color:var(--mu);font-weight:700;font-size:14px;padding:7px 12px;border-radius:8px;cursor:pointer}
+.seg button.on{background:var(--gold);color:#2A1C00}
+.btn{border:1px solid rgba(255,224,138,.45);color:var(--gold)}
+.count{color:var(--mu);font-size:13px}
+.hint{color:var(--mu);font-size:13px;margin:12px 22px 0}
+#notes{display:none;margin:14px 22px 0;padding:14px 16px;border:1px solid rgba(255,224,138,.4);border-radius:14px;background:#0A0D2A}
+#notes.on{display:block}
+#notes pre{white-space:pre-wrap;margin:8px 0 0;font:13px/1.5 ui-monospace,monospace}
+main{padding:6px 22px 60px}
+section{margin-top:26px}
+section>h2{margin:0 0 12px;font-size:30px;display:flex;gap:12px;align-items:baseline}
+section>h2 small{font-size:14px;font-weight:600;color:var(--mu)}
+.e>h2{color:var(--e)}.m>h2{color:var(--m)}.h>h2{color:var(--h)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.card{background:var(--pn);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;cursor:pointer}
+.card.flag{border-color:var(--amber)}
+.card .top{font-size:12px;color:var(--mu);display:flex;gap:8px}
+.tag{padding:2px 8px;border-radius:99px;background:#232a63;font-weight:700;color:#cfd3ff}
+.tag.x{background:#3b1f12;color:#ffcf9a}
+.card .t{font-weight:800;font-size:17px;line-height:1.25}
+.ans{display:none;margin:0;padding:0;list-style:none;columns:2;font-size:13px;color:#e9ecf8}
+.ans li{padding:1px 0}
+.card.open .ans{display:block}
+.fl{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mu)}
+.fl select,.fl input{background:#0A0D2A;color:var(--ink);border:1px solid rgba(255,255,255,.15);border-radius:7px;padding:4px 6px}
+.fl input{flex:1;min-width:0}
+.fl select option{color:#111}
+.idea{flex-direction:row;align-items:center;gap:10px;cursor:default}
+.idea .t{flex:1;font-size:15px}
+.idea .k{display:flex;gap:4px}
+.idea .k button{border:1px solid rgba(255,255,255,.2);background:none;color:var(--mu);border-radius:8px;padding:5px 10px;font-weight:800;cursor:pointer}
+.idea{flex-wrap:wrap}.idea .t{flex:1 1 100%;order:-1}.idea .k{margin-left:auto}
+.idea .k select{background:#0A0D2A;color:var(--ink);border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:4px 6px}
+.idea.keep{border-color:var(--m)}.idea.keep .k .y{background:var(--m);color:#17240a}
+.idea.skip{opacity:.4}.idea.skip .k .n{background:var(--h);color:#fff}
+</style>
+</head>
+<body>
+<header>
+  <h1>Ten Lights · review</h1>
+  <div class="seg" id="tab"><button data-t="cards" class="on">Current cards</button><button data-t="ideas">New ideas</button></div>
+  <div class="seg" id="pool"><button data-p="all" class="on">All</button><button data-p="christmas">Christmas</button><button data-p="general">General</button></div>
+  <button class="btn" id="openAll">Show all answers</button>
+  <button class="btn" id="showNotes">My changes (0)</button>
+  <span class="count" id="count"></span>
+</header>
+<p class="hint" id="hint"></p>
+<div id="notes"><b>My changes</b> <button class="btn" id="copy">Copy</button> <button class="btn" id="clear">Clear</button><pre id="noteText"></pre></div>
+<main id="main"></main>
+<script src="js/tenlights-cats.js"></script>
+<script src="js/tenlights-ideas.js"></script>
+<script>
+(function () {
+  "use strict";
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+  const read = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+  const DIFF = {1: "Easy", 2: "Medium", 3: "Hard"}, CL = {1: "e", 2: "m", 3: "h"};
+  const cards = [], ideas = [];
+  for (const k of ["christmas", "general"]) {
+    window.TenLightsCats[k].list.forEach(c => cards.push({...c, pool: k}));
+    window.TenLightsIdeas[k].trim().split("\n").forEach(l => { const [t, d] = l.split("|"); ideas.push({t, d: +d, pool: k}); });
+  }
+  let notes = read("tl:review", {}), picks = read("tl:ideas", {}), lvs = read("tl:ideaLv", {}), pool = "all", tab = "cards", open = false;
+  const poolTag = p => `<span class="tag ${p === "christmas" ? "x" : ""}">${p === "christmas" ? "Christmas" : "General"}</span>`;
+  function cardHTML(c) {
+    const n = notes[c.t] || {};
+    return `<article class="card ${n.to || n.note ? "flag" : ""} ${open ? "open" : ""}" data-id="${esc(c.t)}">
+      <div class="top">${poolTag(c.pool)}${c.s ? `<span>${esc(c.s)}</span>` : ""}</div>
+      <div class="t">${esc(c.t)}</div>
+      <ul class="ans">${c.a.map(a => `<li>${esc(a)}</li>`).join("")}</ul>
+      <div class="fl" onclick="event.stopPropagation()"><span>Should be</span><select data-to>${["", 1, 2, 3].map(v => `<option value="${v}" ${String(n.to || "") === String(v) ? "selected" : ""}>${v ? DIFF[v] : "as now"}</option>`).join("")}</select>
+        <input data-note placeholder="note (optional)" value="${esc(n.note || "")}"></div>
+    </article>`;
+  }
+  function ideaHTML(c) {
+    const p = picks[c.t] || "";
+    return `<article class="card idea ${p}" data-id="${esc(c.t)}">${poolTag(c.pool)}<div class="t">${esc(c.t)}</div>
+      <div class="k"><select data-lv aria-label="Level">${[1, 2, 3].map(v => `<option value="${v}" ${(+lvs[c.t] || c.d) === v ? "selected" : ""}>${DIFF[v]}</option>`).join("")}</select><button class="y" data-k="keep">Keep</button><button class="n" data-k="skip">Skip</button></div></article>`;
+  }
+  function render() {
+    const inPool = x => pool === "all" || x.pool === pool;
+    const list = (tab === "cards" ? cards : ideas).filter(inPool);
+    document.getElementById("count").textContent = list.length + (tab === "cards" ? " categories" : " ideas");
+    document.getElementById("hint").textContent = tab === "cards"
+      ? "Cards are grouped by their current level. Tap one to see its ten answers. If it feels wrong, pick the level it should be (or add a note)."
+      : "Ideas are titles only, with a suggested level you can change. Keep the ones you'd like written up with ten answers; skip the rest. None of them is a current card.";
+    document.getElementById("openAll").style.display = tab === "cards" ? "" : "none";
+    document.getElementById("main").innerHTML = [1, 2, 3].map(d => {
+      const g = list.filter(x => x.d === d);
+      return `<section class="${CL[d]}"><h2>${DIFF[d]}<small>${g.length}</small></h2><div class="grid">${g.map(tab === "cards" ? cardHTML : ideaHTML).join("")}</div></section>`;
+    }).join("");
+    saveNotes();
+  }
+  function saveNotes() {
+    localStorage.setItem("tl:review", JSON.stringify(notes)); localStorage.setItem("tl:ideas", JSON.stringify(picks)); localStorage.setItem("tl:ideaLv", JSON.stringify(lvs));
+    const ch = cards.filter(c => (notes[c.t] || {}).to || (notes[c.t] || {}).note), kept = ideas.filter(i => picks[i.t] === "keep");
+    document.getElementById("showNotes").textContent = `My changes (${ch.length + kept.length})`;
+    const out = [];
+    if (ch.length) out.push("LEVEL CHANGES", ...ch.map(c => { const n = notes[c.t]; return `${c.t} (${DIFF[c.d]})${n.to ? ` -> ${DIFF[n.to]}` : ""}${n.note ? `: ${n.note}` : ""}`; }));
+    if (kept.length) out.push("", "IDEAS TO KEEP", ...kept.map(i => `${i.t} (${i.pool === "christmas" ? "Christmas" : "General"}, ${DIFF[+lvs[i.t] || i.d]})`));
+    document.getElementById("noteText").textContent = out.join("\n");
+  }
+  const main = document.getElementById("main");
+  main.addEventListener("click", e => {
+    const c = e.target.closest(".card"); if (!c) return;
+    const b = e.target.closest("[data-k]");
+    if (b) { const id = c.dataset.id, v = b.dataset.k; picks[id] = picks[id] === v ? "" : v; c.classList.remove("keep", "skip"); if (picks[id]) c.classList.add(picks[id]); saveNotes(); return; }
+    if (!c.classList.contains("idea")) c.classList.toggle("open");
+  });
+  main.addEventListener("change", e => {
+    const c = e.target.closest(".card"); if (!c) return;
+    if (e.target.matches("[data-lv]")) { lvs[c.dataset.id] = +e.target.value; saveNotes(); return; }
+    const n = notes[c.dataset.id] = notes[c.dataset.id] || {};
+    if (e.target.matches("[data-to]")) n.to = +e.target.value || 0;
+    if (e.target.matches("[data-note]")) n.note = e.target.value.trim();
+    c.classList.toggle("flag", !!(n.to || n.note)); saveNotes();
+  });
+  document.getElementById("tab").onclick = e => { const b = e.target.closest("button"); if (!b) return; tab = b.dataset.t; document.querySelectorAll("#tab button").forEach(x => x.classList.toggle("on", x === b)); render(); };
+  document.getElementById("pool").onclick = e => { const b = e.target.closest("button"); if (!b) return; pool = b.dataset.p; document.querySelectorAll("#pool button").forEach(x => x.classList.toggle("on", x === b)); render(); };
+  document.getElementById("openAll").onclick = e => { open = !open; e.target.textContent = open ? "Hide answers" : "Show all answers"; document.querySelectorAll(".card").forEach(c => c.classList.toggle("open", open)); };
+  document.getElementById("showNotes").onclick = () => document.getElementById("notes").classList.toggle("on");
+  document.getElementById("copy").onclick = () => navigator.clipboard && navigator.clipboard.writeText(document.getElementById("noteText").textContent);
+  document.getElementById("clear").onclick = () => { notes = {}; picks = {}; lvs = {}; render(); };
+  render();
+})();
+</script>
+</body>
+</html>

@@ -66,10 +66,10 @@
     } else {
       const m = mask(st), n = m.filter(Boolean).length, done = st.phase === "done";
       const clock = done ? "" : st.endsAt ? `<b class="tlp-clock" id="tlpClock">${fmt(st.endsAt - Date.now())}</b>` : st.paused ? `<b class="tlp-clock">Paused</b>` : "";
-      body = `<div class="tlp-head"><span>${team} · ${done ? "time's up" : "you tick"}</span>${clock}</div>
+      body = `<div class="tlp-head"><span>${team} · ${done ? (st.ended === "hit" ? "called it" : "time's up") : "you tick"}</span>${clock}</div>
         <h1 class="tlp-cat">${esc(st.cat || "")}</h1>${st.src ? `<p class="tlp-src">${esc(st.src)}</p>` : ""}
-        <div class="tlp-list">${(st.ans || []).map((a, i) => `<button type="button" class="tlp-row ${m[i] ? "on" : ""} ${st.call && i === st.call - 1 ? "tg" : ""}" data-t="${i}" style="--c:${RAIN[i]}"><i></i><span>${esc(a)}</span></button>`).join("")}</div>
-        <div class="tlp-foot"><span class="tlp-n"><b>${n}</b>${st.call ? `/${st.call} called` : " lit"}</span>${done ? `<span class="mu">Tick any they got at the buzzer.</span>` : `<button type="button" class="tlp-end ${st.paused ? "arm" : ""}" id="tlpPause">${st.paused ? "Carry on" : "Pause"}</button>`}</div>`;
+        <div class="tlp-list">${(st.ans || []).map((a, i) => `<button type="button" class="tlp-row ${m[i] ? "on" : ""}" data-t="${i}" style="--c:${RAIN[i]}"><i></i><span>${esc(a)}</span></button>`).join("")}</div>
+        <div class="tlp-foot"><span class="tlp-n"><b>${n}</b>${st.call ? `/${st.call} called` : " lit"}</span>${done ? `<span class="mu">${st.ended === "hit" ? "They reached their call. Turn over." : "Tick any they got at the buzzer."}</span>` : `<button type="button" class="tlp-end ${st.paused ? "arm" : ""}" id="tlpPause">${st.paused ? "Carry on" : "Pause"}</button>`}</div>`;
     }
     app.innerHTML = `<div class="tlp">${body}</div>`;
     app.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { const i = +b.dataset.t, m = mask(S.state); vib(m[i] ? 20 : [30, 30, 60]); send(c, `${i}${m[i] ? "-" : "+"}`); });
