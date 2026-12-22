@@ -275,6 +275,8 @@ window.SayWhatPacks = {
     ["Pill he eyelash", "Billie Eilish", "Bad Guy singer"],
     ["Hid wrist sell bar", "Idris Elba", "Luther"],
     ["Kin card ash Ian", "Kim Kardashian", "Famous for being famous"],
+    ["Steep hen pry", "Stephen Fry", "Clever, tall, used to host QI"],
+    ["Aussie was born", "Ozzy Osbourne", "Prince of Darkness from Birmingham"],
   ]},
   christmas: {title: "Christmas", list: [
     ["Or lie one fur grist miss issue", "All I Want for Christmas Is You", "You've heard it forty times this month"],
