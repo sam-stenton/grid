@@ -1201,9 +1201,10 @@ function renderScoreboard() {
       <div class="row"><button type="button" id="tRound" title="Name a round and type each team's points">+ Round</button><button type="button" id="tReset">${resetArmed ? "Click again to reset" : "Reset scores"}</button><button type="button" id="tHide" title="Play as a whole class. Scores are kept.">Hide teams</button></div>
     </div>`;
 }
-function award(i, pts) {
+function award(i, pts, manual) {          // manual = typed or nudged by the teacher (scoreboard +/-, leaderboard edits): not game points, so the podium leaves it alone
   if (!teamMode || !teams[i]) return;
   teams[i].score += pts; saveTeams();
+  if (manual && round.of === teams) round.manual[i] = (round.manual[i] || 0) + pts;
   try { lbUpdate(); } catch (_) {}
   if (onlineOn) {                       // a team's win counts for each of its players too
     membersOf(i).forEach(id => bumpPlayer(id, pts)); renderScoreboard();
@@ -1233,7 +1234,7 @@ function editScore(b) {
   const finish = ok => {
     if (done) return; done = true;
     const v = inp.value.trim().replace(/\u2212/g, "-"), m = v.match(/^([+-]?)\s*(\d{1,4})$/);
-    if (ok && m) { const n = +m[2], delta = m[1] === "+" ? n : m[1] === "-" ? -n : n - teams[i].score; if (delta) award(i, delta); }
+    if (ok && m) { const n = +m[2], delta = m[1] === "+" ? n : m[1] === "-" ? -n : n - teams[i].score; if (delta) award(i, delta, true); }
     renderScoreboard();
   };
   inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") finish(true); if (e.key === "Escape") finish(false); });
@@ -1242,7 +1243,7 @@ function editScore(b) {
 $("#scoreboard").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.edit != null) { editScore(b); return; }
-  if (b.dataset.pm) { award(+b.dataset.i, +b.dataset.pm); return; }
+  if (b.dataset.pm) { award(+b.dataset.i, +b.dataset.pm, true); return; }
   if (b.id === "tRound") { lbOpen("add"); return; }
   if (onlineOn) return onlineBoardClick(b);
   if (b.id === "tHide" || b.id === "tShow") { teamMode = offlineTeamMode = b.id === "tShow"; store.set("teamMode", teamMode); renderScoreboard(); rerender(); return; }
@@ -1371,13 +1372,13 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#teamD
    are swapped for podium points. The lowest team gets 1, the winner gets as many points as there are teams, and tied
    teams share the higher place (a team that scored nothing in the round gets 1). Game points show live on the scoreboard during the round; the podium replaces them.
    The round starts when a game opens (or after the last podium). Leaving a game with points still on the board opens it. */
-const round = {base: null, of: null, game: ""};
+const round = {base: null, of: null, game: "", manual: []};   // manual: points typed on the scoreboard or leaderboard this round, kept out of the podium
 const podOn = () => teamMode && teams.length >= 2;
-function roundStart(game) { round.base = teams.map(t => t.score); round.of = teams; round.game = game; }
-function roundRebase() { round.base = teams.map(t => t.score); round.of = teams; }   // scores reset or a different set of teams: nothing has been won yet
+function roundStart(game) { round.base = teams.map(t => t.score); round.of = teams; round.game = game; round.manual = []; }
+function roundRebase() { round.base = teams.map(t => t.score); round.of = teams; round.manual = []; }   // scores reset or a different set of teams: nothing has been won yet
 function roundDeltas() {
   if (round.of && round.of !== teams) roundRebase();                 // going live swaps in the online teams: start the round from their scores
-  return teams.map((t, i) => t.score - (round.base && round.base[i] != null ? round.base[i] : t.score));
+  return teams.map((t, i) => t.score - (round.base && round.base[i] != null ? round.base[i] : t.score) - (round.manual[i] || 0));
 }
 function podiumPlaces() {
   const d = roundDeltas(), n = teams.length;
@@ -1685,7 +1686,7 @@ function lbEntries() {
     return Object.keys(P).map(id => ({key: "p" + id, name: P[id].name || "?", score: livePts(id), color: TC_HEX[hashStr(id) % TC_HEX.length], add: d => awardPlayer(id, d)}));
   }
   if (!teamMode) return [];
-  return teams.map((t, i) => ({key: "t" + i, name: t.name, score: t.score, color: TC_HEX[i % 6], add: d => award(i, d)}));
+  return teams.map((t, i) => ({key: "t" + i, name: t.name, score: t.score, color: TC_HEX[i % 6], add: d => award(i, d, true)}));
 }
 function lbSorted(list) { return list.map((e, k) => ({e, k})).sort((a, b) => b.e.score - a.e.score || a.k - b.k).map(x => x.e); }
 function lbBtnRender() { const b = $("#lbBtn"); if (b) b.hidden = lbEntries().length < 2; }
